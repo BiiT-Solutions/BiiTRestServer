@@ -21,8 +21,8 @@
 	</distributionManagement>
 
 	<scm>
-		<connection>scm:git:git.biit-solutions.com:BiiT/RestGenericClient.git</connection>
-		<developerConnection>scm:git:git.biit-solutions.com:BiiT/RestGenericClient.git</developerConnection>
+		<connection>scm:git:git.biit-solutions.com:BiiT/BiiTRestServer.git.git</connection>
+		<developerConnection>scm:git:git.biit-solutions.com:BiiT/BiiTRestServer.git.git</developerConnection>
 		<tag>rest-generic-client-0.0.12</tag>
 	</scm>
 
