@@ -3,7 +3,7 @@
 	<groupId>com.biit</groupId>
 	<artifactId>rest-server</artifactId>
 	<packaging>jar</packaging>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.1</version>
 	<name>Rest Server</name>
 	<description>Rest Server based on Spring Boot</description>
 
@@ -23,7 +23,7 @@
 	<scm>
 		<connection>scm:git:git.biit-solutions.com:BiiT/BiiTRestServer.git</connection>
 		<developerConnection>scm:git:git.biit-solutions.com:BiiT/BiiTRestServer.git</developerConnection>
-		<tag>rest-generic-client-0.0.12</tag>
+		<tag>rest-server-0.0.1</tag>
 	</scm>
 
 
