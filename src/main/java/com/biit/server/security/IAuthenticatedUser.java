@@ -1,0 +1,17 @@
+package com.biit.server.security;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+
+public interface IAuthenticatedUser extends UserDetails {
+    // private final static Collection<? extends GrantedAuthority> ROLES = Collections.singleton(new SimpleGrantedAuthority("ROLE_USER"));
+    Collection<? extends GrantedAuthority> getAuthorities();
+
+    public String getUniqueId();
+
+    public String getUsername();
+
+    public String getFullName();
+}

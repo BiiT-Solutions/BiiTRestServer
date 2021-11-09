@@ -3,9 +3,11 @@
 	<test name="RestServer" enabled="true" preserve-order="true">
 		<groups>
 			<run>
+				<include name="authApi" />
 			</run>
 		</groups>
 		<classes>
+			<class name="com.biit.server.security.TestAuthApi" />
 		</classes>
 	</test>
 </suite>
