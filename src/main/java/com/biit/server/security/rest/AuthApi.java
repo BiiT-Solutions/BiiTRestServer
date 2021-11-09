@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping(path = "api/public")
+@RequestMapping(value = "api/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class AuthApi {
 
     private final AuthenticationManager authenticationManager;
@@ -35,7 +35,7 @@ public class AuthApi {
     }
 
 
-    @PostMapping(path = "login", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "login")
     public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request) {
         try {
             final Authentication authenticate = authenticationManager
@@ -51,7 +51,7 @@ public class AuthApi {
         }
     }
 
-    @PostMapping(path = "register", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(path = "register")
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {
         return userService.create(request);
     }

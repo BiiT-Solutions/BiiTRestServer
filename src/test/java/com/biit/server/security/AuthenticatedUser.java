@@ -1,5 +1,6 @@
 package com.biit.server.security;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 
 import java.util.Collection;
@@ -9,6 +10,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     private String userName;
     private String fullName;
     private String uniqueId;
+    @JsonIgnore
     private Collection<? extends GrantedAuthority> authorities;
 
 
