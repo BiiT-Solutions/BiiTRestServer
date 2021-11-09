@@ -1,5 +1,6 @@
 package com.biit.server.security;
 
+import com.biit.server.exceptions.BadRequestException;
 import com.biit.server.security.rest.dto.CreateUserRequest;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -33,9 +34,15 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         return createUser(createUserRequest.getUsername(), createUserRequest.getFullName(), createUserRequest.getPassword());
     }
 
-    public IAuthenticatedUser createUser(String username,
-                                         String fullName,
-                                         String password) {
+    public void clear() {
+        usersOnMemory.clear();
+    }
+
+    public IAuthenticatedUser createUser(String username, String fullName, String password) {
+        if (findByUsername(username).isPresent()) {
+            throw new BadRequestException(this.getClass(), "Username exists!");
+        }
+
         final AuthenticatedUser authenticatedUser = new AuthenticatedUser();
         authenticatedUser.setUsername(username);
         authenticatedUser.setUniqueId(generateRandomId());
