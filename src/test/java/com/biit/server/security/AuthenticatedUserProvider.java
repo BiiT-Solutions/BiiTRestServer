@@ -6,7 +6,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Repository;
 
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Repository
@@ -15,6 +14,8 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
             new SimpleGrantedAuthority("ROLE_USER"),
             new SimpleGrantedAuthority("ROLE_ADMIN")
     );
+
+    private static int idCounter = 1;
 
     private final Collection<IAuthenticatedUser> usersOnMemory = new ArrayList<>();
 
@@ -45,7 +46,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
         final AuthenticatedUser authenticatedUser = new AuthenticatedUser();
         authenticatedUser.setUsername(username);
-        authenticatedUser.setUniqueId(generateRandomId());
+        authenticatedUser.setUniqueId(idCounter++ + "");
         authenticatedUser.setAuthorities(AUTHORITIES);
         authenticatedUser.setFullName(fullName);
         authenticatedUser.setPassword(password);
@@ -53,11 +54,5 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         usersOnMemory.add(authenticatedUser);
 
         return authenticatedUser;
-    }
-
-    private String generateRandomId() {
-        byte[] array = new byte[7]; // length is bounded by 7
-        new Random().nextBytes(array);
-        return new String(array, StandardCharsets.UTF_8);
     }
 }

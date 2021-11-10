@@ -10,7 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
@@ -48,6 +49,12 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
     @Autowired
     private AuthenticatedUserProvider userTestDataFactory;
 
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private PasswordEncoder encoder;
+
     private String password;
 
     public <T> String toJson(T object) throws JsonProcessingException {
@@ -64,7 +71,6 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
 
-        final PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
         password = encoder.encode(USER_PASSWORD);
     }
 
@@ -74,12 +80,20 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
     }
 
     @Test
+    public void testAuthenticationToken() {
+        userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+
+        authenticationManager
+                .authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_PASSWORD));
+    }
+
+    @Test
     public void testLoginSuccess() throws Exception {
         IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
-        request.setPassword(password);
+        request.setPassword(USER_PASSWORD);
 
         MvcResult createResult = this.mockMvc
                 .perform(post("/api/public/login")

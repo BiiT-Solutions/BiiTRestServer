@@ -38,11 +38,13 @@ public class AuthApi {
     @PostMapping(path = "login")
     public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request) {
         try {
+            //We verify the provided credentials using the authentication manager
             final Authentication authenticate = authenticationManager
                     .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
             final IAuthenticatedUser user = (IAuthenticatedUser) authenticate.getPrincipal();
 
+            //We generate the JWT token and return it as a response header along with the user identity information in the response body.
             return ResponseEntity.ok()
                     .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user))
                     .body(user);
