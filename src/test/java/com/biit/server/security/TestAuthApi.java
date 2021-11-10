@@ -29,6 +29,7 @@ import java.io.IOException;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 @ExtendWith(MockitoExtension.class)
@@ -160,5 +161,39 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(badRequest)))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
+    }
+
+    @Test
+    public void testJwt() throws Exception {
+        //Login as user
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+
+        AuthRequest request = new AuthRequest();
+        request.setUsername(authenticatedUser.getUsername());
+        request.setPassword(USER_PASSWORD);
+
+        MvcResult createResult = this.mockMvc
+                .perform(post("/api/public/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.header().exists(HttpHeaders.AUTHORIZATION))
+                .andReturn();
+
+        String headerValue = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
+        Assert.assertNotNull(headerValue);
+
+        //Check without header returns 401.
+        this.mockMvc
+                .perform(get("/dummy/test"))
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andReturn();
+
+        //With JWT header, must return 200.
+        MvcResult jwtResult = this.mockMvc
+                .perform(get("/dummy/test").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + headerValue))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
     }
 }
