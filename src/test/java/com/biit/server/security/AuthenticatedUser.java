@@ -10,6 +10,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     private String userName;
     private String fullName;
     private String uniqueId;
+    private String mobilePhone;
     @JsonIgnore
     private Collection<? extends GrantedAuthority> authorities;
 
@@ -77,5 +78,22 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
+    }
+
+    @Override
+    public String getMobilePhone() {
+        return mobilePhone;
+    }
+
+    public void setMobilePhone(String mobilePhone) {
+        this.mobilePhone = mobilePhone;
     }
 }

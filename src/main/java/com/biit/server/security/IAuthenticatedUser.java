@@ -14,4 +14,6 @@ public interface IAuthenticatedUser extends UserDetails {
     public String getUsername();
 
     public String getFullName();
+
+    public String getMobilePhone();
 }
