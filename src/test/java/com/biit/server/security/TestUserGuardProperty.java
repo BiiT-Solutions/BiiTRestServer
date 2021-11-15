@@ -1,7 +1,7 @@
 package com.biit.server.security;
 
-import com.biit.server.security.rest.dto.AuthRequest;
 import com.biit.server.security.providers.UserGuardProvider;
+import com.biit.server.security.rest.dto.AuthRequest;
 import com.biit.server.security.userguard.UserGuardCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.testng.Assert;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
@@ -69,6 +70,11 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
                 .build();
 
         password = encoder.encode(USER_PASSWORD);
+    }
+
+    @BeforeMethod
+    public void clearDatabase() {
+        userTestDataFactory.clear();
     }
 
 

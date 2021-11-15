@@ -4,10 +4,12 @@
 		<groups>
 			<run>
 				<include name="authApi" />
+				<include name="userGuardProperty" />
 			</run>
 		</groups>
 		<classes>
 			<class name="com.biit.server.security.TestAuthApi" />
+			<class name="com.biit.server.security.TestUserGuardProperty" />
 		</classes>
 	</test>
 </suite>
