@@ -1,6 +1,8 @@
 package com.biit.server.security;
 
 import com.biit.server.security.rest.dto.AuthRequest;
+import com.biit.server.security.userguard.UserGuardCode;
+import com.biit.server.security.userguard.UserGuardManager;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,6 +28,7 @@ import org.testng.annotations.Test;
 import java.io.IOException;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest(webEnvironment = RANDOM_PORT)
@@ -53,6 +56,9 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
     @Autowired
     private PasswordEncoder encoder;
+
+    @Autowired
+    private UserGuardManager userGuardManager;
 
     private String password;
 
@@ -93,14 +99,17 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
     }
 
     @Test
-    public void testLoginFailsWithoutUserGuard() throws Exception {
+    public void testJwt() throws Exception {
+        //Login as user
         IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
         request.setPassword(USER_PASSWORD);
 
-        MvcResult createResult = this.mockMvc
+
+        //Login user.
+        this.mockMvc
                 .perform(post("/api/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
@@ -108,12 +117,34 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
                 .andExpect(MockMvcResultMatchers.header().doesNotExist(HttpHeaders.AUTHORIZATION))
                 .andReturn();
 
-        AuthenticatedUser authUserView = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
-        Assert.assertEquals(authenticatedUser.getUniqueId(), authUserView.getUniqueId());
+        //Get userguard from manager as we do not receive sms on testing
+        UserGuardCode userGuardCode = userGuardManager.getGuardCode(authenticatedUser);
+        Assert.assertNotNull(userGuardCode);
+
+        //Set UserGuard
+        MvcResult createResult = this.mockMvc
+                .perform(post("/api/public/login/2fa/{userguard}", userGuardCode.getCode())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(request)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.header().exists(HttpHeaders.AUTHORIZATION))
+                .andReturn();
+
+        String headerValue = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
+        Assert.assertNotNull(headerValue);
+
+        //Check without header returns 401.
+        this.mockMvc
+                .perform(get("/dummy/test"))
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andReturn();
+
+        //With JWT header, must return 200.
+        MvcResult jwtResult = this.mockMvc
+                .perform(get("/dummy/test").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + headerValue))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
     }
 
-
-    public void testUserGuardApiIsDisabled() {
-
-    }
 }

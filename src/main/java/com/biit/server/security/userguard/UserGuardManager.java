@@ -28,7 +28,6 @@ public class UserGuardManager {
 
     private final long expirationTime;
 
-
     private Set<UserGuardCode> sentUserGuards = new HashSet<>();
 
     public UserGuardManager(UserGuardPool userGuardPool, IAuthenticatedUserProvider authenticatedUserProvider, ApplicationContext applicationContext,
