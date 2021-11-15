@@ -58,11 +58,11 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
 
     private String password;
 
-    public <T> String toJson(T object) throws JsonProcessingException {
+    private <T> String toJson(T object) throws JsonProcessingException {
         return objectMapper.writeValueAsString(object);
     }
 
-    public <T> T fromJson(String payload, Class<T> clazz) throws IOException {
+    private <T> T fromJson(String payload, Class<T> clazz) throws IOException {
         return objectMapper.readValue(payload, clazz);
     }
 
@@ -195,5 +195,19 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
                         .header("Authorization", "Bearer " + headerValue))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andReturn();
+    }
+
+    @Test
+    public void testUserGuardDisabled() throws Exception {
+        CreateUserRequest badRequest = new CreateUserRequest();
+        badRequest.setUsername("invalid.username");
+
+        // Adding two times same user.
+        this.mockMvc
+                .perform(post("/api/public/login/{userguard}", "1111111")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(badRequest)))
+                .andExpect(MockMvcResultMatchers.status().isNotFound()).andReturn();
+
     }
 }

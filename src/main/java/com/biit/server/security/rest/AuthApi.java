@@ -1,6 +1,9 @@
 package com.biit.server.security.rest;
 
 import com.biit.messagebird.client.MessageBirdClient;
+import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
+import com.biit.messagebird.exceptions.MessageTooLongException;
+import com.biit.rest.exceptions.EmptyResultException;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
@@ -17,7 +20,10 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -37,7 +43,7 @@ public class AuthApi {
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
                    UserGuardManager userGuardManager, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled}") String userGuardEnabledProperty,
-                   @Value("${userguard.message}") String userGuardMessage) {
+                   @Value("${userguard.message:}") String userGuardMessage) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
         this.userService = userService;
@@ -45,13 +51,13 @@ public class AuthApi {
         this.messageBirdClient = messageBirdClient;
         this.userGuardMessage = userGuardMessage;
 
-        boolean defineduserGuardEnabled;
+        boolean definedUserGuardEnabled;
         if (userGuardEnabledProperty == null) {
-            defineduserGuardEnabled = false;
+            definedUserGuardEnabled = false;
         } else {
-            defineduserGuardEnabled = Boolean.parseBoolean(userGuardEnabledProperty);
+            definedUserGuardEnabled = Boolean.parseBoolean(userGuardEnabledProperty);
         }
-        userGuardEnabled = defineduserGuardEnabled;
+        userGuardEnabled = definedUserGuardEnabled;
     }
 
 
@@ -65,28 +71,26 @@ public class AuthApi {
             final IAuthenticatedUser user = (IAuthenticatedUser) authenticate.getPrincipal();
 
             //We generate the JWT token and return it as a response header along with the user identity information in the response body.
-            if (userGuardEnabled) {
+            if (!userGuardEnabled) {
                 return ResponseEntity.ok()
                         .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user))
                         .body(user);
             } else {
                 //If User Guard is enabled, authorization token only sent after completing the 2FA.
-                userGuardManager.getGuardCode(user);
-                messageBirdClient.sendSmsMessage(user.getMobilePhone(), userGuardMessage);
-                return ResponseEntity.ok()
-                        .body(user);
+                try {
+                    messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
+                            userGuardManager.getGuardCode(user).getCode()));
+                    return ResponseEntity.ok()
+                            .body(user);
+                } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException | NullPointerException e) {
+                    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                }
             }
         } catch (BadCredentialsException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
 
-    @PostMapping(path = "login/2fa/${userguard}")
-    public ResponseEntity<IAuthenticatedUser> login(
-            @PathVariable(name = "userguard") String userguard,
-            HttpServletRequest httpRequest) {
-        userGuardManager.getGuardCode(authenticatedUser2.getUniqueId());
-    }
 
     @PostMapping(path = "register")
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {

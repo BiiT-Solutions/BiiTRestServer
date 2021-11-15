@@ -58,8 +58,9 @@ public class UserGuardManager {
      */
     public String generateGuardCode() {
         final StringBuilder sb = new StringBuilder(NUMBER_OF_CHARS);
-        for (int i = 0; i < NUMBER_OF_CHARS; i++)
+        for (int i = 0; i < NUMBER_OF_CHARS; i++) {
             sb.append(ALLOWED_CHARACTERS.charAt(rnd.nextInt(ALLOWED_CHARACTERS.length())));
+        }
         return sb.toString();
     }
 
@@ -100,7 +101,7 @@ public class UserGuardManager {
     }
 
     private void verifyAlreadySent(UserGuardCode guardCode) throws SmsAlreadySentException {
-        for (final UserGuardCode alreadySentUserGuard : new HashSet<UserGuardCode>(sentUserGuards)) {
+        for (final UserGuardCode alreadySentUserGuard : new HashSet<>(sentUserGuards)) {
             // Purge old storage.
             if (!userGuardPool.existsGuardCode(alreadySentUserGuard)) {
                 sentUserGuards.remove(alreadySentUserGuard);

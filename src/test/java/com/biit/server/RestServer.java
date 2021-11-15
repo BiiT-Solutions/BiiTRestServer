@@ -7,7 +7,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.stereotype.Service;
 
 @SpringBootApplication
-@ComponentScan({"com.biit.server.security"})
+@ComponentScan({"com.biit.server.security", "com.biit.messagebird"})
 @ConfigurationPropertiesScan({"com.biit.server.security"})
 @Service
 public class RestServer {
