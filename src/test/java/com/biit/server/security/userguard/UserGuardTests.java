@@ -1,5 +1,6 @@
 package com.biit.server.security.userguard;
 
+import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.AuthenticatedUserProvider;
 import com.biit.server.security.IAuthenticatedUser;
 import org.junit.Assert;
@@ -24,7 +25,7 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
 
 
     @Autowired
-    private UserGuardManager userGuardManager;
+    private UserGuardProvider userGuardProvider;
 
     @Autowired
     private AuthenticatedUserProvider userTestDataFactory;
@@ -38,8 +39,8 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
     public void userGuardDoesNotChangeForOneUser() {
         IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(PATIENT_NAME, PATIENT_NAME, PATIENT_PASSWORD);
 
-        IGuardCode guardCode1 = userGuardManager.getGuardCodeByUser(authenticatedUser.getUniqueId());
-        IGuardCode guardCode2 = userGuardManager.getGuardCodeByUser(authenticatedUser.getUniqueId());
+        UserGuardCode guardCode1 = userGuardProvider.getGuardCodeByUser(authenticatedUser.getUniqueId());
+        UserGuardCode guardCode2 = userGuardProvider.getGuardCodeByUser(authenticatedUser.getUniqueId());
 
         // Code must not change in same user
         Assert.assertEquals(guardCode1, guardCode2);
@@ -50,8 +51,8 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
         IAuthenticatedUser authenticatedUser1 = userTestDataFactory.createUser(PATIENT_NAME, PATIENT_NAME, PATIENT_PASSWORD);
         IAuthenticatedUser authenticatedUser2 = userTestDataFactory.createUser(PATIENT_NAME_2, PATIENT_NAME_2, PATIENT_PASSWORD);
 
-        IGuardCode guardCode1 = userGuardManager.getGuardCodeByUser(authenticatedUser1.getUniqueId());
-        IGuardCode guardCode2 = userGuardManager.getGuardCodeByUser(authenticatedUser2.getUniqueId());
+        UserGuardCode guardCode1 = userGuardProvider.getGuardCodeByUser(authenticatedUser1.getUniqueId());
+        UserGuardCode guardCode2 = userGuardProvider.getGuardCodeByUser(authenticatedUser2.getUniqueId());
 
         // Code must be different between different users.
         Assert.assertNotEquals(guardCode1, guardCode2);

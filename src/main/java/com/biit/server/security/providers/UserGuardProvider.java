@@ -1,46 +1,45 @@
-package com.biit.server.security.userguard;
+package com.biit.server.security.providers;
 
 import com.biit.messagebird.exceptions.SmsAlreadySentException;
-import com.biit.server.security.userguard.persistence.jpa.UserGuardCode;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.logger.UserGuardLogger;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
-import com.biit.server.security.userguard.persistence.IUserGuardRepository;
-import com.biit.server.security.userguard.persistence.memory.GuardCode;
-import com.biit.server.security.userguard.persistence.memory.UserGuardPool;
+import com.biit.server.security.persistence.UserGuardCodeRepository;
+import com.biit.server.security.userguard.UserGuardCode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.Date;
 import java.util.Random;
 
 @Component
-public class UserGuardManager {
+public class UserGuardProvider {
     private static final Random rnd = new Random();
     private static final int NUMBER_OF_CHARS = 6;
     private static final String ALLOWED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-    private final IUserGuardRepository userGuardRepository;
+    private final UserGuardCodeRepository userGuardCodeRepository;
 
     private final IAuthenticatedUserProvider authenticatedUserProvider;
 
 
     private final long expirationTime;
 
-    public UserGuardManager(IUserGuardRepository userGuardRepository, IAuthenticatedUserProvider authenticatedUserProvider,
-                            @Value("${userguard.expiration:" + UserGuardPool.DEFAULT_USERGUARD_EXPIRATION_TIME + "}") String expirationTime) {
-        this.userGuardRepository = userGuardRepository;
+    public UserGuardProvider(UserGuardCodeRepository userGuardCodeRepository, IAuthenticatedUserProvider authenticatedUserProvider,
+                             @Value("${userguard.expiration:" + UserGuardCode.DEFAULT_EXPIRATION_TIME + "}") String expirationTime) {
+        this.userGuardCodeRepository = userGuardCodeRepository;
         this.authenticatedUserProvider = authenticatedUserProvider;
 
         long definedExpirationTime;
         if (expirationTime == null) {
-            definedExpirationTime = GuardCode.DEFAULT_EXPIRATION_TIME;
+            definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
         } else {
             try {
                 definedExpirationTime = Long.parseLong(expirationTime);
             } catch (NumberFormatException e) {
                 RestServerLogger.warning(this.getClass().getName(), "Property 'userguard.expiration' value '{}' is invalid", expirationTime);
-                definedExpirationTime = GuardCode.DEFAULT_EXPIRATION_TIME;
+                definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
             }
         }
         this.expirationTime = definedExpirationTime;
@@ -60,17 +59,18 @@ public class UserGuardManager {
     }
 
 
-    public IGuardCode getGuardCodeByUser(String userId) {
+    public UserGuardCode getGuardCodeByUser(String userId) {
         final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUniqueId(userId).orElse(null);
         return getGuardCodeByUser(authenticatedUser);
     }
 
-    public IGuardCode getGuardCodeByUser(IAuthenticatedUser authenticatedUser) {
+    public UserGuardCode getGuardCodeByUser(IAuthenticatedUser authenticatedUser) {
+        userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
         if (authenticatedUser == null) {
             return null;
         }
         // Already stored and not expired authenticatedUser.
-        IGuardCode userGuard = userGuardRepository.findByUserId(authenticatedUser.getUniqueId());
+        UserGuardCode userGuard = userGuardCodeRepository.findByUserId(authenticatedUser.getUniqueId());
 
         if (userGuard != null) {
             UserGuardLogger.info(this.getClass().getName(), "UserGuard for authenticated user '{}' already exists and is '{}'.",
@@ -82,18 +82,19 @@ public class UserGuardManager {
             do {
                 code = generateGuardCode();
                 // Check that does not exists.
-            } while (userGuardRepository.findByCode(code) != null);
+            } while (userGuardCodeRepository.findByCode(code) != null);
             userGuard = new UserGuardCode(authenticatedUser.getUniqueId(), code, expirationTime);
-            userGuardRepository.save(userGuard);
+            userGuardCodeRepository.save(userGuard);
         }
         return userGuard;
     }
 
-    public IGuardCode getUserGuard(String guardCode) {
-        return userGuardRepository.findByCode(guardCode);
+    public UserGuardCode getUserGuard(String guardCode) {
+        userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
+        return userGuardCodeRepository.findByCode(guardCode);
     }
 
-    private void verifyAlreadySent(GuardCode guardCode) throws SmsAlreadySentException {
+    private void verifyAlreadySent(UserGuardCode guardCode) throws SmsAlreadySentException {
         if (getUserGuard(guardCode.getCode()) != null) {
             throw new SmsAlreadySentException("2FA code already sent.");
         }

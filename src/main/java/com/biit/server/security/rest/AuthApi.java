@@ -9,7 +9,7 @@ import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.rest.dto.AuthRequest;
 import com.biit.server.security.rest.dto.CreateUserRequest;
-import com.biit.server.security.userguard.UserGuardManager;
+import com.biit.server.security.providers.UserGuardProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -34,20 +34,20 @@ public class AuthApi {
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
     private final IAuthenticatedUserProvider userService;
-    private final UserGuardManager userGuardManager;
+    private final UserGuardProvider userGuardProvider;
     private final MessageBirdClient messageBirdClient;
     private final boolean userGuardEnabled;
     private final String userGuardMessage;
 
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
-                   UserGuardManager userGuardManager, MessageBirdClient messageBirdClient,
+                   UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
         this.userService = userService;
-        this.userGuardManager = userGuardManager;
+        this.userGuardProvider = userGuardProvider;
         this.messageBirdClient = messageBirdClient;
         this.userGuardMessage = userGuardMessage;
 
@@ -79,7 +79,7 @@ public class AuthApi {
                 //If User Guard is enabled, authorization token only sent after completing the 2FA.
                 try {
                     messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
-                            userGuardManager.getGuardCodeByUser(user).getCode()));
+                            userGuardProvider.getGuardCodeByUser(user).getCode()));
                     return ResponseEntity.ok()
                             .body(user);
                 } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException | NullPointerException e) {

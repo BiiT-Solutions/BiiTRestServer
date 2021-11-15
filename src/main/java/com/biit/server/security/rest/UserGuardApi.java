@@ -4,8 +4,8 @@ import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
-import com.biit.server.security.userguard.IGuardCode;
-import com.biit.server.security.userguard.UserGuardManager;
+import com.biit.server.security.providers.UserGuardProvider;
+import com.biit.server.security.userguard.UserGuardCode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -22,13 +22,13 @@ import javax.servlet.http.HttpServletRequest;
 //@ConditionalOnProperty("userguard.enabled")
 @RequestMapping(value = "api/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class UserGuardApi {
-    private final UserGuardManager userGuardManager;
+    private final UserGuardProvider userGuardProvider;
     private final IAuthenticatedUserProvider authenticatedUserProvider;
     private final JwtTokenUtil jwtTokenUtil;
 
     @Autowired
-    public UserGuardApi(UserGuardManager userGuardManager, IAuthenticatedUserProvider authenticatedUserProvider, JwtTokenUtil jwtTokenUtil) {
-        this.userGuardManager = userGuardManager;
+    public UserGuardApi(UserGuardProvider userGuardProvider, IAuthenticatedUserProvider authenticatedUserProvider, JwtTokenUtil jwtTokenUtil) {
+        this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.jwtTokenUtil = jwtTokenUtil;
     }
@@ -37,7 +37,7 @@ public class UserGuardApi {
     @PostMapping(path = "login/2fa/{userguard}")
     public ResponseEntity<IAuthenticatedUser> setUserGuard(@PathVariable(name = "userguard") String userguard,
                                                            HttpServletRequest httpRequest) {
-        final IGuardCode guardCode = userGuardManager.getUserGuard(userguard);
+        final UserGuardCode guardCode = userGuardProvider.getUserGuard(userguard);
         if (guardCode != null) {
             final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUniqueId(guardCode.getUserId()).orElseThrow(() ->
                     new UserNotFoundException(UserGuardApi.class, "Username not found with id '" + guardCode.getUserId() + "'.!"));

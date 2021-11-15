@@ -1,8 +1,8 @@
 package com.biit.server.security;
 
 import com.biit.server.security.rest.dto.AuthRequest;
-import com.biit.server.security.userguard.IGuardCode;
-import com.biit.server.security.userguard.UserGuardManager;
+import com.biit.server.security.providers.UserGuardProvider;
+import com.biit.server.security.userguard.UserGuardCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -58,7 +58,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
     private PasswordEncoder encoder;
 
     @Autowired
-    private UserGuardManager userGuardManager;
+    private UserGuardProvider userGuardProvider;
 
     private String password;
 
@@ -118,7 +118,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         //Get userguard from manager as we do not receive sms on testing
-        IGuardCode guardCode = userGuardManager.getGuardCodeByUser(authenticatedUser);
+        UserGuardCode guardCode = userGuardProvider.getGuardCodeByUser(authenticatedUser);
         Assert.assertNotNull(guardCode);
 
         //Set UserGuard

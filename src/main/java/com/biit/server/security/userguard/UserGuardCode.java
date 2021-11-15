@@ -1,13 +1,12 @@
-package com.biit.server.security.userguard.persistence.jpa;
-
-import com.biit.server.security.userguard.IGuardCode;
+package com.biit.server.security.userguard;
 
 import javax.persistence.*;
 import java.util.Date;
 
 @Entity
-public class UserGuardCode implements IGuardCode {
-    public static final Long DEFAULT_EXPIRATION_TIME = 120000L;
+@Cacheable
+public class UserGuardCode {
+    public static final long DEFAULT_EXPIRATION_TIME = 120000L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -40,7 +39,6 @@ public class UserGuardCode implements IGuardCode {
         return id;
     }
 
-    @Override
     public String getCode() {
         return code;
     }
@@ -49,7 +47,6 @@ public class UserGuardCode implements IGuardCode {
         this.code = code;
     }
 
-    @Override
     public long getExpirationTime() {
         return expirationTime;
     }
@@ -58,7 +55,6 @@ public class UserGuardCode implements IGuardCode {
         this.expirationTime = expirationTime;
     }
 
-    @Override
     public long getCreationTime() {
         return creationTime;
     }
