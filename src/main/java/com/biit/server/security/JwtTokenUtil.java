@@ -19,7 +19,7 @@ public class JwtTokenUtil {
     private final long jwtExpiration;
 
     @Autowired
-    public JwtTokenUtil(@Value("jwt.secret") String jwtSecret, @Value("jwt.expiration") String jwtExpiration) {
+    public JwtTokenUtil(@Value("${jwt.secret}") String jwtSecret, @Value("${jwt.expiration}") String jwtExpiration) {
         this.jwtSecret = jwtSecret;
 
         long calculatedJwtExpiration;

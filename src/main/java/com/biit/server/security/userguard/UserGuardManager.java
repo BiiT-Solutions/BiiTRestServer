@@ -31,7 +31,7 @@ public class UserGuardManager {
     private Set<UserGuardCode> sentUserGuards = new HashSet<>();
 
     public UserGuardManager(UserGuardPool userGuardPool, IAuthenticatedUserProvider authenticatedUserProvider, ApplicationContext applicationContext,
-                            @Value("userguard.expiration") String expirationTime) {
+                            @Value("${userguard.expiration}") String expirationTime) {
         this.userGuardPool = userGuardPool;
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.applicationContext = applicationContext;

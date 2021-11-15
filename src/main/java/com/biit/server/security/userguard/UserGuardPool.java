@@ -14,7 +14,7 @@ public class UserGuardPool extends BasePool<UserGuardCode, IAuthenticatedUser> {
     private final long expirationTime;
 
     @Autowired
-    public UserGuardPool(@Value("userguard.expiration") String expirationTime) {
+    public UserGuardPool(@Value("${userguard.expiration}") String expirationTime) {
         long definedExpirationTime;
         if (expirationTime == null) {
             definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
