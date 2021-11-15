@@ -38,11 +38,11 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
     public void userGuardDoesNotChangeForOneUser() {
         IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(PATIENT_NAME, PATIENT_NAME, PATIENT_PASSWORD);
 
-        UserGuardCode userGuardCode1 = userGuardManager.getGuardCode(authenticatedUser.getUniqueId());
-        UserGuardCode userGuardCode2 = userGuardManager.getGuardCode(authenticatedUser.getUniqueId());
+        IGuardCode guardCode1 = userGuardManager.getGuardCodeByUser(authenticatedUser.getUniqueId());
+        IGuardCode guardCode2 = userGuardManager.getGuardCodeByUser(authenticatedUser.getUniqueId());
 
         // Code must not change in same user
-        Assert.assertEquals(userGuardCode1, userGuardCode2);
+        Assert.assertEquals(guardCode1, guardCode2);
     }
 
     @Test
@@ -50,11 +50,11 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
         IAuthenticatedUser authenticatedUser1 = userTestDataFactory.createUser(PATIENT_NAME, PATIENT_NAME, PATIENT_PASSWORD);
         IAuthenticatedUser authenticatedUser2 = userTestDataFactory.createUser(PATIENT_NAME_2, PATIENT_NAME_2, PATIENT_PASSWORD);
 
-        UserGuardCode userGuardCode1 = userGuardManager.getGuardCode(authenticatedUser1.getUniqueId());
-        UserGuardCode userGuardCode2 = userGuardManager.getGuardCode(authenticatedUser2.getUniqueId());
+        IGuardCode guardCode1 = userGuardManager.getGuardCodeByUser(authenticatedUser1.getUniqueId());
+        IGuardCode guardCode2 = userGuardManager.getGuardCodeByUser(authenticatedUser2.getUniqueId());
 
         // Code must be different between different users.
-        Assert.assertNotEquals(userGuardCode1, userGuardCode2);
+        Assert.assertNotEquals(guardCode1, guardCode2);
     }
 
 }

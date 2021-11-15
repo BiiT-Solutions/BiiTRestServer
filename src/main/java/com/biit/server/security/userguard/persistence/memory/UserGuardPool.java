@@ -1,7 +1,6 @@
-package com.biit.server.security.userguard;
+package com.biit.server.security.userguard.persistence.memory;
 
 import com.biit.server.logger.RestServerLogger;
-import com.biit.server.security.IAuthenticatedUser;
 import com.biit.utils.pool.BasePool;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,27 +9,28 @@ import org.springframework.stereotype.Component;
 import java.util.Objects;
 
 @Component
-public class UserGuardPool extends BasePool<UserGuardCode, IAuthenticatedUser> {
+public class UserGuardPool extends BasePool<GuardCode, String> {
+    public static final long DEFAULT_USERGUARD_EXPIRATION_TIME = 300000;
     private final long expirationTime;
 
     @Autowired
-    public UserGuardPool(@Value("${userguard.expiration}") String expirationTime) {
+    public UserGuardPool(@Value("${userguard.expiration:" + DEFAULT_USERGUARD_EXPIRATION_TIME + "}") String expirationTime) {
         long definedExpirationTime;
         if (expirationTime == null) {
-            definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
+            definedExpirationTime = GuardCode.DEFAULT_EXPIRATION_TIME;
         } else {
             try {
                 definedExpirationTime = Long.parseLong(expirationTime);
             } catch (NumberFormatException e) {
                 RestServerLogger.warning(this.getClass().getName(), "Property 'userguard.expiration' value '{}' is invalid", expirationTime);
-                definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
+                definedExpirationTime = GuardCode.DEFAULT_EXPIRATION_TIME;
             }
         }
         this.expirationTime = definedExpirationTime;
     }
 
     @Override
-    public boolean isDirty(IAuthenticatedUser element) {
+    public boolean isDirty(String userId) {
         return false;
     }
 
@@ -39,11 +39,11 @@ public class UserGuardPool extends BasePool<UserGuardCode, IAuthenticatedUser> {
         return expirationTime;
     }
 
-    public boolean existsGuardCode(UserGuardCode guardCode) {
+    public boolean existsGuardCode(GuardCode guardCode) {
         return getElementsById().containsKey(guardCode);
     }
 
-    public UserGuardCode getUserGuardCode(String guardCode) {
+    public GuardCode getUserGuardCode(String guardCode) {
         return getElementsById().keySet().stream().filter(userGuardCode -> Objects.equals(userGuardCode.getCode(), guardCode)).findAny().orElse(null);
     }
 }

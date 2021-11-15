@@ -1,7 +1,7 @@
 package com.biit.server.security;
 
 import com.biit.server.security.rest.dto.AuthRequest;
-import com.biit.server.security.userguard.UserGuardCode;
+import com.biit.server.security.userguard.IGuardCode;
 import com.biit.server.security.userguard.UserGuardManager;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -118,12 +118,12 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         //Get userguard from manager as we do not receive sms on testing
-        UserGuardCode userGuardCode = userGuardManager.getGuardCode(authenticatedUser);
-        Assert.assertNotNull(userGuardCode);
+        IGuardCode guardCode = userGuardManager.getGuardCodeByUser(authenticatedUser);
+        Assert.assertNotNull(guardCode);
 
         //Set UserGuard
         MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/login/2fa/{userguard}", userGuardCode.getCode())
+                .perform(post("/api/public/login/2fa/{userguard}", guardCode.getCode())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())

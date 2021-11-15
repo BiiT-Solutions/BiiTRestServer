@@ -1,19 +1,23 @@
-package com.biit.server.security.userguard;
+package com.biit.server.security.userguard.persistence.memory;
 
+
+import com.biit.server.security.userguard.IGuardCode;
 
 import java.util.Date;
 
-public class UserGuardCode {
+public class GuardCode implements IGuardCode {
     public static final Long DEFAULT_EXPIRATION_TIME = 120000L;
 
-    private String code;
-    private long expirationTime;
-    private long generationTime;
+    private final String code;
+    private final long expirationTime;
+    private final long creationTime;
+    private final String userId;
 
-    public UserGuardCode(String code, long expirationTime) {
+    public GuardCode(String userId, String code, long expirationTime) {
+        this.userId = userId;
         this.code = code;
         this.expirationTime = new Date().getTime() + expirationTime;
-        this.generationTime = new Date().getTime();
+        this.creationTime = new Date().getTime();
     }
 
     @Override
@@ -35,7 +39,7 @@ public class UserGuardCode {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        final UserGuardCode other = (UserGuardCode) obj;
+        final GuardCode other = (GuardCode) obj;
         if (code == null) {
             if (other.code != null) {
                 return false;
@@ -46,16 +50,19 @@ public class UserGuardCode {
         return true;
     }
 
+    @Override
     public String getCode() {
         return code;
     }
 
+    @Override
     public long getExpirationTime() {
         return expirationTime;
     }
 
-    public long getGenerationTime() {
-        return generationTime;
+    @Override
+    public long getCreationTime() {
+        return creationTime;
     }
 
     @Override
@@ -63,4 +70,8 @@ public class UserGuardCode {
         return code;
     }
 
+    @Override
+    public String getUserId() {
+        return userId;
+    }
 }
