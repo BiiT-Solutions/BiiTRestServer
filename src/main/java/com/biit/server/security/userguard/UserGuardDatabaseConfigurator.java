@@ -35,7 +35,7 @@ public class UserGuardDatabaseConfigurator {
 
     @Bean
     public LocalContainerEntityManagerFactoryBean userGuardManagerFactory(EntityManagerFactoryBuilder builder,
-                                                                      @Qualifier("userGuardDataSource") DataSource dataSource) {
+                                                                          @Qualifier("userGuardDataSource") DataSource dataSource) {
         final HashMap<String, Object> properties = new HashMap<String, Object>();
         properties.put("hibernate.hbm2ddl.auto", environment.getProperty("spring.userguard.datasource.hibernate.ddl-auto"));
         return builder.dataSource(dataSource).properties(properties).packages("com.biit.server.security").build();
@@ -43,7 +43,7 @@ public class UserGuardDatabaseConfigurator {
 
     @Bean
     public PlatformTransactionManager userGuardTransactionManager(
-            @Qualifier("userGuardManagerFactory") EntityManagerFactory customerEntityManagerFactory) {
-        return new JpaTransactionManager(customerEntityManagerFactory);
+            @Qualifier("userGuardManagerFactory") EntityManagerFactory userGuardEntityManagerFactory) {
+        return new JpaTransactionManager(userGuardEntityManagerFactory);
     }
 }
