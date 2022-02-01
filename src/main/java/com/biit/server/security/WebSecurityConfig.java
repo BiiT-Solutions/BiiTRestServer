@@ -1,8 +1,10 @@
 package com.biit.server.security;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
@@ -21,6 +23,8 @@ import org.springframework.web.filter.CorsFilter;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.servlet.http.HttpServletResponse;
+import java.util.Collections;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -40,6 +44,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
 
     private final IAuthenticatedUserProvider authenticatedUserProvider;
     private final JwtTokenFilter jwtTokenFilter;
+
+    @Value("${server.cors.domains:null}")
+    private List<String> serverCorsDomains;
 
     @Autowired
     public WebSecurityConfig(IAuthenticatedUserProvider authenticatedUserProvider, JwtTokenFilter jwtTokenFilter) {
@@ -90,9 +97,16 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
         final UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
         final CorsConfiguration config = new CorsConfiguration();
+        if (serverCorsDomains == null || serverCorsDomains.contains("*")) {
+            config.setAllowedOriginPatterns(Collections.singletonList("*"));
+        } else {
+            config.setAllowedOrigins(serverCorsDomains);
+            config.setAllowCredentials(true);
+        }
         config.setAllowCredentials(true);
         config.addAllowedOrigin("*");
         config.addAllowedHeader("*");
+        config.addExposedHeader(HttpHeaders.AUTHORIZATION);
         config.addAllowedMethod("*");
         source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);
