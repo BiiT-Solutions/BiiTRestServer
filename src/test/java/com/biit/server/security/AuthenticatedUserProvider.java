@@ -55,4 +55,13 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
         return authenticatedUser;
     }
+
+
+    public Collection<IAuthenticatedUser> findAll() {
+        return usersOnMemory;
+    }
+
+    public void delete(AuthenticatedUser authenticatedUser) {
+        usersOnMemory.remove(authenticatedUser);
+    }
 }

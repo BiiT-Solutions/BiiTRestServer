@@ -4,6 +4,8 @@ import com.biit.messagebird.client.MessageBirdClient;
 import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
 import com.biit.messagebird.exceptions.MessageTooLongException;
 import com.biit.rest.exceptions.EmptyResultException;
+import com.biit.server.exceptions.UserBlockedException;
+import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
@@ -38,18 +40,20 @@ public class AuthApi {
     private final MessageBirdClient messageBirdClient;
     private final boolean userGuardEnabled;
     private final String userGuardMessage;
+    private final BruteForceService bruteForceService;
 
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
                    UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled}") String userGuardEnabledProperty,
-                   @Value("${userguard.message:}") String userGuardMessage) {
+                   @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
         this.userService = userService;
         this.userGuardProvider = userGuardProvider;
         this.messageBirdClient = messageBirdClient;
         this.userGuardMessage = userGuardMessage;
+        this.bruteForceService = bruteForceService;
 
         boolean definedUserGuardEnabled;
         if (userGuardEnabledProperty == null) {
@@ -63,12 +67,20 @@ public class AuthApi {
 
     @PostMapping(path = "login")
     public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
+        final String ip = getClientIP(httpRequest);
         try {
+            //Check if the IP is blocked.
+            if (bruteForceService.isBlocked(ip)) {
+                RestServerLogger.warning(this.getClass().getName(), "Too many attempts from IP '" + ip + "'.");
+                throw new UserBlockedException(this.getClass(), "Too many attempts from IP '" + ip + "'.");
+            }
+
             //We verify the provided credentials using the authentication manager
             final Authentication authenticate = authenticationManager
                     .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
 
             final IAuthenticatedUser user = (IAuthenticatedUser) authenticate.getPrincipal();
+            bruteForceService.loginSucceeded(ip);
 
             //We generate the JWT token and return it as a response header along with the user identity information in the response body.
             if (!userGuardEnabled) {
@@ -87,6 +99,8 @@ public class AuthApi {
                 }
             }
         } catch (BadCredentialsException ex) {
+            RestServerLogger.warning(this.getClass().getName(), "Invalid credentials set from ip '" + ip + "'!");
+            bruteForceService.loginFailed(ip);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
     }
@@ -97,5 +111,11 @@ public class AuthApi {
         return userService.create(request);
     }
 
-
+    private String getClientIP(HttpServletRequest httpRequest) {
+        final String xfHeader = httpRequest.getHeader("X-Forwarded-For");
+        if (xfHeader == null) {
+            return httpRequest.getRemoteAddr();
+        }
+        return xfHeader.split(",")[0];
+    }
 }
