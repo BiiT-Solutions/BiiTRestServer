@@ -9,6 +9,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
@@ -35,11 +36,13 @@ import java.util.List;
 )
 public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements WebMvcConfigurer {
     private static final String[] AUTH_WHITELIST = {
-            // -- Swagger
-            "/v2/api-docs", "/configuration/**", "/swagger*/**", "/webjars/**",
-            // Others
+            // -- Swagger v3
+            "/v3/api-docs/**", "/swagger-ui/**",
+            // Own
             "/info/**",
-            "/api/public/**"
+            "/api/public/**",
+            //h2 console
+            //"/h2-console"
     };
 
     private final IAuthenticatedUserProvider authenticatedUserProvider;
@@ -84,6 +87,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
                 ex.getMessage()
         )).and();
 
+        //Enabling h2 console
+        http.headers().frameOptions().sameOrigin();
+
         //Block everything
         http.authorizeRequests().anyRequest().authenticated();
 
@@ -113,13 +119,12 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
     }
 
     @Bean
-    public WebSecurityCustomizer ignoreInfo() {
-        return (webSecurity) -> webSecurity
-                .ignoring().antMatchers(AUTH_WHITELIST);
-    }
-
-    @Bean
     public AuthenticationManager customAuthenticationManager() throws Exception {
         return authenticationManager();
+    }
+
+    @Override
+    public void configure(WebSecurity web) {
+        web.ignoring().antMatchers(AUTH_WHITELIST);
     }
 }
