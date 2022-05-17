@@ -12,7 +12,7 @@ public class UserGuardCode {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(name = "code")
+    @Column(name = "user_code")
     private String code;
 
     @Column(name = "expiration_time")
