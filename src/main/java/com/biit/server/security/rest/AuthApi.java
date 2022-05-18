@@ -91,7 +91,7 @@ public class AuthApi {
                 //If User Guard is enabled, authorization token only sent after completing the 2FA.
                 try {
                     messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
-                            userGuardProvider.getGuardCodeByUser(user).getCode()));
+                            userGuardProvider.getGuardCodeByUser(user).getUserCode()));
                     return ResponseEntity.ok()
                             .body(user);
                 } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException | NullPointerException e) {

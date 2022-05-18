@@ -14,7 +14,7 @@ public interface UserGuardCodeRepository extends CrudRepository<UserGuardCode, I
 
     UserGuardCode findByUserId(String userId);
 
-    UserGuardCode findByCode(String code);
+    UserGuardCode findByUserCode(String userCode);
 
     List<UserGuardCode> deleteByExpirationTimeLessThan(long expirationTime);
 

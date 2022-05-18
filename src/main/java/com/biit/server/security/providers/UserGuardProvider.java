@@ -82,7 +82,7 @@ public class UserGuardProvider {
             do {
                 code = generateGuardCode();
                 // Check that does not exists.
-            } while (userGuardCodeRepository.findByCode(code) != null);
+            } while (userGuardCodeRepository.findByUserCode(code) != null);
             userGuard = new UserGuardCode(authenticatedUser.getUniqueId(), code, expirationTime);
             userGuardCodeRepository.save(userGuard);
         }
@@ -91,11 +91,11 @@ public class UserGuardProvider {
 
     public UserGuardCode getUserGuard(String guardCode) {
         userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
-        return userGuardCodeRepository.findByCode(guardCode);
+        return userGuardCodeRepository.findByUserCode(guardCode);
     }
 
     private void verifyAlreadySent(UserGuardCode guardCode) throws SmsAlreadySentException {
-        if (getUserGuard(guardCode.getCode()) != null) {
+        if (getUserGuard(guardCode.getUserCode()) != null) {
             throw new SmsAlreadySentException("2FA code already sent.");
         }
     }

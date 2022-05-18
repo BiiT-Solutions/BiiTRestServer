@@ -5,7 +5,6 @@ import com.biit.server.security.rest.dto.AuthRequest;
 import com.biit.server.security.userguard.UserGuardCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
@@ -127,7 +126,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
         //Set UserGuard
         MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/login/2fa/{userguard}", guardCode.getCode())
+                .perform(post("/api/public/login/2fa/{userguard}", guardCode.getUserCode())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
