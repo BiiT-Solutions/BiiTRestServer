@@ -1,5 +1,6 @@
 package com.biit.server.logger;
 
+import com.biit.logger.ExceptionType;
 import org.springframework.http.HttpStatus;
 
 public abstract class LoggedHttpException extends RuntimeException {

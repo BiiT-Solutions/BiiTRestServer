@@ -1,6 +1,6 @@
 package com.biit.server.exceptions;
 
-import com.biit.server.logger.ExceptionType;
+import com.biit.logger.ExceptionType;
 import com.biit.server.logger.LoggedHttpException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
