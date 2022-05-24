@@ -1,0 +1,121 @@
+package com.biit.server.security.rest;
+
+import com.biit.messagebird.client.MessageBirdClient;
+import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
+import com.biit.messagebird.exceptions.MessageTooLongException;
+import com.biit.rest.exceptions.EmptyResultException;
+import com.biit.server.exceptions.UserBlockedException;
+import com.biit.server.logger.RestServerLogger;
+import com.biit.server.security.CreateUserRequest;
+import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.IAuthenticatedUserProvider;
+import com.biit.server.security.JwtTokenUtil;
+import com.biit.server.security.providers.UserGuardProvider;
+import com.biit.server.security.rest.dto.AuthRequest;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import javax.servlet.http.HttpServletRequest;
+
+@RestController
+@RequestMapping(value = "api/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+public class AuthApi {
+
+    private final AuthenticationManager authenticationManager;
+    private final JwtTokenUtil jwtTokenUtil;
+    private final IAuthenticatedUserProvider userService;
+    private final UserGuardProvider userGuardProvider;
+    private final MessageBirdClient messageBirdClient;
+    private final boolean userGuardEnabled;
+    private final String userGuardMessage;
+    private final BruteForceService bruteForceService;
+
+    @Autowired
+    public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
+                   UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
+                   @Value("${userguard.enabled}") String userGuardEnabledProperty,
+                   @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService) {
+        this.authenticationManager = authenticationManager;
+        this.jwtTokenUtil = jwtTokenUtil;
+        this.userService = userService;
+        this.userGuardProvider = userGuardProvider;
+        this.messageBirdClient = messageBirdClient;
+        this.userGuardMessage = userGuardMessage;
+        this.bruteForceService = bruteForceService;
+
+        boolean definedUserGuardEnabled;
+        if (userGuardEnabledProperty == null) {
+            definedUserGuardEnabled = false;
+        } else {
+            definedUserGuardEnabled = Boolean.parseBoolean(userGuardEnabledProperty);
+        }
+        userGuardEnabled = definedUserGuardEnabled;
+    }
+
+
+    @PostMapping(path = "login")
+    public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
+        final String ip = getClientIP(httpRequest);
+        try {
+            //Check if the IP is blocked.
+            if (bruteForceService.isBlocked(ip)) {
+                RestServerLogger.warning(this.getClass().getName(), "Too many attempts from IP '" + ip + "'.");
+                throw new UserBlockedException(this.getClass(), "Too many attempts from IP '" + ip + "'.");
+            }
+
+            //We verify the provided credentials using the authentication manager
+            final Authentication authenticate = authenticationManager
+                    .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+
+            final IAuthenticatedUser user = (IAuthenticatedUser) authenticate.getPrincipal();
+            bruteForceService.loginSucceeded(ip);
+
+            //We generate the JWT token and return it as a response header along with the user identity information in the response body.
+            if (!userGuardEnabled) {
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user))
+                        .body(user);
+            } else {
+                //If User Guard is enabled, authorization token only sent after completing the 2FA.
+                try {
+                    messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
+                            userGuardProvider.getGuardCodeByUser(user).getUserCode()));
+                    return ResponseEntity.ok()
+                            .body(user);
+                } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException | NullPointerException e) {
+                    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                }
+            }
+        } catch (BadCredentialsException ex) {
+            RestServerLogger.warning(this.getClass().getName(), "Invalid credentials set from ip '" + ip + "'!");
+            bruteForceService.loginFailed(ip);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    }
+
+
+    @PostMapping(path = "register")
+    public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {
+        return userService.create(request);
+    }
+
+    private String getClientIP(HttpServletRequest httpRequest) {
+        final String xfHeader = httpRequest.getHeader("X-Forwarded-For");
+        if (xfHeader == null) {
+            return httpRequest.getRemoteAddr();
+        }
+        return xfHeader.split(",")[0];
+    }
+}
