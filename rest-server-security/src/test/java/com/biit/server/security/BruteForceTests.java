@@ -118,7 +118,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         AuthenticatedUser authUserView = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
-        Assert.assertEquals(authenticatedUser.getUniqueId(), authUserView.getUniqueId());
+        Assert.assertEquals(authenticatedUser.getUID(), authUserView.getUID());
     }
 
     @Test

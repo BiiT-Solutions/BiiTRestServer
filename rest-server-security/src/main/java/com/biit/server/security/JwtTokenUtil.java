@@ -38,7 +38,7 @@ public class JwtTokenUtil {
 
     public String generateAccessToken(IAuthenticatedUser user) {
         return Jwts.builder()
-                .setSubject(format("%s,%s", user.getUniqueId(), user.getUsername()))
+                .setSubject(format("%s,%s", user.getUID(), user.getUsername()))
                 .setIssuer(JWT_ISSUER)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration)) // 1 week

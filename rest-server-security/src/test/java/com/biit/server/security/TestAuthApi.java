@@ -103,7 +103,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         AuthenticatedUser authUserView = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
-        Assert.assertEquals(authenticatedUser.getUniqueId(), authUserView.getUniqueId());
+        Assert.assertEquals(authenticatedUser.getUID(), authUserView.getUID());
     }
 
     @Test
@@ -139,7 +139,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
-        Assert.assertNotNull(authenticatedUser.getUniqueId());
+        Assert.assertNotNull(authenticatedUser.getUID());
         Assert.assertEquals(goodRequest.getFullName(), authenticatedUser.getFullName());
     }
 

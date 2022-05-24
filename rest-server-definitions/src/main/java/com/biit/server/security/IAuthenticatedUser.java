@@ -9,7 +9,9 @@ public interface IAuthenticatedUser extends UserDetails {
     // private final static Collection<? extends GrantedAuthority> ROLES = Collections.singleton(new SimpleGrantedAuthority("ROLE_USER"));
     Collection<? extends GrantedAuthority> getAuthorities();
 
-    public String getUsername();
+    String getUID();
+
+    String getUsername();
 
     public String getFullName();
 

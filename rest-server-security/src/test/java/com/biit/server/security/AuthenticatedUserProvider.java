@@ -25,8 +25,8 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByUniqueId(String uniqueId) {
-        return usersOnMemory.stream().filter(user -> Objects.equals(uniqueId, user.getUniqueId())).findAny();
+    public Optional<IAuthenticatedUser> findByUID(String uid) {
+        return usersOnMemory.stream().filter(user -> Objects.equals(uid, user.getUID())).findAny();
     }
 
     @Override
@@ -45,7 +45,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
         final AuthenticatedUser authenticatedUser = new AuthenticatedUser();
         authenticatedUser.setUsername(username);
-        authenticatedUser.setUniqueId(idCounter++ + "");
+        authenticatedUser.setUID(idCounter++ + "");
         authenticatedUser.setAuthorities(AUTHORITIES);
         authenticatedUser.setFullName(fullName);
         authenticatedUser.setPassword(password);

@@ -39,7 +39,7 @@ public class UserGuardApi {
                                                            HttpServletRequest httpRequest) {
         final UserGuardCode guardCode = userGuardProvider.getUserGuard(userguard);
         if (guardCode != null) {
-            final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUniqueId(guardCode.getUserId()).orElseThrow(() ->
+            final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUID(guardCode.getUserId()).orElseThrow(() ->
                     new UserNotFoundException(UserGuardApi.class, "Username not found with id '" + guardCode.getUserId() + "'.!"));
             return ResponseEntity.ok()
                     .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(authenticatedUser))

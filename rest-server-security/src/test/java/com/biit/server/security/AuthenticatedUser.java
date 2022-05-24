@@ -9,7 +9,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     private String password;
     private String userName;
     private String fullName;
-    private String uniqueId;
+    private String uid;
     private String mobilePhone;
     @JsonIgnore
     private Collection<? extends GrantedAuthority> authorities;
@@ -52,12 +52,12 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     }
 
     @Override
-    public String getUniqueId() {
-        return uniqueId;
+    public String getUID() {
+        return uid;
     }
 
-    public void setUniqueId(String uniqueId) {
-        this.uniqueId = uniqueId;
+    public void setUID(String uid) {
+        this.uid = uid;
     }
 
     @Override

@@ -60,7 +60,7 @@ public class UserGuardProvider {
 
 
     public UserGuardCode getGuardCodeByUser(String userId) {
-        final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUniqueId(userId).orElse(null);
+        final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUID(userId).orElse(null);
         return getGuardCodeByUser(authenticatedUser);
     }
 
@@ -70,7 +70,7 @@ public class UserGuardProvider {
             return null;
         }
         // Already stored and not expired authenticatedUser.
-        UserGuardCode userGuard = userGuardCodeRepository.findByUserId(authenticatedUser.getUniqueId());
+        UserGuardCode userGuard = userGuardCodeRepository.findByUserId(authenticatedUser.getUID());
 
         if (userGuard != null) {
             UserGuardLogger.info(this.getClass().getName(), "UserGuard for authenticated user '{}' already exists and is '{}'.",
@@ -83,7 +83,7 @@ public class UserGuardProvider {
                 code = generateGuardCode();
                 // Check that does not exists.
             } while (userGuardCodeRepository.findByUserCode(code) != null);
-            userGuard = new UserGuardCode(authenticatedUser.getUniqueId(), code, expirationTime);
+            userGuard = new UserGuardCode(authenticatedUser.getUID(), code, expirationTime);
             userGuardCodeRepository.save(userGuard);
         }
         return userGuard;
