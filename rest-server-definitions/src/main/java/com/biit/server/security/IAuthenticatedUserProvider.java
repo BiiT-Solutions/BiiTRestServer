@@ -6,7 +6,7 @@ public interface IAuthenticatedUserProvider {
 
     Optional<IAuthenticatedUser> findByUsername(String username);
 
-    Optional<IAuthenticatedUser> findByUniqueId(String uniqueId);
+    Optional<IAuthenticatedUser> findByUID(String uniqueId);
 
     IAuthenticatedUser create(CreateUserRequest createUserRequest);
 }
