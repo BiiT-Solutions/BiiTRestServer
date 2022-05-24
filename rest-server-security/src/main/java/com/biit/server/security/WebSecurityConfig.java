@@ -38,6 +38,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
             // -- Swagger v3
             "/v3/api-docs/**", "/swagger-ui/**",
             // Own
+            "/",
             "/info/**",
             "/api/public/**",
             //h2 console
