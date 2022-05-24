@@ -17,6 +17,7 @@
     <modules>
         <module>rest-server-definitions</module>
         <module>rest-server-security</module>
+	<module>rest-server-defaults</module>
     </modules>
 
     <distributionManagement>
