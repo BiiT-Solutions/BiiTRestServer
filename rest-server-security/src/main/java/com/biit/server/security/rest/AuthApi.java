@@ -12,6 +12,8 @@ import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.rest.dto.AuthRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -30,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 import javax.servlet.http.HttpServletRequest;
 
 @RestController
-@RequestMapping(value = "/api/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/auth", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class AuthApi {
 
     private final AuthenticationManager authenticationManager;
@@ -65,7 +67,8 @@ public class AuthApi {
     }
 
 
-    @PostMapping(path = "login")
+    @Operation(summary = "Logins into the system and generates a JWT Token (if userguard is disabled)")
+    @PostMapping(path = "/public/login")
     public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
         final String ip = getClientIP(httpRequest);
         try {
@@ -106,7 +109,8 @@ public class AuthApi {
     }
 
 
-    @PostMapping(path = "register")
+    @Operation(summary = "Adds a new user into the system", security = @SecurityRequirement(name = "bearerAuth"))
+    @PostMapping(path = "/register")
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {
         return userService.create(request);
     }

@@ -41,6 +41,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
             "/",
             "/info/**",
             "/api/public/**",
+            "/auth/public/**"
             //h2 console
             //"/h2-console"
     };

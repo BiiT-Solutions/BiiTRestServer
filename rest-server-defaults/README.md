@@ -19,7 +19,7 @@ Now, create a SwaggerConfiguration class, and remember to include the packages:
 private static final String[] PACKAGES_TO_SCAN = new String[]{"com.biit.yourproject", "com.biit.server.rest", "com.biit.server.security.rest"};
 ```
 
-An example of the file is:
+An example of the Swagger Configuration class file is:
 
 ```
 package com.biit.rest;
@@ -53,5 +53,14 @@ public class SwaggerConfiguration extends DefaultSwaggerConfiguration {
 }
 ```
 
-Access to your Swagger page at `http://localhost:8080/your-project/swagger-ui/index.html` and some default endpoints
-will already appear. 
+Access to your Swagger page at `http://localhost:8080/` and some default endpoints
+will already appear:
+
+```
+/api/public/register
+/api/public/login
+/api/public/login/2fa/{userguard}
+
+/info/health-check
+...
+```

@@ -6,6 +6,7 @@ import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.userguard.UserGuardCode;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -34,6 +35,7 @@ public class UserGuardApi {
     }
 
 
+    @Operation(summary = "Generates a JWT Token from a valid user guard code.")
     @PostMapping(path = "login/2fa/{userguard}")
     public ResponseEntity<IAuthenticatedUser> setUserGuard(@PathVariable(name = "userguard") String userguard,
                                                            HttpServletRequest httpRequest) {
