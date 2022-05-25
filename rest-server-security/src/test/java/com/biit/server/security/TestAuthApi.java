@@ -55,6 +55,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
     private PasswordEncoder encoder;
 
     private String password;
+    private String jwt;
 
     private <T> String toJson(T object) throws JsonProcessingException {
         return objectMapper.writeValueAsString(object);
@@ -95,7 +96,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
         request.setPassword(USER_PASSWORD);
 
         MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -115,7 +116,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
         request.setPassword("zxc");
 
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -123,43 +124,6 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
                 .andReturn();
     }
 
-    @Test
-    public void testRegisterSuccess() throws Exception {
-        CreateUserRequest goodRequest = new CreateUserRequest();
-        goodRequest.setUsername(String.format(USER_NAME + " A", System.currentTimeMillis()));
-        goodRequest.setFullName(USER_FULL_NAME);
-        goodRequest.setPassword(password);
-        goodRequest.setRePassword(password);
-
-        MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(goodRequest)))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andReturn();
-
-        AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
-        Assert.assertNotNull(authenticatedUser.getUID());
-        Assert.assertEquals(goodRequest.getFullName(), authenticatedUser.getFullName());
-    }
-
-    @Test
-    public void testRegisterFail() throws Exception {
-        CreateUserRequest badRequest = new CreateUserRequest();
-        badRequest.setUsername("invalid.username");
-
-        // Adding two times same user.
-        this.mockMvc
-                .perform(post("/api/public/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(badRequest)));
-
-        this.mockMvc
-                .perform(post("/api/public/register")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(badRequest)))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest());
-    }
 
     @Test
     public void testJwt() throws Exception {
@@ -171,15 +135,15 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
         request.setPassword(USER_PASSWORD);
 
         MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.header().exists(HttpHeaders.AUTHORIZATION))
                 .andReturn();
 
-        String headerValue = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
-        Assert.assertNotNull(headerValue);
+        jwt = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
+        Assert.assertNotNull(jwt);
 
         //Check without header returns 401.
         this.mockMvc
@@ -190,9 +154,50 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
         //With JWT header, must return 200.
         MvcResult jwtResult = this.mockMvc
                 .perform(get("/dummy/test").contentType(MediaType.APPLICATION_JSON)
-                        .header("Authorization", "Bearer " + headerValue))
+                        .header("Authorization", "Bearer " + jwt))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andReturn();
+    }
+
+    @Test(dependsOnMethods = "testJwt")
+    public void testRegisterSuccess() throws Exception {
+        CreateUserRequest goodRequest = new CreateUserRequest();
+        goodRequest.setUsername(String.format(USER_NAME + " A", System.currentTimeMillis()));
+        goodRequest.setFullName(USER_FULL_NAME);
+        goodRequest.setPassword(password);
+        goodRequest.setRePassword(password);
+
+        MvcResult createResult = this.mockMvc
+                .perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + jwt)
+                        .content(toJson(goodRequest)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
+
+        AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
+        Assert.assertNotNull(authenticatedUser.getUID());
+        Assert.assertEquals(goodRequest.getFullName(), authenticatedUser.getFullName());
+    }
+
+    @Test(dependsOnMethods = "testJwt")
+    public void testRegisterFail() throws Exception {
+        CreateUserRequest badRequest = new CreateUserRequest();
+        badRequest.setUsername("invalid.username");
+
+        // Adding two times same user.
+        this.mockMvc
+                .perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + jwt)
+                        .content(toJson(badRequest)));
+
+        this.mockMvc
+                .perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + jwt)
+                        .content(toJson(badRequest)))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
     }
 
     @Test
@@ -202,7 +207,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
 
         // Adding two times same user.
         this.mockMvc
-                .perform(post("/api/public/login/{userguard}", "1111111")
+                .perform(post("/auth/public/login/{userguard}", "1111111")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(badRequest)))
                 .andExpect(MockMvcResultMatchers.status().isNotFound()).andReturn();
