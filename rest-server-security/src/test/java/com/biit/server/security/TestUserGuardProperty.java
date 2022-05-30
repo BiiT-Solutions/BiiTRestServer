@@ -34,7 +34,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @Test(groups = "userGuardProperty")
 public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
     private final static String USER_NAME = "user";
-    private final static String USER_FULL_NAME = "Test User";
+    private final static String USER_UNIQUE_ID = "00000000AA";
+    private final static String USER_FIRST_NAME = "Test";
+    private final static String USER_LAST_NAME = "User";
     private final static String USER_PASSWORD = "password";
 
     @Autowired
@@ -84,7 +86,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testUserGuardEnabled() throws Exception {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -103,7 +105,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
     @Test
     public void testJwt() throws Exception {
         //Login as user
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());

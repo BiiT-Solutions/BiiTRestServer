@@ -3,10 +3,11 @@ package com.biit.server.security;
 import java.util.Set;
 
 public class CreateUserRequest {
+    private String uniqueId;
     private String username;
-    private String fullName;
+    private String name;
+    private String lastname;
     private String password;
-    private String rePassword;
     private Set<String> authorities;
 
     public String getUsername() {
@@ -17,12 +18,40 @@ public class CreateUserRequest {
         this.username = username;
     }
 
-    public String getFullName() {
-        return fullName;
+    public String getUniqueId() {
+        return uniqueId;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public void setUniqueId(String uniqueId) {
+        this.uniqueId = uniqueId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getLastname() {
+        return lastname;
+    }
+
+    public String getFullName() {
+        if (getName() != null) {
+            if (getLastname() != null) {
+                return getName() + " " + getLastname();
+            }
+            return getName();
+        } else if (getLastname() != null) {
+            return getLastname();
+        }
+        return null;
+    }
+
+    public void setLastname(String lastname) {
+        this.lastname = lastname;
     }
 
     public String getPassword() {
@@ -31,14 +60,6 @@ public class CreateUserRequest {
 
     public void setPassword(String password) {
         this.password = password;
-    }
-
-    public String getRePassword() {
-        return rePassword;
-    }
-
-    public void setRePassword(String rePassword) {
-        this.rePassword = rePassword;
     }
 
     public Set<String> getAuthorities() {

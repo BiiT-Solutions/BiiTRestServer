@@ -34,7 +34,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @Test(groups = "authApi")
 public class TestAuthApi extends AbstractTestNGSpringContextTests {
     private final static String USER_NAME = "user";
-    private final static String USER_FULL_NAME = "Test User";
+    private final static String USER_UNIQUE_ID = "00000000AA";
+    private final static String USER_FIRST_NAME = "Test";
+    private final static String USER_LAST_NAME = "User";
     private final static String USER_PASSWORD = "password";
 
     @Autowired
@@ -81,7 +83,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testAuthenticationToken() {
-        userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
 
         authenticationManager
                 .authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_PASSWORD));
@@ -89,7 +91,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testLoginSuccess() throws Exception {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -109,7 +111,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testLoginFail() throws Exception {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(String.format(USER_NAME, System.currentTimeMillis()), USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(String.format(USER_NAME, System.currentTimeMillis()), USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -128,7 +130,7 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
     @Test
     public void testJwt() throws Exception {
         //Login as user
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -163,9 +165,10 @@ public class TestAuthApi extends AbstractTestNGSpringContextTests {
     public void testRegisterSuccess() throws Exception {
         CreateUserRequest goodRequest = new CreateUserRequest();
         goodRequest.setUsername(String.format(USER_NAME + " A", System.currentTimeMillis()));
-        goodRequest.setFullName(USER_FULL_NAME);
+        goodRequest.setName(USER_FIRST_NAME);
+        goodRequest.setLastname(USER_LAST_NAME);
+        goodRequest.setUniqueId(USER_UNIQUE_ID);
         goodRequest.setPassword(password);
-        goodRequest.setRePassword(password);
 
         MvcResult createResult = this.mockMvc
                 .perform(post("/auth/register")

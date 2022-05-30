@@ -31,14 +31,15 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
     @Override
     public IAuthenticatedUser create(CreateUserRequest createUserRequest) {
-        return createUser(createUserRequest.getUsername(), createUserRequest.getFullName(), createUserRequest.getPassword());
+        return createUser(createUserRequest.getUsername(), createUserRequest.getUniqueId(), createUserRequest.getName(),
+                createUserRequest.getLastname(), createUserRequest.getPassword());
     }
 
     public void clear() {
         usersOnMemory.clear();
     }
 
-    public IAuthenticatedUser createUser(String username, String fullName, String password) {
+    public IAuthenticatedUser createUser(String username, String uniqueId, String name, String lastName, String password) {
         if (findByUsername(username).isPresent()) {
             throw new BadRequestException(this.getClass(), "Username exists!");
         }
@@ -47,7 +48,9 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         authenticatedUser.setUsername(username);
         authenticatedUser.setUID(idCounter++ + "");
         authenticatedUser.setAuthorities(AUTHORITIES);
-        authenticatedUser.setFullName(fullName);
+        authenticatedUser.setUID(uniqueId);
+        authenticatedUser.setName(name);
+        authenticatedUser.setLastname(lastName);
         authenticatedUser.setPassword(password);
 
         usersOnMemory.add(authenticatedUser);

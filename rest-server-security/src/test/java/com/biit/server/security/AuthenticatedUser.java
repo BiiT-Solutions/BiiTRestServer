@@ -8,7 +8,8 @@ import java.util.Collection;
 public class AuthenticatedUser implements IAuthenticatedUser {
     private String password;
     private String userName;
-    private String fullName;
+    private String name;
+    private String lastname;
     private String uid;
     private String mobilePhone;
     @JsonIgnore
@@ -44,11 +45,31 @@ public class AuthenticatedUser implements IAuthenticatedUser {
 
     @Override
     public String getFullName() {
-        return fullName;
+        if (getName() != null) {
+            if (getLastname() != null) {
+                return getName() + " " + getLastname();
+            }
+            return getName();
+        } else if (getLastname() != null) {
+            return getLastname();
+        }
+        return null;
     }
 
-    public void setFullName(String fullName) {
-        this.fullName = fullName;
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getLastname() {
+        return lastname;
+    }
+
+    public void setLastname(String lastname) {
+        this.lastname = lastname;
     }
 
     @Override

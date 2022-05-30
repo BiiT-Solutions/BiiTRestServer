@@ -19,8 +19,15 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 @Test(groups = "userGuard")
 public class UserGuardTests extends AbstractTestNGSpringContextTests {
 
-    public static final String PATIENT_NAME = "Saitama";
-    public static final String PATIENT_NAME_2 = "Goku";
+    public static final String USER_NAME = "Saitama";
+    private final static String USER_UNIQUE_ID = "00000000AA";
+    private final static String USER_FIRST_NAME = "Saitama";
+    private final static String USER_LAST_NAME = "Garou";
+
+    public static final String USER_NAME_2 = "Goku";
+    public static final String USER_UNIQUE_ID_2 = "Goku";
+    public static final String USER_FIRST_NAME_2 = "Goku";
+    public static final String USER_LAST_NAME_2 = "Son";
     public static final String PATIENT_PASSWORD = "asd123";
 
 
@@ -37,7 +44,7 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
 
     @Test
     public void userGuardDoesNotChangeForOneUser() {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(PATIENT_NAME, PATIENT_NAME, PATIENT_PASSWORD);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, PATIENT_PASSWORD);
 
         UserGuardCode guardCode1 = userGuardProvider.getGuardCodeByUser(authenticatedUser.getUID());
         UserGuardCode guardCode2 = userGuardProvider.getGuardCodeByUser(authenticatedUser.getUID());
@@ -48,8 +55,8 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
 
     @Test
     public void userGuardChangeForDifferentUser() {
-        IAuthenticatedUser authenticatedUser1 = userTestDataFactory.createUser(PATIENT_NAME, PATIENT_NAME, PATIENT_PASSWORD);
-        IAuthenticatedUser authenticatedUser2 = userTestDataFactory.createUser(PATIENT_NAME_2, PATIENT_NAME_2, PATIENT_PASSWORD);
+        IAuthenticatedUser authenticatedUser1 = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, PATIENT_PASSWORD);
+        IAuthenticatedUser authenticatedUser2 = userTestDataFactory.createUser(USER_NAME_2, USER_UNIQUE_ID_2, USER_FIRST_NAME_2, USER_LAST_NAME_2, PATIENT_PASSWORD);
 
         UserGuardCode guardCode1 = userGuardProvider.getGuardCodeByUser(authenticatedUser1.getUID());
         UserGuardCode guardCode2 = userGuardProvider.getGuardCodeByUser(authenticatedUser2.getUID());
