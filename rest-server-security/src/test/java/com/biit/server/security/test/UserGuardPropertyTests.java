@@ -1,5 +1,9 @@
-package com.biit.server.security;
+package com.biit.server.security.test;
 
+import com.biit.server.RestServer;
+import com.biit.server.security.AuthRequest;
+import com.biit.server.security.AuthenticatedUserProvider;
+import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.userguard.UserGuardCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -29,10 +33,10 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = RestServer.class)
 @TestPropertySource(locations = "classpath:userguard.properties")
 @Test(groups = "userGuardProperty")
-public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
+public class UserGuardPropertyTests extends AbstractTestNGSpringContextTests {
     private final static String USER_NAME = "user";
     private final static String USER_UNIQUE_ID = "00000000AA";
     private final static String USER_FIRST_NAME = "Test";
@@ -54,20 +58,13 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    private PasswordEncoder encoder;
-
-    @Autowired
     private UserGuardProvider userGuardProvider;
-
-    private String password;
 
     @BeforeClass
     public void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
-
-        password = encoder.encode(USER_PASSWORD);
     }
 
     @BeforeMethod
@@ -86,7 +83,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testUserGuardEnabled() throws Exception {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -95,7 +92,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
         // Adding two times same user.
         this.mockMvc
-                .perform(post("/api/public/login/2fa/{userguard}", "1111111")
+                .perform(post("/auth/public/login/2fa/{userguard}", "1111111")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized()).andReturn();
@@ -105,7 +102,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
     @Test
     public void testJwt() throws Exception {
         //Login as user
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -114,7 +111,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
         //Login user.
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -127,7 +124,7 @@ public class TestUserGuardProperty extends AbstractTestNGSpringContextTests {
 
         //Set UserGuard
         MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/login/2fa/{userguard}", guardCode.getUserCode())
+                .perform(post("/auth/public/login/2fa/{userguard}", guardCode.getUserCode())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())

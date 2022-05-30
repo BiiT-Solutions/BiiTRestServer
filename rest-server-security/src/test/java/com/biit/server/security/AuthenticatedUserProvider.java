@@ -3,12 +3,16 @@ package com.biit.server.security;
 import com.biit.server.exceptions.BadRequestException;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 
 import java.util.*;
 
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
+
+    private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+
     private static final Collection<? extends GrantedAuthority> AUTHORITIES = Arrays.asList(
             new SimpleGrantedAuthority("ROLE_USER"),
             new SimpleGrantedAuthority("ROLE_ADMIN")
@@ -46,12 +50,13 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
         final AuthenticatedUser authenticatedUser = new AuthenticatedUser();
         authenticatedUser.setUsername(username);
-        authenticatedUser.setUID(idCounter++ + "");
         authenticatedUser.setAuthorities(AUTHORITIES);
         authenticatedUser.setUID(uniqueId);
         authenticatedUser.setName(name);
         authenticatedUser.setLastname(lastName);
-        authenticatedUser.setPassword(password);
+        if (password != null) {
+            authenticatedUser.setPassword(encoder.encode(password));
+        }
 
         usersOnMemory.add(authenticatedUser);
 

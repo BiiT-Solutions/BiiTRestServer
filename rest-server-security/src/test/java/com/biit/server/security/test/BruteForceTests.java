@@ -1,5 +1,10 @@
-package com.biit.server.security;
+package com.biit.server.security.test;
 
+import com.biit.server.RestServer;
+import com.biit.server.security.AuthRequest;
+import com.biit.server.security.AuthenticatedUser;
+import com.biit.server.security.AuthenticatedUserProvider;
+import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.rest.BruteForceService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -27,7 +32,7 @@ import java.io.IOException;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+@SpringBootTest(webEnvironment = RANDOM_PORT, classes = RestServer.class)
 @ExtendWith(MockitoExtension.class)
 @Test(groups = "bruteForce")
 public class BruteForceTests extends AbstractTestNGSpringContextTests {
@@ -51,11 +56,6 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
     @Autowired
     private BruteForceService bruteForceService;
 
-    @Autowired
-    private PasswordEncoder encoder;
-
-    private String password;
-
     private <T> String toJson(T object) throws JsonProcessingException {
         return objectMapper.writeValueAsString(object);
     }
@@ -69,8 +69,6 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
-
-        password = encoder.encode(USER_PASSWORD);
     }
 
     @BeforeMethod
@@ -81,14 +79,14 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testLoginSuccess() throws Exception {
-        IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
+        IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
 
         com.biit.server.security.rest.dto.AuthRequest request = new com.biit.server.security.rest.dto.AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
         request.setPassword(USER_PASSWORD);
 
         MvcResult createResult = this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -101,7 +99,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testLoginBlocked() throws Exception {
-        IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
+        IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -109,7 +107,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
 
         // 3 attempts to block the user.
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -117,7 +115,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -125,7 +123,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -135,7 +133,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
         //Correct password, user blocked.
         request.setPassword(USER_PASSWORD);
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -145,7 +143,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testLoginCountReset() throws Exception {
-        IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, password);
+        IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
@@ -153,7 +151,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
 
         // 3 attempts to block the user.
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -161,7 +159,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
@@ -173,7 +171,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
         //Correct password, attempts reset.
         request.setPassword(USER_PASSWORD);
         this.mockMvc
-                .perform(post("/api/public/login")
+                .perform(post("/auth/public/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
                 .andExpect(MockMvcResultMatchers.status().isOk())

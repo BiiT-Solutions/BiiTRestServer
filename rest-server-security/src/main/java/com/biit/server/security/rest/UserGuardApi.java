@@ -21,7 +21,7 @@ import javax.servlet.http.HttpServletRequest;
 
 @RestController
 //@ConditionalOnProperty("userguard.enabled")
-@RequestMapping(value = "/api/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/auth/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class UserGuardApi {
     private final UserGuardProvider userGuardProvider;
     private final IAuthenticatedUserProvider authenticatedUserProvider;
@@ -36,7 +36,7 @@ public class UserGuardApi {
 
 
     @Operation(summary = "Generates a JWT Token from a valid user guard code.")
-    @PostMapping(path = "login/2fa/{userguard}")
+    @PostMapping(path = "/login/2fa/{userguard}")
     public ResponseEntity<IAuthenticatedUser> setUserGuard(@PathVariable(name = "userguard") String userguard,
                                                            HttpServletRequest httpRequest) {
         final UserGuardCode guardCode = userGuardProvider.getUserGuard(userguard);
