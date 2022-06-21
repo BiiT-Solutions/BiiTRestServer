@@ -176,7 +176,6 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     public void testRegisterFail() throws Exception {
         CreateUserRequest badRequest = new CreateUserRequest();
         badRequest.setUsername("invalid.username");
-        //badRequest.setPassword(USER_PASSWORD);
 
         // Adding two times same user.
         this.mockMvc
