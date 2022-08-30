@@ -45,11 +45,14 @@ public class AuthApi {
     private final String userGuardMessage;
     private final BruteForceService bruteForceService;
 
+    private final NetworkController networkController;
+
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
                    UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled}") String userGuardEnabledProperty,
-                   @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService) {
+                   @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
+                   NetworkController networkController) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
         this.userService = userService;
@@ -57,6 +60,7 @@ public class AuthApi {
         this.messageBirdClient = messageBirdClient;
         this.userGuardMessage = userGuardMessage;
         this.bruteForceService = bruteForceService;
+        this.networkController = networkController;
 
         boolean definedUserGuardEnabled;
         if (userGuardEnabledProperty == null) {
@@ -71,7 +75,7 @@ public class AuthApi {
     @Operation(summary = "Logins into the system and generates a JWT Token (if userguard is disabled)")
     @PostMapping(path = "/public/login")
     public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
-        final String ip = getClientIP(httpRequest);
+        final String ip = networkController.getClientIP(httpRequest);
         try {
             //Check if the IP is blocked.
             if (bruteForceService.isBlocked(ip)) {
@@ -89,7 +93,7 @@ public class AuthApi {
             //We generate the JWT token and return it as a response header along with the user identity information in the response body.
             if (!userGuardEnabled) {
                 return ResponseEntity.ok()
-                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user))
+                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip))
                         .body(user);
             } else {
                 //If User Guard is enabled, authorization token only sent after completing the 2FA.
@@ -98,7 +102,8 @@ public class AuthApi {
                             userGuardProvider.getGuardCodeByUser(user).getUserCode()));
                     return ResponseEntity.ok()
                             .body(user);
-                } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException | NullPointerException e) {
+                } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException |
+                         NullPointerException e) {
                     return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
                 }
             }
@@ -117,11 +122,4 @@ public class AuthApi {
         return userService.create(request);
     }
 
-    private String getClientIP(HttpServletRequest httpRequest) {
-        final String xfHeader = httpRequest.getHeader("X-Forwarded-For");
-        if (xfHeader == null) {
-            return httpRequest.getRemoteAddr();
-        }
-        return xfHeader.split(",")[0];
-    }
 }

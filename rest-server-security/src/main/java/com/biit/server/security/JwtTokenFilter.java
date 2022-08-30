@@ -1,12 +1,17 @@
 package com.biit.server.security;
 
 
+import com.biit.server.exceptions.InvalidIpException;
+import com.biit.server.exceptions.InvalidMacException;
+import com.biit.server.security.rest.NetworkController;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ObjectUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import javax.servlet.FilterChain;
@@ -14,20 +19,39 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.*;
 
-import static org.springframework.util.StringUtils.isEmpty;
 
 @Component
 public class JwtTokenFilter extends OncePerRequestFilter {
 
+    private static final String[] HEADERS_TO_TRY = {
+            "X-Forwarded-For",
+            "Proxy-Client-IP",
+            "WL-Proxy-Client-IP",
+            "HTTP_X_FORWARDED_FOR",
+            "HTTP_X_FORWARDED",
+            "HTTP_X_CLUSTER_CLIENT_IP",
+            "HTTP_CLIENT_IP",
+            "HTTP_FORWARDED_FOR",
+            "HTTP_FORWARDED",
+            "HTTP_VIA",
+            "REMOTE_ADDR"};
+
     private final JwtTokenUtil jwtTokenUtil;
     private final IAuthenticatedUserProvider userRepo;
 
+    private final boolean checkClientIp;
+
+    private final NetworkController networkController;
+
     @Autowired
-    public JwtTokenFilter(JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userRepo) {
+    public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, JwtTokenUtil jwtTokenUtil,
+                          IAuthenticatedUserProvider userRepo, NetworkController networkController) {
         this.jwtTokenUtil = jwtTokenUtil;
         this.userRepo = userRepo;
+        this.checkClientIp = Boolean.parseBoolean(checkClientIp);
+        this.networkController = networkController;
     }
 
     @Override
@@ -37,7 +61,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         // Get authorization header and validate
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (isEmpty(header) || !header.startsWith("Bearer ")) {
+        if (ObjectUtils.isEmpty(header) || !header.startsWith("Bearer ")) {
             chain.doFilter(request, response);
             return;
         }
@@ -58,11 +82,32 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 userDetails == null ? new ArrayList<>() : userDetails.getAuthorities()
         );
 
+        final String userTokenIp = jwtTokenUtil.getUserIp(token);
+        if (checkClientIp && (userTokenIp == null || userTokenIp.isEmpty() || !getClientIpAddress(request).contains(userTokenIp))) {
+            throw new InvalidIpException(this.getClass(), "User token issued for ip '" + userTokenIp + "'.");
+        }
+
+        final String hostMac = networkController.getHostMac();
+        if (checkClientIp && hostMac != null && !hostMac.isEmpty() && !Objects.equals(jwtTokenUtil.getHostMac(token), hostMac)) {
+            throw new InvalidMacException(this.getClass(), "User token issued for ip '" + userTokenIp + "'.");
+        }
+
         authentication.setDetails(
                 new WebAuthenticationDetailsSource().buildDetails(request)
         );
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
         chain.doFilter(request, response);
+    }
+
+    private List<String> getClientIpAddress(HttpServletRequest request) {
+        for (final String header : HEADERS_TO_TRY) {
+            final String ip = request.getHeader(header);
+            if (ip != null && ip.length() != 0 && !"unknown".equalsIgnoreCase(ip)) {
+                return ip.contains(",") ? Arrays.asList(ip.split(",")) : Collections.singletonList(ip);
+            }
+        }
+
+        return Collections.singletonList(request.getRemoteAddr());
     }
 }

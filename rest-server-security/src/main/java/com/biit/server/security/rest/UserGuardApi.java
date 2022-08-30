@@ -27,11 +27,14 @@ public class UserGuardApi {
     private final IAuthenticatedUserProvider authenticatedUserProvider;
     private final JwtTokenUtil jwtTokenUtil;
 
+    private final NetworkController networkController;
+
     @Autowired
-    public UserGuardApi(UserGuardProvider userGuardProvider, IAuthenticatedUserProvider authenticatedUserProvider, JwtTokenUtil jwtTokenUtil) {
+    public UserGuardApi(UserGuardProvider userGuardProvider, IAuthenticatedUserProvider authenticatedUserProvider, JwtTokenUtil jwtTokenUtil, NetworkController networkController) {
         this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.jwtTokenUtil = jwtTokenUtil;
+        this.networkController = networkController;
     }
 
 
@@ -39,12 +42,13 @@ public class UserGuardApi {
     @PostMapping(path = "/login/2fa/{userguard}")
     public ResponseEntity<IAuthenticatedUser> setUserGuard(@PathVariable(name = "userguard") String userguard,
                                                            HttpServletRequest httpRequest) {
+        final String ip = networkController.getClientIP(httpRequest);
         final UserGuardCode guardCode = userGuardProvider.getUserGuard(userguard);
         if (guardCode != null) {
             final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUID(guardCode.getUserId()).orElseThrow(() ->
                     new UserNotFoundException(UserGuardApi.class, "Username not found with id '" + guardCode.getUserId() + "'.!"));
             return ResponseEntity.ok()
-                    .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(authenticatedUser))
+                    .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(authenticatedUser, ip))
                     .body(authenticatedUser);
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
