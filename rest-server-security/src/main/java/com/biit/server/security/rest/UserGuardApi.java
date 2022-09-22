@@ -30,7 +30,8 @@ public class UserGuardApi {
     private final NetworkController networkController;
 
     @Autowired
-    public UserGuardApi(UserGuardProvider userGuardProvider, IAuthenticatedUserProvider authenticatedUserProvider, JwtTokenUtil jwtTokenUtil, NetworkController networkController) {
+    public UserGuardApi(UserGuardProvider userGuardProvider, IAuthenticatedUserProvider authenticatedUserProvider,
+                        JwtTokenUtil jwtTokenUtil, NetworkController networkController) {
         this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.jwtTokenUtil = jwtTokenUtil;
