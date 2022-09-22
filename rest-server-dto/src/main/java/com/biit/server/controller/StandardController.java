@@ -1,6 +1,6 @@
 package com.biit.server.controller;
 
-import com.biit.server.converters.models.Validates;
+import com.biit.server.controllers.models.Validates;
 import com.biit.server.converters.providers.CrudProvider;
 import org.springframework.data.jpa.repository.JpaRepository;
 

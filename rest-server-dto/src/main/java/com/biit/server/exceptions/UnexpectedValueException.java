@@ -1,4 +1,4 @@
-package com.biit.server.converters.models;
+package com.biit.server.exceptions;
 
 
 import com.biit.logger.ExceptionType;

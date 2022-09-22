@@ -1,4 +1,4 @@
-package com.biit.server.converters.models;
+package com.biit.server.controllers.models;
 
 
 import com.biit.server.exceptions.ValidateBadRequestException;

@@ -1,6 +1,7 @@
 package com.biit.server.converters.models;
 
 import com.biit.logger.ExceptionType;
+import com.biit.server.exceptions.UnexpectedValueException;
 
 public class ConverterRequest<T> {
     public ConverterRequest(T entity) {
