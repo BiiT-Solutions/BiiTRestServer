@@ -1,4 +1,4 @@
-package com.biit.server.converters.providers;
+package com.biit.server.providers;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

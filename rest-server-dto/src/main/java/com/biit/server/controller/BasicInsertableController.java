@@ -3,7 +3,7 @@ package com.biit.server.controller;
 import com.biit.logger.ExceptionType;
 import com.biit.server.controller.converters.ElementConverter;
 import com.biit.server.converters.models.ConverterRequest;
-import com.biit.server.converters.providers.CrudProvider;
+import com.biit.server.providers.CrudProvider;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.exceptions.ValidateBadRequestException;
 import org.springframework.data.jpa.repository.JpaRepository;
