@@ -28,8 +28,8 @@ import org.testng.annotations.Test;
 import java.io.IOException;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 
 @SpringBootTest(webEnvironment = RANDOM_PORT, classes = RestServer.class)
 @ExtendWith(MockitoExtension.class)
@@ -40,6 +40,8 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     private final static String USER_FIRST_NAME = "Test";
     private final static String USER_LAST_NAME = "User";
     private final static String USER_PASSWORD = "password";
+    private final static String USER_NEW_FIRST_NAME = "New Test";
+    private final static String USER_NEW_LAST_NAME = "New User";
 
     @Autowired
     private WebApplicationContext context;
@@ -205,5 +207,29 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
                         .content(toJson(badRequest)))
                 .andExpect(MockMvcResultMatchers.status().isNotFound()).andReturn();
 
+    }
+
+    @Test(dependsOnMethods = "testJwt")
+    public void testUpdateUser() throws Exception {
+        CreateUserRequest updateRequest = new CreateUserRequest();
+        updateRequest.setUsername(USER_NAME);
+        updateRequest.setName(USER_NEW_FIRST_NAME);
+        updateRequest.setLastname(USER_NEW_LAST_NAME);
+        updateRequest.setPassword(USER_PASSWORD + "wrong");
+
+        MvcResult createResult = this.mockMvc
+                .perform(patch("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + jwt)
+                        .content(toJson(updateRequest))
+                        .with(csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
+
+        AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
+        Assert.assertNotNull(authenticatedUser.getUID());
+        Assert.assertEquals(updateRequest.getLastname(), authenticatedUser.getLastname());
+        Assert.assertEquals(updateRequest.getName(), authenticatedUser.getName());
+        Assert.assertNotEquals(updateRequest.getPassword(), authenticatedUser.getPassword());
     }
 }

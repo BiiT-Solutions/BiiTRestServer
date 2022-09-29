@@ -9,4 +9,8 @@ public interface IAuthenticatedUserProvider {
     Optional<IAuthenticatedUser> findByUID(String uniqueId);
 
     IAuthenticatedUser create(CreateUserRequest createUserRequest);
+
+    void updatePassword(String name, String oldPassword, String newPassword);
+
+    IAuthenticatedUser updateUser(CreateUserRequest request);
 }

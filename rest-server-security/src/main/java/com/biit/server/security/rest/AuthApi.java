@@ -12,6 +12,7 @@ import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.rest.dto.AuthRequest;
+import com.biit.server.security.rest.dto.UpdatePasswordRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,10 +26,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Random;
@@ -127,6 +125,20 @@ public class AuthApi {
     @PostMapping(path = "/register")
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {
         return userService.create(request);
+    }
+
+    @Operation(summary = "Updates a password.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PostMapping(path = "/password")
+    @ResponseStatus(value = HttpStatus.ACCEPTED)
+    public void updatePassword(Authentication authentication, @RequestBody UpdatePasswordRequest request) {
+        userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword());
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PatchMapping(path = "/register")
+    public IAuthenticatedUser update(@RequestBody CreateUserRequest request) {
+        return userService.updateUser(request);
     }
 
 }
