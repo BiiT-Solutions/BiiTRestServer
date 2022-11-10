@@ -89,6 +89,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
                 ex.getMessage()
         )).and();
 
+        http.authorizeRequests().antMatchers(AUTH_WHITELIST).permitAll();
+
         //Enabling h2 console
         http.headers().frameOptions().sameOrigin();
 
@@ -123,10 +125,5 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter implements W
     @Bean
     public AuthenticationManager customAuthenticationManager() throws Exception {
         return authenticationManager();
-    }
-
-    @Override
-    public void configure(WebSecurity web) {
-        web.ignoring().antMatchers(AUTH_WHITELIST);
     }
 }
