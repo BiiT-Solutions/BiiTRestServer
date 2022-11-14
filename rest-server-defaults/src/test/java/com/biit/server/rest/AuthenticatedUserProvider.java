@@ -66,6 +66,11 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         throw new NotImplementedException("Method not needed for testing");
     }
 
+    @Override
+    public int count() {
+        return usersOnMemory.size();
+    }
+
     public void updatePassword(String username, String oldPassword, String newPassword) {
         IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUsername().equals(username)).findAny().orElseThrow(() ->
                 new UserNotFoundException(this.getClass(), "User with username '" + username + "' does not exists"));

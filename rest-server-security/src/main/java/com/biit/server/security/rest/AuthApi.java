@@ -98,8 +98,7 @@ public class AuthApi {
             //We generate the JWT token and return it as a response header along with the user identity information in the response body.
             if (!userGuardEnabled) {
                 return ResponseEntity.ok()
-                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip))
-                        .body(user);
+                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
             } else {
                 //If User Guard is enabled, authorization token only sent after completing the 2FA.
                 try {
@@ -114,6 +113,16 @@ public class AuthApi {
             }
         } catch (BadCredentialsException ex) {
             RestServerLogger.warning(this.getClass().getName(), "Invalid credentials set from ip '" + ip + "'!");
+
+            //Create a default user if no user exists. Needed when database is encrypted.
+            if (userService.count() == 0) {
+                final IAuthenticatedUser user = userService.create(new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"));
+                final String jwtToken = jwtTokenUtil.generateAccessToken(user, ip);
+                user.setPassword(jwtToken);
+                final HttpHeaders headers = new HttpHeaders();
+                headers.add(HttpHeaders.AUTHORIZATION, jwtToken);
+                return new ResponseEntity<>(user, headers, HttpStatus.CREATED);
+            }
             bruteForceService.loginFailed(ip);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }

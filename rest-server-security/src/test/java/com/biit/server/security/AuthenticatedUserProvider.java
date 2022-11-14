@@ -96,4 +96,10 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     public void delete(AuthenticatedUser authenticatedUser) {
         usersOnMemory.remove(authenticatedUser);
     }
+
+
+    @Override
+    public int count() {
+        return usersOnMemory.size();
+    }
 }

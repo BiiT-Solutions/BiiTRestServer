@@ -13,4 +13,6 @@ public interface IAuthenticatedUserProvider {
     void updatePassword(String name, String oldPassword, String newPassword);
 
     IAuthenticatedUser updateUser(CreateUserRequest request);
+
+    int count();
 }

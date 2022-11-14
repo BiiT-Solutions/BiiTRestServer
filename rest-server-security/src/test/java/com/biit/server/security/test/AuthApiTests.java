@@ -209,7 +209,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
 
     }
 
-    @Test(dependsOnMethods = "testJwt")
+    @Test(dependsOnMethods = {"testJwt", "testLoginSuccess"})
     public void testUpdateUser() throws Exception {
         CreateUserRequest updateRequest = new CreateUserRequest();
         updateRequest.setUsername(USER_NAME);

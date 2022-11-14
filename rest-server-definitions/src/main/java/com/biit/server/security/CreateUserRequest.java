@@ -1,5 +1,7 @@
 package com.biit.server.security;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 
 public class CreateUserRequest {
@@ -9,6 +11,19 @@ public class CreateUserRequest {
     private String lastname;
     private String password;
     private Set<String> authorities;
+
+    public CreateUserRequest() {
+
+    }
+
+    public CreateUserRequest(String username, String password, String... authorities) {
+        this();
+        setUsername(username);
+        setPassword(password);
+        final Set<String> authoritiesAsSet = new HashSet<>();
+        Collections.addAll(authoritiesAsSet, authorities);
+        setAuthorities(authoritiesAsSet);
+    }
 
     public String getUsername() {
         return username;
