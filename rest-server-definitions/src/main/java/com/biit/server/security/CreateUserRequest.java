@@ -18,6 +18,8 @@ public class CreateUserRequest {
 
     public CreateUserRequest(String username, String password, String... authorities) {
         this();
+        setName("");
+        setLastname("");
         setUsername(username);
         setPassword(password);
         final Set<String> authoritiesAsSet = new HashSet<>();
