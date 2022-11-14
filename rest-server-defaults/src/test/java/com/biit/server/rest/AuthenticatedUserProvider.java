@@ -67,7 +67,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public int count() {
+    public long count() {
         return usersOnMemory.size();
     }
 

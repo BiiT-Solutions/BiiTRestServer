@@ -14,5 +14,5 @@ public interface IAuthenticatedUserProvider {
 
     IAuthenticatedUser updateUser(CreateUserRequest request);
 
-    int count();
+    long count();
 }
