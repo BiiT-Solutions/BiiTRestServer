@@ -41,8 +41,8 @@ public abstract class DefaultSwaggerConfiguration {
         return new OpenAPI()
                 .info(new Info().title(getSwaggerTitle())
                         .description(getSwaggerDescription())
-                        .version(DefaultSwaggerConfiguration.class.getPackage().getImplementationVersion() != null ?
-                                DefaultSwaggerConfiguration.class.getPackage().getImplementationVersion() : SWAGGER_DEFAULT_VERSION))
+                        .version(this.getClass().getPackage().getImplementationVersion() != null ?
+                                this.getClass().getPackage().getImplementationVersion() : SWAGGER_DEFAULT_VERSION))
                 .externalDocs(new ExternalDocumentation()
                         .description(getSwaggerTitle() + " Documentation")
                         .url(SWAGGER_URL));
