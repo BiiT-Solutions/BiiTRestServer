@@ -20,7 +20,7 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends BasicInsertableController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
-    private final CONTROLLER controller;
+    protected final CONTROLLER controller;
 
     protected BasicServices(CONTROLLER controller) {
         this.controller = controller;
