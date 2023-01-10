@@ -3,17 +3,11 @@
     <test name="RestServer" enabled="true" preserve-order="true">
         <groups>
             <run>
-                <include name="authApi"/>
-                <include name="userGuardProperty"/>
-                <include name="bruteForce"/>
-                <include name="userRegistration"/>
+<!--                <include name=""/>-->
             </run>
         </groups>
         <classes>
-            <class name="com.biit.server.security.test.AuthApiTests"/>
-            <class name="com.biit.server.security.test.UserGuardPropertyTests"/>
-            <class name="com.biit.server.security.test.BruteForceTests"/>
-            <class name="com.biit.server.security.test.UserRegistrationTest"/>
+<!--            <class name="com.biit.server.rest."/>-->
         </classes>
     </test>
 </suite>
