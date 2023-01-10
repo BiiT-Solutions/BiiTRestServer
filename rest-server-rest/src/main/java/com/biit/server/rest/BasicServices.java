@@ -26,6 +26,10 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         this.controller = controller;
     }
 
+    public CONTROLLER getController() {
+        return controller;
+    }
+
     @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
