@@ -1,0 +1,82 @@
+package com.biit.server.rest;
+
+import com.biit.server.controller.BasicInsertableController;
+import com.biit.server.controller.converters.ElementConverter;
+import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.providers.CrudProvider;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.List;
+
+public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+        PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+        CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
+        CONTROLLER extends BasicInsertableController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
+    private final CONTROLLER controller;
+
+    protected BasicServices(CONTROLLER controller) {
+        this.controller = controller;
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<DTO> getAll(HttpServletRequest request) {
+        return controller.get();
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Counts all entities.", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(value = "/count", produces = MediaType.APPLICATION_JSON_VALUE)
+    public long count(HttpServletRequest request) {
+        return controller.count();
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Gets an entity.", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public DTO get(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
+                   HttpServletRequest request) {
+        return controller.get(id);
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Creates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
+    public DTO add(@RequestBody DTO DTO, HttpServletRequest request) {
+        return controller.create(DTO);
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public void delete(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
+                       HttpServletRequest request) {
+        controller.deleteById(id);
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PostMapping(value = "/delete", produces = MediaType.APPLICATION_JSON_VALUE)
+    public void delete(@RequestBody DTO DTO, HttpServletRequest request) {
+        controller.delete(DTO);
+    }
+
+    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @Operation(summary = "Updates a entity.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PutMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
+    public DTO update(@RequestBody DTO DTO, HttpServletRequest request) {
+        return controller.update(DTO);
+    }
+}
