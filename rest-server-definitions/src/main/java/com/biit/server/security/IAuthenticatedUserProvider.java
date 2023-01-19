@@ -1,6 +1,8 @@
 package com.biit.server.security;
 
+import java.util.Collection;
 import java.util.Optional;
+import java.util.Set;
 
 public interface IAuthenticatedUserProvider {
 
@@ -15,4 +17,12 @@ public interface IAuthenticatedUserProvider {
     IAuthenticatedUser updateUser(CreateUserRequest request);
 
     long count();
+
+    Collection<IAuthenticatedUser> findAll();
+
+    void deleteUser(String name, String username);
+
+    void delete(IAuthenticatedUser authenticatedUser);
+
+    Set<String> getRoles(String username);
 }

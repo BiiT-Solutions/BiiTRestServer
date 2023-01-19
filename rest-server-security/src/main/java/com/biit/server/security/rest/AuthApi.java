@@ -4,6 +4,7 @@ import com.biit.messagebird.client.MessageBirdClient;
 import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
 import com.biit.messagebird.exceptions.MessageTooLongException;
 import com.biit.rest.exceptions.EmptyResultException;
+import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.exceptions.UserBlockedException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
@@ -14,6 +15,7 @@ import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.rest.dto.AuthRequest;
 import com.biit.server.security.rest.dto.UpdatePasswordRequest;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -29,7 +31,10 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Collection;
+import java.util.Objects;
 import java.util.Random;
+import java.util.Set;
 
 @RestController
 @RequestMapping(value = "/auth", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -45,6 +50,8 @@ public class AuthApi {
     private final BruteForceService bruteForceService;
 
     private final NetworkController networkController;
+
+    private final Random random = new Random();
 
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
@@ -136,18 +143,45 @@ public class AuthApi {
         return userService.create(request);
     }
 
-    @Operation(summary = "Updates a password.", security = @SecurityRequirement(name = "bearerAuth"))
-    @PostMapping(path = "/password")
-    @ResponseStatus(value = HttpStatus.ACCEPTED)
-    public void updatePassword(Authentication authentication, @RequestBody UpdatePasswordRequest request) {
-        userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword());
-    }
-
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
     @PatchMapping(path = "/register")
     public IAuthenticatedUser update(@RequestBody CreateUserRequest request) {
         return userService.updateUser(request);
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @Operation(summary = "Gets all users.", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(path = "/register", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Collection<IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
+        return userService.findAll();
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @Operation(summary = "Deletes a user.", security = @SecurityRequirement(name = "bearerAuth"))
+    @DeleteMapping(path = "/register/{username}")
+    public void delete(@Parameter(description = "Username of an existing user", required = true) @PathVariable("username") String username,
+                       Authentication authentication, HttpServletRequest httpRequest) {
+        if (Objects.equals(authentication.getName(), username)) {
+            throw new InvalidRequestException(this.getClass(), "You cannot delete the current user!");
+        }
+        userService.deleteUser(authentication.getName(), username);
+    }
+
+    @Operation(summary = "Updates a password.", security = @SecurityRequirement(name = "bearerAuth"))
+    @PostMapping(path = "/password")
+    @ResponseStatus(value = HttpStatus.ACCEPTED)
+    public void updatePassword(@RequestBody UpdatePasswordRequest request, Authentication authentication, HttpServletRequest httpRequest)
+            throws InterruptedException {
+        Thread.sleep(random.nextInt(10) * 1000L);
+        userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword());
+    }
+
+    @Operation(summary = "Get roles.", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(path = "/roles", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(value = HttpStatus.ACCEPTED)
+    public Set<String> getRoles(Authentication authentication, HttpServletRequest httpRequest) {
+        return userService.getRoles(authentication.getName());
     }
 
 }
