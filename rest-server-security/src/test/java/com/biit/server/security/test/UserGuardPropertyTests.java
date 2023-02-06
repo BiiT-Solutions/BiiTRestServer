@@ -1,9 +1,9 @@
 package com.biit.server.security.test;
 
 import com.biit.server.RestServer;
-import com.biit.server.security.AuthRequest;
 import com.biit.server.security.AuthenticatedUserProvider;
 import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.AuthRequest;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.userguard.UserGuardCode;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -13,7 +13,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;

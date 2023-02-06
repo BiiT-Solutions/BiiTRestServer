@@ -1,10 +1,10 @@
 package com.biit.server.security.test;
 
 import com.biit.server.RestServer;
-import com.biit.server.security.AuthRequest;
 import com.biit.server.security.AuthenticatedUser;
 import com.biit.server.security.AuthenticatedUserProvider;
 import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.AuthRequest;
 import com.biit.server.security.rest.BruteForceService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
 import org.springframework.test.web.servlet.MockMvc;
@@ -81,7 +80,7 @@ public class BruteForceTests extends AbstractTestNGSpringContextTests {
     public void testLoginSuccess() throws Exception {
         IAuthenticatedUser authenticatedUser = authenticatedUserProvider.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
 
-        com.biit.server.security.rest.dto.AuthRequest request = new com.biit.server.security.rest.dto.AuthRequest();
+        AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
         request.setPassword(USER_PASSWORD);
 

@@ -19,6 +19,7 @@
         <module>rest-server-security</module>
         <module>rest-server-rest</module>
         <module>rest-server-defaults</module>
+	<module>rest-security-client</module>
     </modules>
 
     <distributionManagement>

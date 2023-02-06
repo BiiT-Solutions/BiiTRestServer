@@ -18,7 +18,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.security.InvalidParameterException;
 
-public class ExceptionControllerAdvice extends ResponseEntityExceptionHandler {
+public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHandler {
 
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(

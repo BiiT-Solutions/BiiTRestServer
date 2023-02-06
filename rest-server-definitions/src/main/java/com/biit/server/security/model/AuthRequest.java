@@ -1,4 +1,4 @@
-package com.biit.server.security.rest.dto;
+package com.biit.server.security.model;
 
 public class AuthRequest {
     private String username;

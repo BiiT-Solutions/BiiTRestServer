@@ -1,8 +1,7 @@
 package com.biit.server.security.test;
 
 import com.biit.server.RestServer;
-import com.biit.server.security.AuthRequest;
-import com.biit.server.security.AuthenticatedUser;
+import com.biit.server.security.model.AuthRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.extension.ExtendWith;
