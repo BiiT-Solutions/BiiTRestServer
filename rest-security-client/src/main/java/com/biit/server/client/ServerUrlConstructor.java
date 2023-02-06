@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Scope(value = "singleton")
-public class UrlConstructor {
+public class ServerUrlConstructor {
 
     @Value("${security.server.url}")
     private String factServerUrl;

@@ -16,18 +16,18 @@ import org.springframework.stereotype.Service;
 @Service
 public class SecurityClient {
 
-    private final UrlConstructor urlConstructor;
+    private final ServerUrlConstructor serverUrlConstructor;
 
     private final ObjectMapper mapper;
 
-    public SecurityClient(UrlConstructor urlConstructor, ObjectMapper mapper) {
-        this.urlConstructor = urlConstructor;
+    public SecurityClient(ServerUrlConstructor serverUrlConstructor, ObjectMapper mapper) {
+        this.serverUrlConstructor = serverUrlConstructor;
         this.mapper = mapper;
     }
 
     public String getJwt(AuthRequest request) throws UnprocessableEntityException, InvalidResponseException {
         try {
-            final String response = RestGenericClient.post(urlConstructor.getSecurityServerUrl(), urlConstructor.getJwt(), mapper.writeValueAsString(request));
+            final String response = RestGenericClient.post(serverUrlConstructor.getSecurityServerUrl(), serverUrlConstructor.getJwt(), mapper.writeValueAsString(request));
             final IAuthenticatedUser user = mapper.readValue(response, new TypeReference<AuthenticatedUser>() {
             });
             return user.getPassword();

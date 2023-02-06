@@ -37,9 +37,6 @@ public class ClientTests extends AbstractTestNGSpringContextTests {
     @Autowired
     private SecurityClient securityClient;
 
-    @LocalServerPort
-    int randomServerPort;
-
     private MockMvc mockMvc;
     private String jwtToken;
 
@@ -54,10 +51,6 @@ public class ClientTests extends AbstractTestNGSpringContextTests {
     public void setAuthentication() throws Exception {
         //Create the admin user
         userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
-
-        AuthRequest request = new AuthRequest();
-        request.setUsername(USER_NAME);
-        request.setPassword(USER_PASSWORD);
     }
 
     @Test
