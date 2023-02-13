@@ -48,7 +48,8 @@ public class SecurityClient {
 
     public synchronized String getStoredJwt(String target, String path) {
         if (serversJwt.get(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path)) == null) {
-            serversJwt.put(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path), getJwt(target, path, jwtUser, jwtPassword));
+            serversJwt.put(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path),
+                    getJwt(serverUrlConstructor.getSecurityServerUrl(), serverUrlConstructor.getJwt(), jwtUser, jwtPassword));
         }
         return serversJwt.get(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path));
     }
@@ -234,7 +235,7 @@ public class SecurityClient {
         if (headers == null) {
             headers = new ArrayList<>();
         }
-        if (headers.stream().anyMatch(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()))) {
+        if (headers.stream().noneMatch(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()))) {
             headers.add(new Header(RequestHeader.AUTHORIZATION.getTag(), "Bearer " + getStoredJwt(target, path)));
         }
     }
