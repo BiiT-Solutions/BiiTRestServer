@@ -134,7 +134,7 @@ public class SecurityClient {
                           Map<String, Object> parameters, List<Header> headers, boolean getNewJwtIfNeeded)
             throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
         try {
-            completeHeaders(target, path, headers);
+            headers = completeHeaders(target, path, headers);
             return RestGenericClient.post(target, path, message, requestType, messageType, null, null, parameters, headers);
         } catch (NotAuthorizedException e) {
             if (!getNewJwtIfNeeded) {
@@ -179,7 +179,7 @@ public class SecurityClient {
                          Map<String, Object> parameters, List<Header> headers, boolean getNewJwtIfNeeded)
             throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
         try {
-            completeHeaders(target, path, headers);
+            headers = completeHeaders(target, path, headers);
             return RestGenericClient.get(target, path, messageType, null, null, parameters, headers);
         } catch (NotAuthorizedException e) {
             if (!getNewJwtIfNeeded) {
@@ -216,7 +216,7 @@ public class SecurityClient {
                             Map<String, Object> parameters, List<Header> headers, boolean getNewJwtIfNeeded)
             throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
         try {
-            completeHeaders(target, path, headers);
+            headers = completeHeaders(target, path, headers);
             return RestGenericClient.delete(target, path, messageType, null, null, parameters, headers);
         } catch (NotAuthorizedException e) {
             if (!getNewJwtIfNeeded) {
@@ -231,12 +231,13 @@ public class SecurityClient {
         }
     }
 
-    private void completeHeaders(String target, String path, List<Header> headers) {
+    private List<Header> completeHeaders(String target, String path, List<Header> headers) {
         if (headers == null) {
             headers = new ArrayList<>();
         }
         if (headers.stream().noneMatch(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()))) {
             headers.add(new Header(RequestHeader.AUTHORIZATION.getTag(), "Bearer " + getStoredJwt(target, path)));
         }
+        return headers;
     }
 }
