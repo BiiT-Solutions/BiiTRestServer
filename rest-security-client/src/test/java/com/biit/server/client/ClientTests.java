@@ -7,8 +7,8 @@ import com.biit.server.user.AuthenticatedUserProvider;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.web.server.LocalServerPort;
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers;
 import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
 import org.springframework.test.web.servlet.MockMvc;
@@ -40,6 +40,9 @@ public class ClientTests extends AbstractTestNGSpringContextTests {
     private MockMvc mockMvc;
     private String jwtToken;
 
+    @Value("${security.server.url}")
+    private String serverUrl;
+
     @BeforeClass
     public void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
@@ -59,6 +62,6 @@ public class ClientTests extends AbstractTestNGSpringContextTests {
         request.setUsername(USER_NAME);
         request.setPassword(USER_PASSWORD);
 
-        Assert.assertTrue(securityClient.getJwt("http://localhost", request).length() > 20);
+        Assert.assertTrue(securityClient.getJwt(serverUrl, request).length() > 20);
     }
 }
