@@ -49,7 +49,7 @@ public class SecurityClient {
     public synchronized String getStoredJwt(String target, String path) {
         if (serversJwt.get(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path)) == null) {
             serversJwt.put(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path),
-                    getJwt(serverUrlConstructor.getSecurityServerUrl(), serverUrlConstructor.getJwt(), jwtUser, jwtPassword));
+                    getJwt(target, serverUrlConstructor.getJwt(), jwtUser, jwtPassword));
         }
         return serversJwt.get(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path));
     }
@@ -61,23 +61,23 @@ public class SecurityClient {
      * @throws UnprocessableEntityException
      * @throws InvalidResponseException
      */
-    public String getJwt() throws UnprocessableEntityException, InvalidResponseException {
+    public String getJwt(String target) throws UnprocessableEntityException, InvalidResponseException {
         if (jwtUser == null || jwtPassword == null) {
             throw new NotAuthorizedException("JWT User and password not set!");
         }
-        return getJwt(serverUrlConstructor.getSecurityServerUrl(), serverUrlConstructor.getJwt(), new AuthRequest(jwtUser, jwtPassword));
+        return getJwt(target, serverUrlConstructor.getJwt(), new AuthRequest(jwtUser, jwtPassword));
     }
 
-    public String getJwt(String username, String password) throws UnprocessableEntityException, InvalidResponseException {
-        return getJwt(serverUrlConstructor.getSecurityServerUrl(), serverUrlConstructor.getJwt(), new AuthRequest(username, password));
+    public String getJwt(String target, String username, String password) throws UnprocessableEntityException, InvalidResponseException {
+        return getJwt(target, serverUrlConstructor.getJwt(), new AuthRequest(username, password));
     }
 
     public String getJwt(String target, String path, String username, String password) throws UnprocessableEntityException, InvalidResponseException {
         return getJwt(target, path, new AuthRequest(username, password));
     }
 
-    public String getJwt(AuthRequest request) throws UnprocessableEntityException, InvalidResponseException {
-        return getJwt(serverUrlConstructor.getSecurityServerUrl(), serverUrlConstructor.getJwt(), request);
+    public String getJwt(String target, AuthRequest request) throws UnprocessableEntityException, InvalidResponseException {
+        return getJwt(target, serverUrlConstructor.getJwt(), request);
     }
 
     public String getJwt(String target, String path, AuthRequest request) throws UnprocessableEntityException, InvalidResponseException {

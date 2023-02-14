@@ -59,6 +59,6 @@ public class ClientTests extends AbstractTestNGSpringContextTests {
         request.setUsername(USER_NAME);
         request.setPassword(USER_PASSWORD);
 
-        Assert.assertTrue(securityClient.getJwt(request).length() > 20);
+        Assert.assertTrue(securityClient.getJwt("http://localhost", request).length() > 20);
     }
 }
