@@ -101,18 +101,18 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public void deleteUser(String name, String username) {
-        delete(findByUsername(username).orElse(null));
+    public boolean deleteUser(String name, String username) {
+        return delete(findByUsername(username).orElse(null));
     }
 
     @Override
-    public Set<String> getRoles(String name) {
+    public Set<String> getRoles(String name, String organizationName) {
         return null;
     }
 
     @Override
-    public void delete(IAuthenticatedUser authenticatedUser) {
-        usersOnMemory.remove(authenticatedUser);
+    public boolean delete(IAuthenticatedUser authenticatedUser) {
+        return usersOnMemory.remove(authenticatedUser);
     }
 
 

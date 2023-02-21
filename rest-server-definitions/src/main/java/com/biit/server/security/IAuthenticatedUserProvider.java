@@ -20,9 +20,9 @@ public interface IAuthenticatedUserProvider {
 
     Collection<IAuthenticatedUser> findAll();
 
-    void deleteUser(String name, String username);
+    boolean deleteUser(String currentUser, String username);
 
-    void delete(IAuthenticatedUser authenticatedUser);
+    boolean delete(IAuthenticatedUser authenticatedUser);
 
-    Set<String> getRoles(String username);
+    Set<String> getRoles(String username, String organizationName);
 }

@@ -181,7 +181,7 @@ public class AuthApi {
     @GetMapping(path = "/roles", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public Set<String> getRoles(Authentication authentication, HttpServletRequest httpRequest) {
-        return userService.getRoles(authentication.getName());
+        return userService.getRoles(authentication.getName(), null);
     }
 
 }
