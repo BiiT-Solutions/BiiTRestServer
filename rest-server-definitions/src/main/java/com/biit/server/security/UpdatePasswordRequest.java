@@ -7,6 +7,16 @@ public class UpdatePasswordRequest {
 
     private String username;
 
+    public UpdatePasswordRequest() {
+
+    }
+
+    public UpdatePasswordRequest(String oldPassword, String newPassword) {
+        this();
+        this.oldPassword = oldPassword;
+        this.newPassword = newPassword;
+    }
+
     public String getOldPassword() {
         return oldPassword.trim();
     }

@@ -231,6 +231,109 @@ public class SecurityClient {
         }
     }
 
+    public Response put(String target, String path, String message)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return put(target, path, message, MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, null, null, true);
+    }
+
+    public Response put(String target, String path, String message, Map<String, Object> parameters, List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return put(target, path, message, MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, parameters, headers, true);
+    }
+
+    public Response put(String target, String path, String message, List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return put(target, path, message, MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, null, headers, true);
+    }
+
+    public Response put(String target, String path, String message, String requestType, String messageType)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return put(target, path, message, requestType, messageType, null, null, true);
+    }
+
+    public Response put(String target, String path, String message, String requestType, String messageType,
+                        List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return put(target, path, message, requestType, messageType, null, headers, true);
+    }
+
+    public Response put(String target, String path, String message, String requestType, String messageType,
+                        Map<String, Object> parameters, List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return put(target, path, message, requestType, messageType, parameters, headers, true);
+    }
+
+    private Response put(String target, String path, String message, String requestType, String messageType,
+                         Map<String, Object> parameters, List<Header> headers, boolean getNewJwtIfNeeded)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        try {
+            headers = completeHeaders(target, path, headers);
+            return RestGenericClient.put(target, path, message, requestType, messageType, null, null, parameters, headers);
+        } catch (NotAuthorizedException e) {
+            if (!getNewJwtIfNeeded) {
+                RestServerClientLogger.severe(this.getClass(), "Failed to obtain a valid JWT");
+                throw e;
+            }
+            //Maybe JWT has expired.
+            RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
+            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
+            return put(target, path, message, requestType, messageType, parameters, headers, false);
+        }
+    }
+
+
+    public Response patch(String target, String path, String message)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return patch(target, path, message, MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, null, null, true);
+    }
+
+    public Response patch(String target, String path, String message, Map<String, Object> parameters, List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return patch(target, path, message, MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, parameters, headers, true);
+    }
+
+    public Response patch(String target, String path, String message, List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return patch(target, path, message, MediaType.APPLICATION_JSON, MediaType.APPLICATION_JSON, null, headers, true);
+    }
+
+    public Response patch(String target, String path, String message, String requestType, String messageType)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return patch(target, path, message, requestType, messageType, null, null, true);
+    }
+
+    public Response patch(String target, String path, String message, String requestType, String messageType,
+                          List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return patch(target, path, message, requestType, messageType, null, headers, true);
+    }
+
+    public Response patch(String target, String path, String message, String requestType, String messageType,
+                          Map<String, Object> parameters, List<Header> headers)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        return patch(target, path, message, requestType, messageType, parameters, headers, true);
+    }
+
+    private Response patch(String target, String path, String message, String requestType, String messageType,
+                           Map<String, Object> parameters, List<Header> headers, boolean getNewJwtIfNeeded)
+            throws UnprocessableEntityException, EmptyResultException, NotAuthorizedException {
+        try {
+            headers = completeHeaders(target, path, headers);
+            return RestGenericClient.patch(target, path, message, requestType, messageType, null, null, parameters, headers);
+        } catch (NotAuthorizedException e) {
+            if (!getNewJwtIfNeeded) {
+                RestServerClientLogger.severe(this.getClass(), "Failed to obtain a valid JWT");
+                throw e;
+            }
+            //Maybe JWT has expired.
+            RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
+            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
+            return patch(target, path, message, requestType, messageType, parameters, headers, false);
+        }
+    }
+
     private List<Header> completeHeaders(String target, String path, List<Header> headers) {
         if (headers == null) {
             headers = new ArrayList<>();
