@@ -1,6 +1,7 @@
 package com.biit.server.security;
 
 
+import com.biit.server.exceptions.InvalidApplicationException;
 import com.biit.server.exceptions.InvalidIpException;
 import com.biit.server.exceptions.InvalidMacException;
 import com.biit.server.security.rest.NetworkController;
@@ -43,12 +44,15 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     private final boolean checkClientIp;
 
+    private final String jwtApplication;
+
     private final NetworkController networkController;
 
     @Autowired
-    public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, JwtTokenUtil jwtTokenUtil,
-                          IAuthenticatedUserProvider authenticatedUserProvider, NetworkController networkController) {
+    public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, @Value("${jwt.application:null}") String jwtApplication,
+                          JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider authenticatedUserProvider, NetworkController networkController) {
         this.jwtTokenUtil = jwtTokenUtil;
+        this.jwtApplication = jwtApplication;
         this.authenticatedUserProvider = authenticatedUserProvider;
         this.checkClientIp = Boolean.parseBoolean(checkClientIp);
         this.networkController = networkController;
@@ -73,8 +77,13 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             return;
         }
 
+        if (!Objects.equals(jwtApplication, jwtTokenUtil.getApplication(token))) {
+            throw new InvalidApplicationException(this.getClass(),
+                    "This token is issued for '" + jwtTokenUtil.getApplication(token) + "' and this is '" + jwtApplication + "'.");
+        }
+
         // Get user identity and set it on the spring security context
-        final IAuthenticatedUser userDetails = authenticatedUserProvider.findByUsername(jwtTokenUtil.getUsername(token)).orElse(null);
+        final IAuthenticatedUser userDetails = authenticatedUserProvider.findByUsername(jwtTokenUtil.getUsername(token), jwtApplication).orElse(null);
 
         final UsernamePasswordAuthenticationToken
                 authentication = new UsernamePasswordAuthenticationToken(

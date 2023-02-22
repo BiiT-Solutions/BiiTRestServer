@@ -16,15 +16,31 @@ public class JwtTokenUtil {
     private static final String JWT_ISSUER = "com.biit";
     private static final long JWT_EXPIRATION = 604800000;
 
+    private static final int USER_ID = 0;
+
+    private static final int USER_NAME = 1;
+
+    private static final int USER_APPLICATION = 2;
+
+    private static final int USER_IP = 3;
+
+    private static final int USER_MAC = 4;
+
+
     private final NetworkController networkController;
 
     private final String jwtSecret;
     private final long jwtExpiration;
 
+    private final String jwtApplication;
+
     @Autowired
-    public JwtTokenUtil(@Value("${jwt.secret}") String jwtSecret, @Value("${jwt.expiration}") String jwtExpiration, NetworkController networkController) {
+    public JwtTokenUtil(@Value("${jwt.secret}") String jwtSecret, @Value("${jwt.expiration}") String jwtExpiration,
+                        @Value("${jwt.application:null}") String jwtApplication,
+                        NetworkController networkController) {
         this.jwtSecret = jwtSecret;
         this.networkController = networkController;
+        this.jwtApplication = jwtApplication;
 
         long calculatedJwtExpiration;
         if (jwtExpiration == null) {
@@ -42,7 +58,7 @@ public class JwtTokenUtil {
 
     public String generateAccessToken(IAuthenticatedUser user, String userIp) {
         return Jwts.builder()
-                .setSubject(format("%s,%s,%s,%s", user.getUID(), user.getUsername(), userIp, networkController.getHostMac()))
+                .setSubject(format("%s,%s,%s,%s,%s", user.getUID(), user.getUsername(), jwtApplication, userIp, networkController.getHostMac()))
                 .setIssuer(JWT_ISSUER)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration)) // 1 week
@@ -57,7 +73,7 @@ public class JwtTokenUtil {
                 .getBody();
 
         try {
-            return claims.getSubject().split(",")[0];
+            return claims.getSubject().split(",")[USER_ID];
         } catch (Exception e) {
             RestServerLogger.warning(this.getClass().getName(), "No filed 'user id' on JWT token!");
             return null;
@@ -71,7 +87,7 @@ public class JwtTokenUtil {
                 .getBody();
 
         try {
-        return claims.getSubject().split(",")[1];
+            return claims.getSubject().split(",")[USER_NAME];
         } catch (Exception e) {
             RestServerLogger.warning(this.getClass().getName(), "No filed 'user name' on JWT token!");
             return null;
@@ -84,7 +100,7 @@ public class JwtTokenUtil {
                 .parseClaimsJws(token)
                 .getBody();
         try {
-            return claims.getSubject().split(",")[2];
+            return claims.getSubject().split(",")[USER_IP];
         } catch (Exception e) {
             RestServerLogger.warning(this.getClass().getName(), "No filed 'user IP' on JWT token!");
             return null;
@@ -97,9 +113,23 @@ public class JwtTokenUtil {
                 .parseClaimsJws(token)
                 .getBody();
         try {
-            return claims.getSubject().split(",")[3];
+            return claims.getSubject().split(",")[USER_MAC];
         } catch (Exception e) {
             RestServerLogger.warning(this.getClass().getName(), "No filed 'host MAC' on JWT token!");
+            return null;
+        }
+    }
+
+    public String getApplication(String token) {
+        final Claims claims = Jwts.parser()
+                .setSigningKey(jwtSecret)
+                .parseClaimsJws(token)
+                .getBody();
+
+        try {
+            return claims.getSubject().split(",")[USER_APPLICATION];
+        } catch (Exception e) {
+            RestServerLogger.warning(this.getClass().getName(), "No filed 'application' on JWT token!");
             return null;
         }
     }

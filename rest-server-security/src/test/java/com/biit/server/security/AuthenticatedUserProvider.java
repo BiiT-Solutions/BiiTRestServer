@@ -32,6 +32,11 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
+    public Optional<IAuthenticatedUser> findByUsername(String username, String applicationName) {
+        return findByUsername(username);
+    }
+
+    @Override
     public Optional<IAuthenticatedUser> findByUID(String uid) {
         return usersOnMemory.stream().filter(user -> Objects.equals(uid, user.getUID())).findAny();
     }

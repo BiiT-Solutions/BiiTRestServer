@@ -6,7 +6,22 @@ import java.util.Set;
 
 public interface IAuthenticatedUserProvider {
 
+    /**
+     * Return a user with all granted authorities
+     *
+     * @param username the user to find.
+     * @return a user.
+     */
     Optional<IAuthenticatedUser> findByUsername(String username);
+
+    /**
+     * Return a user where the granted authorities are referring to a specific application.
+     *
+     * @param username        the user to find.
+     * @param applicationName the organization where the authorities are related to.
+     * @return a user.
+     */
+    Optional<IAuthenticatedUser> findByUsername(String username, String applicationName);
 
     Optional<IAuthenticatedUser> findByUID(String uniqueId);
 
