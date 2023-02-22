@@ -49,7 +49,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     private final NetworkController networkController;
 
     @Autowired
-    public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, @Value("${jwt.application:null}") String jwtApplication,
+    public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, @Value("${spring.application.name:null}") String jwtApplication,
                           JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider authenticatedUserProvider, NetworkController networkController) {
         this.jwtTokenUtil = jwtTokenUtil;
         this.jwtApplication = jwtApplication;

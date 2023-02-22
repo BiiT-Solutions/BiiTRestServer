@@ -36,7 +36,7 @@ public class JwtTokenUtil {
 
     @Autowired
     public JwtTokenUtil(@Value("${jwt.secret}") String jwtSecret, @Value("${jwt.expiration}") String jwtExpiration,
-                        @Value("${jwt.application:null}") String jwtApplication,
+                        @Value("${spring.application.name:null}") String jwtApplication,
                         NetworkController networkController) {
         this.jwtSecret = jwtSecret;
         this.networkController = networkController;
