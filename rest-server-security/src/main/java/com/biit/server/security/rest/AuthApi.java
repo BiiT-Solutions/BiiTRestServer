@@ -136,28 +136,28 @@ public class AuthApi {
     }
 
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Adds a new user into the system", security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(path = "/register")
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {
         return userService.create(request);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
     @PatchMapping(path = "/register")
     public IAuthenticatedUser update(@RequestBody CreateUserRequest request) {
         return userService.updateUser(request);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Gets all users.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/register", produces = MediaType.APPLICATION_JSON_VALUE)
     public Collection<IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
         return userService.findAll();
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Deletes a user.", security = @SecurityRequirement(name = "bearerAuth"))
     @DeleteMapping(path = "/register/{username}")
     public void delete(@Parameter(description = "Username of an existing user", required = true) @PathVariable("username") String username,

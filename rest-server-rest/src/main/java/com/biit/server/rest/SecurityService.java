@@ -3,18 +3,18 @@ package com.biit.server.rest;
 
 import org.springframework.stereotype.Service;
 
-@Service
+//@Service
 public class SecurityService {
 
     public String getViewerPrivilege(){
-        return "ROLE_VIEWER";
+        return "VIEWER";
     }
 
     public String getAdminPrivilege(){
-        return "ROLE_ADMIN";
+        return "ADMIN";
     }
 
     public String getEditorPrivilege(){
-        return "ROLE_EDITOR";
+        return "EDITOR";
     }
 }

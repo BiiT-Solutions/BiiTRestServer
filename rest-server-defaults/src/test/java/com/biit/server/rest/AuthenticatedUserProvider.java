@@ -17,8 +17,8 @@ import java.util.*;
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     private static final Collection<? extends GrantedAuthority> AUTHORITIES = Arrays.asList(
-            new SimpleGrantedAuthority("ROLE_USER"),
-            new SimpleGrantedAuthority("ROLE_ADMIN")
+            new SimpleGrantedAuthority("USER"),
+            new SimpleGrantedAuthority("ADMIN")
     );
 
     private static int idCounter = 1;
