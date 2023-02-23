@@ -30,21 +30,21 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         return controller;
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAll(HttpServletRequest request) {
         return controller.get();
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Counts all entities.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "/count", produces = MediaType.APPLICATION_JSON_VALUE)
     public long count(HttpServletRequest request) {
         return controller.count();
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_VIEWER', 'ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public DTO get(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
@@ -52,7 +52,7 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         return controller.get(id);
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Creates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -60,7 +60,7 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         return controller.create(DTO);
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -69,7 +69,7 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         controller.deleteById(id);
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping(value = "/delete", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -77,7 +77,7 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
         controller.delete(DTO);
     }
 
-    @PreAuthorize("hasAnyRole('ROLE_EDITOR', 'ROLE_ADMIN')")
+    @PreAuthorize("hasAnyRole(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Updates a entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @PutMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public DTO update(@RequestBody DTO DTO, HttpServletRequest request) {
