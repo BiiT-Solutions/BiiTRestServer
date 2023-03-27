@@ -5,8 +5,21 @@ public class UpdatePasswordRequest {
 
     private String newPassword;
 
+    public UpdatePasswordRequest() {
+
+    }
+
+    public UpdatePasswordRequest(String oldPassword, String newPassword) {
+        this();
+        this.oldPassword = oldPassword;
+        this.newPassword = newPassword;
+    }
+
     public String getOldPassword() {
-        return oldPassword;
+        if (oldPassword != null) {
+            return oldPassword.trim();
+        }
+        return null;
     }
 
     public void setOldPassword(String oldPassword) {
@@ -14,7 +27,10 @@ public class UpdatePasswordRequest {
     }
 
     public String getNewPassword() {
-        return newPassword;
+        if (newPassword != null) {
+            return newPassword.trim();
+        }
+        return null;
     }
 
     public void setNewPassword(String newPassword) {

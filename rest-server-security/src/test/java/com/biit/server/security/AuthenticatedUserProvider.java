@@ -82,7 +82,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public void updatePassword(String username, String oldPassword, String newPassword) {
+    public IAuthenticatedUser updatePassword(String username, String oldPassword, String newPassword) {
         IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUsername().equals(username)).findAny().orElseThrow(() ->
                 new UserNotFoundException(this.getClass(), "User with username '" + username + "' does not exists"));
 
@@ -93,6 +93,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
         //Update new password.
         user.setPassword(newPassword);
+        return user;
     }
 
 

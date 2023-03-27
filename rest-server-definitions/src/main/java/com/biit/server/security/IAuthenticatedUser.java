@@ -13,9 +13,11 @@ public interface IAuthenticatedUser extends UserDetails {
 
     String getUsername();
 
-    public String getFullName();
+    String getFullName();
 
-    public String getMobilePhone();
+    String getMobilePhone();
+
+    String getEmailAddress();
 
     void setPassword(String newPassword);
 }

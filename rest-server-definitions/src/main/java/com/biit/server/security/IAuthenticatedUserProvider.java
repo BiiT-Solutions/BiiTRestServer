@@ -27,7 +27,7 @@ public interface IAuthenticatedUserProvider {
 
     IAuthenticatedUser create(CreateUserRequest createUserRequest);
 
-    void updatePassword(String name, String oldPassword, String newPassword);
+    IAuthenticatedUser updatePassword(String name, String oldPassword, String newPassword);
 
     IAuthenticatedUser updateUser(CreateUserRequest request);
 
