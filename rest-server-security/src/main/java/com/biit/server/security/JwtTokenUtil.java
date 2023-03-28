@@ -1,6 +1,6 @@
 package com.biit.server.security;
 
-import com.biit.server.logger.RestServerLogger;
+import com.biit.server.logger.JwtFilterLogger;
 import com.biit.server.security.rest.NetworkController;
 import io.jsonwebtoken.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +49,7 @@ public class JwtTokenUtil {
             try {
                 calculatedJwtExpiration = Long.parseLong(jwtExpiration);
             } catch (NumberFormatException e) {
-                RestServerLogger.warning(this.getClass().getName(), "jwt.expiration value '{}' is invalid", jwtExpiration);
+                JwtFilterLogger.warning(this.getClass().getName(), "jwt.expiration value '{}' is invalid", jwtExpiration);
                 calculatedJwtExpiration = JWT_EXPIRATION;
             }
         }
@@ -75,7 +75,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_ID];
         } catch (Exception e) {
-            RestServerLogger.warning(this.getClass().getName(), "No filed 'user id' on JWT token!");
+            JwtFilterLogger.warning(this.getClass().getName(), "No field 'user id' on JWT token!");
             return null;
         }
     }
@@ -89,7 +89,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_NAME];
         } catch (Exception e) {
-            RestServerLogger.warning(this.getClass().getName(), "No filed 'user name' on JWT token!");
+            JwtFilterLogger.warning(this.getClass().getName(), "No field 'user name' on JWT token!");
             return null;
         }
     }
@@ -102,7 +102,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_IP];
         } catch (Exception e) {
-            RestServerLogger.warning(this.getClass().getName(), "No filed 'user IP' on JWT token!");
+            JwtFilterLogger.warning(this.getClass().getName(), "No field 'user IP' on JWT token!");
             return null;
         }
     }
@@ -115,7 +115,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_MAC];
         } catch (Exception e) {
-            RestServerLogger.warning(this.getClass().getName(), "No filed 'host MAC' on JWT token!");
+            JwtFilterLogger.warning(this.getClass().getName(), "No field 'host MAC' on JWT token!");
             return null;
         }
     }
@@ -129,7 +129,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_APPLICATION];
         } catch (Exception e) {
-            RestServerLogger.warning(this.getClass().getName(), "No filed 'application' on JWT token!");
+            JwtFilterLogger.warning(this.getClass().getName(), "No field 'application' on JWT token!");
             return null;
         }
     }
@@ -148,15 +148,15 @@ public class JwtTokenUtil {
             Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token);
             return true;
         } catch (SignatureException ex) {
-            RestServerLogger.errorMessage(this.getClass().getName(), "Invalid JWT signature '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT signature '{}'", ex.getMessage());
         } catch (MalformedJwtException ex) {
-            RestServerLogger.errorMessage(this.getClass().getName(), "Invalid JWT token '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT token '{}'", ex.getMessage());
         } catch (ExpiredJwtException ex) {
-            RestServerLogger.errorMessage(this.getClass().getName(), "Expired JWT token '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Expired JWT token '{}'", ex.getMessage());
         } catch (UnsupportedJwtException ex) {
-            RestServerLogger.errorMessage(this.getClass().getName(), "Unsupported JWT token '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Unsupported JWT token '{}'", ex.getMessage());
         } catch (IllegalArgumentException ex) {
-            RestServerLogger.errorMessage(this.getClass().getName(), "JWT claims string is empty '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "JWT claims string is empty '{}'", ex.getMessage());
         }
         return false;
     }

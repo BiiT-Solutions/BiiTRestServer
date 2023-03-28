@@ -43,15 +43,17 @@ public class SecurityClient {
     }
 
     private synchronized void setStoredJwt(String target, String path, String jwt) {
-        serversJwt.put(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path), jwt);
+        RestServerClientLogger.debug(this.getClass(), "Setting for '{}' the JWT '{}'.",
+                RestGenericClient.parseTarget(target), jwt);
+        serversJwt.put(RestGenericClient.parseTarget(target), jwt);
     }
 
     public synchronized String getStoredJwt(String target, String path) {
-        if (serversJwt.get(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path)) == null) {
-            serversJwt.put(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path),
-                    getJwt(target, serverUrlConstructor.getJwt(), jwtUser, jwtPassword));
+        if (serversJwt.get(RestGenericClient.parseTarget(target)) == null) {
+            RestServerClientLogger.debug(this.getClass(), "No JWT found for '{}'.", RestGenericClient.parseTarget(target));
+            setStoredJwt(target, path, getJwt(target, serverUrlConstructor.getJwt(), jwtUser, jwtPassword));
         }
-        return serversJwt.get(RestGenericClient.parseTarget(target) + RestGenericClient.parsePath(path));
+        return serversJwt.get(RestGenericClient.parseTarget(target));
     }
 
     /**
