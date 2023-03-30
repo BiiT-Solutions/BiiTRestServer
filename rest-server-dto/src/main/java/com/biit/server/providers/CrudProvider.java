@@ -34,7 +34,7 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
         return repository.save(entity);
     }
 
-    public void delete(ENTITY entity) {
+    public void deleteAll(ENTITY entity) {
         repository.delete(entity);
     }
 
@@ -42,7 +42,7 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
         repository.deleteById(id);
     }
 
-    public void delete() {
+    public void deleteAll() {
         repository.deleteAll();
     }
 

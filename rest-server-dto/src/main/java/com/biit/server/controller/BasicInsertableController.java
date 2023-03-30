@@ -51,7 +51,11 @@ public abstract class BasicInsertableController<ENTITY, DTO, REPOSITORY extends 
 
 
     public void delete(DTO entity) {
-        provider.delete(converter.reverse(entity));
+        provider.deleteAll(converter.reverse(entity));
+    }
+
+    public void deleteAll() {
+        provider.deleteAll();
     }
 
     protected abstract CONVERTER_REQUEST createConverterRequest(ENTITY entity);

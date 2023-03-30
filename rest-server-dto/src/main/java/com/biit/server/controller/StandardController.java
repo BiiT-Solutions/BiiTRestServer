@@ -22,6 +22,10 @@ public abstract class StandardController<ENTITY, DTO, REPOSITORY extends JpaRepo
         provider.deleteById(id);
     }
 
+    public void deleteAll(){
+        provider.deleteAll();
+    }
+
     public long count() {
         return provider.count();
     }
