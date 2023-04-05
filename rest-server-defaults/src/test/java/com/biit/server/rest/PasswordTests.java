@@ -1,6 +1,7 @@
 package com.biit.server.rest;
 
 import com.biit.server.exceptions.UserNotFoundException;
+import com.biit.server.security.AuthenticatedUserProvider;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
