@@ -145,7 +145,9 @@ public class SecurityClient {
             }
             //Maybe JWT has expired.
             RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
-            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            if (headers != null) {
+                headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            }
             setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
             return post(target, path, message, requestType, messageType, parameters, headers, false);
         }
@@ -190,7 +192,9 @@ public class SecurityClient {
             }
             //Maybe JWT has expired.
             RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
-            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            if (headers != null) {
+                headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            }
             setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
             return get(target, path, messageType, parameters, headers, false);
         }
@@ -227,7 +231,9 @@ public class SecurityClient {
             }
             //Maybe JWT has expired.
             RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
-            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            if (headers != null) {
+                headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            }
             setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
             return delete(target, path, messageType, parameters, headers, false);
         }
@@ -278,7 +284,9 @@ public class SecurityClient {
             }
             //Maybe JWT has expired.
             RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
-            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            if (headers != null) {
+                headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            }
             setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
             return put(target, path, message, requestType, messageType, parameters, headers, false);
         }
@@ -330,7 +338,9 @@ public class SecurityClient {
             }
             //Maybe JWT has expired.
             RestServerClientLogger.debug(this.getClass(), "Not authorized. Renewing the JWT.");
-            headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            if (headers != null) {
+                headers.removeIf(header -> Objects.equals(header.getName(), RequestHeader.AUTHORIZATION.getTag()));
+            }
             setStoredJwt(target, path, getJwt(target, path, jwtUser, jwtPassword));
             return patch(target, path, message, requestType, messageType, parameters, headers, false);
         }
