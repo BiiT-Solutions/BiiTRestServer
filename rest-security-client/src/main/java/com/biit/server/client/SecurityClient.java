@@ -57,8 +57,9 @@ public class SecurityClient {
     }
 
     /**
-     * Gets JWT from the user and password prived by the application.properties.
+     * Gets JWT from the user and password provided by the application.properties.
      *
+     * @param target the server
      * @return the Json Web Token
      * @throws UnprocessableEntityException
      * @throws InvalidResponseException
