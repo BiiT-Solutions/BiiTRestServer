@@ -108,7 +108,7 @@ public class AuthApi {
                 try {
                     messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
                             userGuardProvider.getGuardCodeByUser(user).getUserCode()));
-                    return ResponseEntity.ok()
+                    return ResponseEntity.accepted()
                             .body(user);
                 } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException |
                          NullPointerException e) {

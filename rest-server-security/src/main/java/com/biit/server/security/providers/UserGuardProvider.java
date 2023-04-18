@@ -81,7 +81,7 @@ public class UserGuardProvider {
             String code = null;
             do {
                 code = generateGuardCode();
-                // Check that does not exists.
+                // Check that does not exist.
             } while (userGuardCodeRepository.findByUserCode(code) != null);
             userGuard = new UserGuardCode(authenticatedUser.getUID(), code, expirationTime);
             userGuardCodeRepository.save(userGuard);
