@@ -7,7 +7,7 @@ import java.util.Set;
 public class CreateUserRequest {
     private String uniqueId;
     private String username;
-    private String name;
+    private String firstname;
     private String lastname;
     private String password;
     private Set<String> authorities;
@@ -18,7 +18,7 @@ public class CreateUserRequest {
 
     public CreateUserRequest(String username, String password, String... authorities) {
         this();
-        setName("");
+        setFirstname("");
         setLastname("");
         setUsername(username);
         setPassword(password);
@@ -43,12 +43,12 @@ public class CreateUserRequest {
         this.uniqueId = uniqueId;
     }
 
-    public String getName() {
-        return name;
+    public String getFirstname() {
+        return firstname;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setFirstname(String firstname) {
+        this.firstname = firstname;
     }
 
     public String getLastname() {
@@ -56,11 +56,11 @@ public class CreateUserRequest {
     }
 
     public String getFullName() {
-        if (getName() != null) {
+        if (getFirstname() != null) {
             if (getLastname() != null) {
-                return getName() + " " + getLastname();
+                return getFirstname() + " " + getLastname();
             }
-            return getName();
+            return getFirstname();
         } else if (getLastname() != null) {
             return getLastname();
         }

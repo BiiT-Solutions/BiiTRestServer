@@ -157,7 +157,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     public void testRegisterSuccess() throws Exception {
         CreateUserRequest goodRequest = new CreateUserRequest();
         goodRequest.setUsername(String.format(USER_NAME + " A", System.currentTimeMillis()));
-        goodRequest.setName(USER_FIRST_NAME);
+        goodRequest.setFirstname(USER_FIRST_NAME);
         goodRequest.setLastname(USER_LAST_NAME);
         goodRequest.setUniqueId(USER_UNIQUE_ID);
         goodRequest.setPassword(USER_PASSWORD);
@@ -214,7 +214,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     public void testUpdateUser() throws Exception {
         CreateUserRequest updateRequest = new CreateUserRequest();
         updateRequest.setUsername(USER_NAME);
-        updateRequest.setName(USER_NEW_FIRST_NAME);
+        updateRequest.setFirstname(USER_NEW_FIRST_NAME);
         updateRequest.setLastname(USER_NEW_LAST_NAME);
         updateRequest.setPassword(USER_PASSWORD + "wrong");
 
@@ -230,7 +230,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
         AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
         Assert.assertNotNull(authenticatedUser.getUID());
         Assert.assertEquals(updateRequest.getLastname(), authenticatedUser.getLastname());
-        Assert.assertEquals(updateRequest.getName(), authenticatedUser.getName());
+        Assert.assertEquals(updateRequest.getFirstname(), authenticatedUser.getName());
         Assert.assertNotEquals(updateRequest.getPassword(), authenticatedUser.getPassword());
     }
 }

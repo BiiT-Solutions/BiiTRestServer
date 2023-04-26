@@ -84,7 +84,7 @@ public class UserRegistrationTest extends AbstractTestNGSpringContextTests {
         CreateUserRequest request = new CreateUserRequest();
         request.setUniqueId(USER_UNIQUE_ID);
         request.setUsername(USER_NAME);
-        request.setName(USER_FIRST_NAME);
+        request.setFirstname(USER_FIRST_NAME);
         request.setLastname(USER_LAST_NAME);
         request.setPassword(USER_PASSWORD);
 
@@ -124,7 +124,7 @@ public class UserRegistrationTest extends AbstractTestNGSpringContextTests {
         CreateUserRequest request = new CreateUserRequest();
         request.setUniqueId(USER_UNIQUE_ID_2);
         request.setUsername(USER_NAME_2);
-        request.setName(USER_FIRST_NAME_2);
+        request.setFirstname(USER_FIRST_NAME_2);
         request.setLastname(USER_LAST_NAME_2);
         request.setPassword(USER_PASSWORD);
 
