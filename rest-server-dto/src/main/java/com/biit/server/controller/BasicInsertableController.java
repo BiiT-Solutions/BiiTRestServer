@@ -2,6 +2,7 @@ package com.biit.server.controller;
 
 import com.biit.logger.ExceptionType;
 import com.biit.server.controller.converters.ElementConverter;
+import com.biit.server.controllers.models.ElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.exceptions.ValidateBadRequestException;
@@ -14,7 +15,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public abstract class BasicInsertableController<ENTITY, DTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class BasicInsertableController<ENTITY, DTO extends ElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends StandardController<ENTITY, DTO, REPOSITORY, PROVIDER> {
@@ -38,15 +39,30 @@ public abstract class BasicInsertableController<ENTITY, DTO, REPOSITORY extends 
     }
 
     @Transactional
-    public DTO update(DTO dto) {
+    public DTO update(DTO dto, String updaterName) {
+        dto.setUpdatedBy(updaterName);
         validate(dto);
         return convert(super.provider.save(converter.reverse(dto)));
     }
 
     @Transactional
-    public DTO create(DTO dto) {
+    public DTO create(DTO dto, String creatorName) {
+        if (dto.getCreatedBy() == null && creatorName != null) {
+            dto.setCreatedBy(creatorName);
+        }
         validate(dto);
         return convert(super.provider.save(converter.reverse(dto)));
+    }
+
+    @Transactional
+    public List<DTO> create(Collection<DTO> dtos, String creatorName) {
+        dtos.forEach(dto -> {
+            if (dto.getCreatedBy() == null && creatorName != null) {
+                dto.setCreatedBy(creatorName);
+            }
+        });
+        validate(dtos);
+        return convertAll(super.provider.saveAll(reverseAll(dtos)));
     }
 
 
@@ -85,5 +101,10 @@ public abstract class BasicInsertableController<ENTITY, DTO, REPOSITORY extends 
     @Override
     public void validate(DTO dto) throws ValidateBadRequestException {
 
+    }
+
+    @Override
+    public void validate(Collection<DTO> dtos) throws ValidateBadRequestException {
+        dtos.forEach(this::validate);
     }
 }

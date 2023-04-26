@@ -83,7 +83,7 @@ public class AuthApi {
             //Check if the IP is blocked.
             if (bruteForceService.isBlocked(ip)) {
                 try {
-                    Thread.sleep(new Random().nextInt(10) * 1000);
+                    Thread.sleep(random.nextInt(10) * 1000);
                     RestServerLogger.warning(this.getClass().getName(), "Too many attempts from IP '" + ip + "'.");
                     throw new UserBlockedException(this.getClass(), "Too many attempts from IP '" + ip + "'.");
                 } catch (InterruptedException e) {

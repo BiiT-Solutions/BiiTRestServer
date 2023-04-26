@@ -2,6 +2,7 @@ package com.biit.server.rest;
 
 import com.biit.server.controller.BasicInsertableController;
 import com.biit.server.controller.converters.ElementConverter;
+import com.biit.server.controllers.models.ElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.providers.CrudProvider;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,12 +12,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
-public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends BasicInsertableController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
@@ -56,8 +60,19 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
     @Operation(summary = "Creates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public DTO add(@RequestBody DTO DTO, HttpServletRequest request) {
-        return controller.create(DTO);
+    public DTO add(@RequestBody DTO DTO, Authentication authentication, HttpServletRequest request) {
+        return controller.create(DTO, authentication.getName());
+    }
+
+    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
+    @Operation(summary = "Creates a set of entities.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<DTO> add(@RequestBody Collection<DTO> dtos, Authentication authentication, HttpServletRequest request) {
+        if (dtos == null || dtos.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return getController().create(dtos, authentication.getName());
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
@@ -80,7 +95,7 @@ public abstract class BasicServices<ENTITY, DTO, REPOSITORY extends JpaRepositor
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Updates a entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @PutMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public DTO update(@RequestBody DTO DTO, HttpServletRequest request) {
-        return controller.update(DTO);
+    public DTO update(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
+        return controller.update(dto, authentication.getName());
     }
 }
