@@ -11,6 +11,11 @@ public abstract class LoggedException extends RuntimeException {
         this(clazz, message, type, null);
     }
 
+    public LoggedException(Class<?> clazz, String message, Throwable e, ExceptionType type, HttpStatus status) {
+        this(clazz, message, type, status);
+        DtoControllerLogger.errorMessage(clazz, e);
+    }
+
     public LoggedException(Class<?> clazz, String message, ExceptionType type, HttpStatus status) {
         super(message);
         this.status = status;

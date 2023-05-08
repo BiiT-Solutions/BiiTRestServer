@@ -15,6 +15,10 @@ public class UnexpectedValueException extends LoggedException {
         super(clazz, message, ExceptionType.WARNING, HttpStatus.NOT_FOUND);
     }
 
+    public UnexpectedValueException(Class<?> clazz, String message, Throwable e) {
+        super(clazz, message, e, ExceptionType.WARNING, HttpStatus.NOT_FOUND);
+    }
+
     public UnexpectedValueException(Class<?> clazz) {
         this(clazz, "Unexpected!");
     }
