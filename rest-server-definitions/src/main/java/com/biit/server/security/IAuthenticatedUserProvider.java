@@ -15,6 +15,14 @@ public interface IAuthenticatedUserProvider {
     Optional<IAuthenticatedUser> findByUsername(String username);
 
     /**
+     * Return a user with all granted authorities
+     *
+     * @param email the user's email.
+     * @return a user.
+     */
+    Optional<IAuthenticatedUser> findByEmailAddress(String email);
+
+    /**
      * Return a user where the granted authorities are referring to a specific application.
      *
      * @param username        the user to find.

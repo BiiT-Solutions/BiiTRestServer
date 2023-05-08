@@ -32,6 +32,11 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
+    public Optional<IAuthenticatedUser> findByEmailAddress(String email) {
+        return usersOnMemory.stream().filter(user -> Objects.equals(email, user.getEmailAddress())).findAny();
+    }
+
+    @Override
     public Optional<IAuthenticatedUser> findByUsername(String username, String applicationName) {
         return findByUsername(username);
     }
