@@ -31,6 +31,15 @@ public interface IAuthenticatedUserProvider {
      */
     Optional<IAuthenticatedUser> findByUsername(String username, String applicationName);
 
+    /**
+     * Return a user where the granted authorities are referring to a specific application.
+     *
+     * @param email           the user's email.
+     * @param applicationName the organization where the authorities are related to.
+     * @return a user.
+     */
+    Optional<IAuthenticatedUser> findByEmailAddress(String email, String applicationName);
+
     Optional<IAuthenticatedUser> findByUID(String uniqueId);
 
     IAuthenticatedUser create(CreateUserRequest createUserRequest);
