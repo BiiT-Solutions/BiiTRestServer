@@ -8,10 +8,14 @@ import java.util.Collection;
 
 public abstract class StandardController<ENTITY, DTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>> implements Validates<DTO> {
-    protected final PROVIDER provider;
+    private final PROVIDER provider;
 
     protected StandardController(PROVIDER provider) {
         this.provider = provider;
+    }
+
+    public PROVIDER getProvider() {
+        return provider;
     }
 
     public abstract Collection<DTO> get();
@@ -19,14 +23,14 @@ public abstract class StandardController<ENTITY, DTO, REPOSITORY extends JpaRepo
     public abstract DTO get(Long id);
 
     public void deleteById(Long id) {
-        provider.deleteById(id);
+        getProvider().deleteById(id);
     }
 
-    public void deleteAll(){
-        provider.deleteAll();
+    public void deleteAll() {
+        getProvider().deleteAll();
     }
 
     public long count() {
-        return provider.count();
+        return getProvider().count();
     }
 }

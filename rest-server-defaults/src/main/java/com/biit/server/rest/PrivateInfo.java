@@ -3,6 +3,7 @@ package com.biit.server.rest;
 import com.biit.server.logger.RestServerLogger;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.AbstractEnvironment;
 import org.springframework.core.env.EnumerablePropertySource;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Properties;
@@ -26,7 +26,7 @@ import java.util.stream.StreamSupport;
 @RequestMapping("/properties")
 public class PrivateInfo {
 
-    private Environment environment;
+    private final Environment environment;
 
     @Autowired
     public PrivateInfo(Environment environment) {
@@ -41,7 +41,7 @@ public class PrivateInfo {
         final MutablePropertySources propertySources = ((AbstractEnvironment) environment).getPropertySources();
         StreamSupport.stream(propertySources.spliterator(), false)
                 .filter(ps -> ps instanceof EnumerablePropertySource)
-                .map(ps -> ((EnumerablePropertySource) ps).getPropertyNames())
+                .map(ps -> ((EnumerablePropertySource<?>) ps).getPropertyNames())
                 .flatMap(Arrays::stream)
                 .forEach(propName -> props.setProperty(propName, environment.getProperty(propName)));
 

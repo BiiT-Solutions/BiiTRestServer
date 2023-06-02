@@ -1,9 +1,9 @@
 package com.biit.server.security.rest;
 
 import com.biit.server.logger.RestServerLogger;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 
-import javax.servlet.http.HttpServletRequest;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 

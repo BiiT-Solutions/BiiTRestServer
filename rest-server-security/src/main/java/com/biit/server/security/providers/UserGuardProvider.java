@@ -15,7 +15,7 @@ import java.util.Random;
 
 @Component
 public class UserGuardProvider {
-    private static final Random rnd = new Random();
+    private static final Random RANDOM = new Random();
     private static final int NUMBER_OF_CHARS = 6;
     private static final String ALLOWED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -53,7 +53,7 @@ public class UserGuardProvider {
     public String generateGuardCode() {
         final StringBuilder sb = new StringBuilder(NUMBER_OF_CHARS);
         for (int i = 0; i < NUMBER_OF_CHARS; i++) {
-            sb.append(ALLOWED_CHARACTERS.charAt(rnd.nextInt(ALLOWED_CHARACTERS.length())));
+            sb.append(ALLOWED_CHARACTERS.charAt(RANDOM.nextInt(ALLOWED_CHARACTERS.length())));
         }
         return sb.toString();
     }

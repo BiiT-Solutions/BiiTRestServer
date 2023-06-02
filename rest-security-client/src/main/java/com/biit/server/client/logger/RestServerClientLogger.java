@@ -9,7 +9,7 @@ import org.slf4j.LoggerFactory;
  */
 public class RestServerClientLogger extends BiitLogger {
 
-    private static final Logger logger = LoggerFactory.getLogger(RestServerClientLogger.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(RestServerClientLogger.class);
 
     /**
      * Events that have business meaning (i.e. creating category, deleting form,
@@ -20,7 +20,7 @@ public class RestServerClientLogger extends BiitLogger {
      * @param arguments       parameters to fill up the template
      */
     public static void info(Class<?> clazz, String messageTemplate, Object... arguments) {
-        info(logger, clazz.getName(), messageTemplate, arguments);
+        info(LOGGER, clazz.getName(), messageTemplate, arguments);
     }
 
     /**
@@ -32,7 +32,7 @@ public class RestServerClientLogger extends BiitLogger {
      * @param arguments       parameters to fill up the template
      */
     public static void warning(Class<?> clazz, String messageTemplate, Object... arguments) {
-        warning(logger, clazz.getName(), messageTemplate, arguments);
+        warning(LOGGER, clazz.getName(), messageTemplate, arguments);
     }
 
     /**
@@ -44,7 +44,7 @@ public class RestServerClientLogger extends BiitLogger {
      * @param arguments       parameters to fill up the template
      */
     public static void debug(Class<?> clazz, String messageTemplate, Object... arguments) {
-        debug(logger, clazz.getName(), messageTemplate, arguments);
+        debug(LOGGER, clazz.getName(), messageTemplate, arguments);
     }
 
     /**
@@ -55,11 +55,11 @@ public class RestServerClientLogger extends BiitLogger {
      * @param arguments       parameters to fill up the template
      */
     public static void severe(Class<?> clazz, String messageTemplate, Object... arguments) {
-        severe(logger, clazz.getName(), messageTemplate, arguments);
+        severe(LOGGER, clazz.getName(), messageTemplate, arguments);
     }
 
     public static void errorMessage(Class<?> clazz, Throwable throwable) {
-        errorMessageNotification(logger, clazz.getName(), throwable);
+        errorMessageNotification(LOGGER, clazz.getName(), throwable);
     }
 
     /**
@@ -71,14 +71,14 @@ public class RestServerClientLogger extends BiitLogger {
      * @param arguments       parameters to fill up the template
      */
     public static void errorMessage(Class<?> clazz, String messageTemplate, Object... arguments) {
-        errorMessageNotification(logger, clazz.getName(), messageTemplate, arguments);
+        errorMessageNotification(LOGGER, clazz.getName(), messageTemplate, arguments);
     }
 
     public static void errorMessage(Object object, Throwable throwable) {
-        errorMessageNotification(logger, object.getClass().getName(), throwable);
+        errorMessageNotification(LOGGER, object.getClass().getName(), throwable);
     }
 
     public static boolean isDebugEnabled() {
-        return logger.isDebugEnabled();
+        return LOGGER.isDebugEnabled();
     }
 }

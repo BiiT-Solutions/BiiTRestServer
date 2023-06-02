@@ -7,9 +7,9 @@ import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.exceptions.ValidateBadRequestException;
 import com.biit.server.providers.CrudProvider;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import javax.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -20,29 +20,33 @@ public abstract class BasicInsertableController<ENTITY, DTO extends ElementDTO, 
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends StandardController<ENTITY, DTO, REPOSITORY, PROVIDER> {
 
-    protected CONVERTER converter;
+    private CONVERTER converter;
 
     protected BasicInsertableController(PROVIDER provider, CONVERTER converter) {
         super(provider);
         this.converter = converter;
     }
 
+    public CONVERTER getConverter() {
+        return converter;
+    }
+
     public DTO get(Long id) {
-        final ENTITY entity = provider.get(id).orElseThrow(() -> new NotFoundException(getClass(), "Entity with id '" + id + "' not found.",
+        final ENTITY entity = getProvider().get(id).orElseThrow(() -> new NotFoundException(getClass(), "Entity with id '" + id + "' not found.",
                 ExceptionType.INFO));
         return convert(entity);
     }
 
     @Override
     public List<DTO> get() {
-        return convertAll(provider.getAll());
+        return convertAll(getProvider().getAll());
     }
 
     @Transactional
     public DTO update(DTO dto, String updaterName) {
         dto.setUpdatedBy(updaterName);
         validate(dto);
-        return convert(super.provider.save(converter.reverse(dto)));
+        return convert(super.getProvider().save(converter.reverse(dto)));
     }
 
     @Transactional
@@ -51,7 +55,7 @@ public abstract class BasicInsertableController<ENTITY, DTO extends ElementDTO, 
             dto.setCreatedBy(creatorName);
         }
         validate(dto);
-        return convert(super.provider.save(converter.reverse(dto)));
+        return convert(super.getProvider().save(converter.reverse(dto)));
     }
 
     @Transactional
@@ -62,16 +66,16 @@ public abstract class BasicInsertableController<ENTITY, DTO extends ElementDTO, 
             }
         });
         validate(dtos);
-        return convertAll(super.provider.saveAll(reverseAll(dtos)));
+        return convertAll(super.getProvider().saveAll(reverseAll(dtos)));
     }
 
 
     public void delete(DTO entity) {
-        provider.delete(converter.reverse(entity));
+        getProvider().delete(converter.reverse(entity));
     }
 
     public void deleteAll() {
-        provider.deleteAll();
+        getProvider().deleteAll();
     }
 
     protected abstract CONVERTER_REQUEST createConverterRequest(ENTITY entity);

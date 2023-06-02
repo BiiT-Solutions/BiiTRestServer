@@ -1,20 +1,18 @@
 package com.biit.server.rest;
 
 
-import org.springframework.stereotype.Service;
-
 //@Service
 public class SecurityService {
 
-    public String getViewerPrivilege(){
+    public String getViewerPrivilege() {
         return "VIEWER";
     }
 
-    public String getAdminPrivilege(){
+    public String getAdminPrivilege() {
         return "ADMIN";
     }
 
-    public String getEditorPrivilege(){
+    public String getEditorPrivilege() {
         return "EDITOR";
     }
 }

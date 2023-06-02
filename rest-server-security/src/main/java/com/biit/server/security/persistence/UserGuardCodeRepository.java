@@ -2,10 +2,11 @@ package com.biit.server.security.persistence;
 
 
 import com.biit.server.security.userguard.UserGuardCode;
+import jakarta.transaction.Transactional;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
-import javax.transaction.Transactional;
+
 import java.util.List;
 
 @Repository

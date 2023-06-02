@@ -14,13 +14,17 @@ import com.biit.server.client.logger.RestServerClientLogger;
 import com.biit.server.security.model.AuthRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.Response;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.MultivaluedMap;
-import javax.ws.rs.core.Response;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class SecurityClient {
@@ -85,7 +89,7 @@ public class SecurityClient {
 
     public String getJwt(String target, String path, AuthRequest request) throws UnprocessableEntityException, InvalidResponseException {
         try {
-            try (final Response response = RestGenericClient.post(target, path, mapper.writeValueAsString(request))) {
+            try (Response response = RestGenericClient.post(target, path, mapper.writeValueAsString(request))) {
                 final MultivaluedMap<String, Object> headers = response.getHeaders();
                 if (headers.get(ResponseHeader.AUTHORIZATION.getTag()) == null || headers.get(ResponseHeader.AUTHORIZATION.getTag()).isEmpty()) {
                     throw new NoJwtFoundException("No authorization header found!");

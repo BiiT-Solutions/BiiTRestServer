@@ -6,6 +6,10 @@ import com.biit.server.exceptions.InvalidIpException;
 import com.biit.server.exceptions.InvalidMacException;
 import com.biit.server.logger.JwtFilterLogger;
 import com.biit.server.security.rest.NetworkController;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -16,12 +20,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.ObjectUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Objects;
 
 
 @Component
@@ -81,8 +85,8 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         }
 
         if (JwtFilterLogger.isDebugEnabled()) {
-            JwtFilterLogger.debug(this.getClass().getName(), "\nJWT Obtained:\n" +
-                            "\tExpiration date: '{}'\n\tUser id: '{}'\n\tUsername: '{}'\n\tApplication: '{}'\n\tIp: '{}'\n\tMAC: '{}'\n",
+            JwtFilterLogger.debug(this.getClass().getName(), "\nJWT Obtained:\n"
+                            + "\tExpiration date: '{}'\n\tUser id: '{}'\n\tUsername: '{}'\n\tApplication: '{}'\n\tIp: '{}'\n\tMAC: '{}'\n",
                     jwtTokenUtil.getExpirationDate(token), jwtTokenUtil.getUserId(token), jwtTokenUtil.getUsername(token),
                     jwtTokenUtil.getApplication(token), jwtTokenUtil.getUserIp(token), jwtTokenUtil.getHostMac(token));
         }

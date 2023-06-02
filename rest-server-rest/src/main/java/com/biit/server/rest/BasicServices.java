@@ -8,14 +8,20 @@ import com.biit.server.providers.CrudProvider;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -24,7 +30,7 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends BasicInsertableController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
-    protected final CONTROLLER controller;
+    private final CONTROLLER controller;
 
     protected BasicServices(CONTROLLER controller) {
         this.controller = controller;
@@ -60,8 +66,8 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @Operation(summary = "Creates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public DTO add(@RequestBody DTO DTO, Authentication authentication, HttpServletRequest request) {
-        return controller.create(DTO, authentication.getName());
+    public DTO add(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
+        return controller.create(dto, authentication.getName());
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
@@ -88,8 +94,8 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping(value = "/delete", produces = MediaType.APPLICATION_JSON_VALUE)
-    public void delete(@RequestBody DTO DTO, HttpServletRequest request) {
-        controller.delete(DTO);
+    public void delete(@RequestBody DTO dto, HttpServletRequest request) {
+        controller.delete(dto);
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
