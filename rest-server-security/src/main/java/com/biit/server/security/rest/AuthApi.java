@@ -135,7 +135,7 @@ public class AuthApi {
 
             //Create a default user if no user exists. Needed when database is encrypted.
             if (userService.count() == 0) {
-                final IAuthenticatedUser user = userService.create(new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"));
+                final IAuthenticatedUser user = userService.create(new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
                 final String jwtToken = jwtTokenUtil.generateAccessToken(user, ip);
                 user.setPassword(jwtToken);
                 final HttpHeaders headers = new HttpHeaders();
@@ -151,15 +151,15 @@ public class AuthApi {
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Adds a new user into the system", security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(path = "/register")
-    public IAuthenticatedUser register(@RequestBody CreateUserRequest request) {
-        return userService.create(request);
+    public IAuthenticatedUser register(@RequestBody CreateUserRequest request, Authentication authentication) {
+        return userService.create(request, authentication.getName());
     }
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
     @PatchMapping(path = "/register")
-    public IAuthenticatedUser update(@RequestBody CreateUserRequest request) {
-        return userService.updateUser(request);
+    public IAuthenticatedUser update(@RequestBody CreateUserRequest request, Authentication authentication) {
+        return userService.updateUser(request, authentication.getName());
     }
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
@@ -186,7 +186,7 @@ public class AuthApi {
     public void updatePassword(@RequestBody UpdatePasswordRequest request, Authentication authentication, HttpServletRequest httpRequest)
             throws InterruptedException {
         Thread.sleep(random.nextInt(MAX_WAITING_SECONDS) * MILLIS);
-        userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword());
+        userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword(), authentication.getName());
     }
 
     @Operation(summary = "Get roles.", security = @SecurityRequirement(name = "bearerAuth"))

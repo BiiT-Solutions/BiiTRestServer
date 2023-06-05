@@ -56,7 +56,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public IAuthenticatedUser create(CreateUserRequest createUserRequest) {
+    public IAuthenticatedUser create(CreateUserRequest createUserRequest, String createdBy) {
         return createUser(createUserRequest.getUsername(), createUserRequest.getUniqueId(), createUserRequest.getFirstname(),
                 createUserRequest.getLastname(), createUserRequest.getPassword());
     }
@@ -86,7 +86,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public IAuthenticatedUser updateUser(CreateUserRequest createUserRequest) {
+    public IAuthenticatedUser updateUser(CreateUserRequest createUserRequest, String updatedBy) {
         AuthenticatedUser user = (AuthenticatedUser) usersOnMemory.stream().filter(iAuthenticatedUser ->
                 iAuthenticatedUser.getUsername().equals(createUserRequest.getUsername())).findAny().orElseThrow(() ->
                 new UserNotFoundException(this.getClass(), "User with username '" + createUserRequest.getUsername() + "' does not exists"));
@@ -96,7 +96,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public IAuthenticatedUser updatePassword(String username, String oldPassword, String newPassword) {
+    public IAuthenticatedUser updatePassword(String username, String oldPassword, String newPassword, String updatedBy) {
         IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUsername().equals(username)).findAny().orElseThrow(() ->
                 new UserNotFoundException(this.getClass(), "User with username '" + username + "' does not exists"));
 

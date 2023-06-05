@@ -42,11 +42,11 @@ public interface IAuthenticatedUserProvider {
 
     Optional<IAuthenticatedUser> findByUID(String uniqueId);
 
-    IAuthenticatedUser create(CreateUserRequest createUserRequest);
+    IAuthenticatedUser create(CreateUserRequest createUserRequest, String createdBy);
 
-    IAuthenticatedUser updatePassword(String name, String oldPassword, String newPassword);
+    IAuthenticatedUser updatePassword(String name, String oldPassword, String newPassword, String updatedBy);
 
-    IAuthenticatedUser updateUser(CreateUserRequest request);
+    IAuthenticatedUser updateUser(CreateUserRequest request, String updatedBy);
 
     long count();
 
