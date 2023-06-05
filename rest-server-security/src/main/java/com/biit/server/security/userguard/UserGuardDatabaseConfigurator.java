@@ -23,6 +23,7 @@ import java.util.HashMap;
 @EnableJpaRepositories(entityManagerFactoryRef = "userGuardManagerFactory", transactionManagerRef = "userGuardTransactionManager", basePackages = {
         "com.biit.server.security.persistence"})
 public class UserGuardDatabaseConfigurator {
+    public static final String PACKAGE = "com.biit.server.security";
 
     @Autowired
     private Environment environment;
@@ -38,7 +39,7 @@ public class UserGuardDatabaseConfigurator {
                                                                           @Qualifier("userGuardDataSource") DataSource dataSource) {
         final HashMap<String, Object> properties = new HashMap<>();
         properties.put("hibernate.hbm2ddl.auto", environment.getProperty("spring.userguard.datasource.jpa.hibernate.ddl-auto"));
-        return builder.dataSource(dataSource).properties(properties).packages("com.biit.server.security").build();
+        return builder.dataSource(dataSource).properties(properties).packages(PACKAGE).build();
     }
 
     @Bean

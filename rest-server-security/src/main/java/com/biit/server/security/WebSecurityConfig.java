@@ -78,10 +78,10 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                                 HttpServletResponse.SC_UNAUTHORIZED,
                                 ex.getMessage()
                         )))
-                .authorizeHttpRequests((requests) -> requests
-                        .requestMatchers(AUTH_WHITELIST).permitAll()
-                        .anyRequest().authenticated())
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
+        http.authorizeHttpRequests((requests) -> requests
+                .requestMatchers(AUTH_WHITELIST).permitAll()
+                .anyRequest().authenticated());
         return http.build();
     }
 
