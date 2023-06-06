@@ -72,7 +72,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (ObjectUtils.isEmpty(header) || !header.startsWith("Bearer ")) {
             chain.doFilter(request, response);
-            JwtFilterLogger.warning(this.getClass().getName(), "No Bearer token found on headers");
+            JwtFilterLogger.debug(this.getClass().getName(), "No Bearer token found on headers");
             return;
         }
 

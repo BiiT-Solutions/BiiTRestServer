@@ -28,17 +28,17 @@ public class PasswordTests extends AbstractTestNGSpringContextTests {
 
     @Test(expectedExceptions = UserNotFoundException.class)
     public void updatePasswordInvalidUser() {
-        authenticatedUserProvider.updatePassword(USER_NAME + "_error", USER_PASSWORD, USER_NEW_PASSWORD);
+        authenticatedUserProvider.updatePassword(USER_NAME + "_error", USER_PASSWORD, USER_NEW_PASSWORD, null);
     }
 
     @Test(expectedExceptions = InvalidPasswordException.class)
     public void updatePasswordInvalidOld() {
-        authenticatedUserProvider.updatePassword(USER_NAME, USER_PASSWORD + "_error", USER_NEW_PASSWORD);
+        authenticatedUserProvider.updatePassword(USER_NAME, USER_PASSWORD + "_error", USER_NEW_PASSWORD, null);
     }
 
     @Test
     public void updatePasswordCorrectOld() {
-        authenticatedUserProvider.updatePassword(USER_NAME, USER_PASSWORD, USER_NEW_PASSWORD);
-        authenticatedUserProvider.updatePassword(USER_NAME, USER_NEW_PASSWORD, USER_PASSWORD);
+        authenticatedUserProvider.updatePassword(USER_NAME, USER_PASSWORD, USER_NEW_PASSWORD, null);
+        authenticatedUserProvider.updatePassword(USER_NAME, USER_NEW_PASSWORD, USER_PASSWORD, null);
     }
 }

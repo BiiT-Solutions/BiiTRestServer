@@ -102,6 +102,10 @@ public class SecurityClient {
             throw new InvalidResponseException(e);
         } catch (EmptyResultException e) {
             throw new RuntimeException(e);
+        } catch (NotAuthorizedException e) {
+            RestServerClientLogger.warning(this.getClass(),
+                    "JWT cannot be obtained. Please check the parameters 'jwt.user' and 'jwt.password' on your application.properties.");
+            throw e;
         }
     }
 
