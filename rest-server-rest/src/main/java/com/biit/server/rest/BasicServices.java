@@ -1,6 +1,6 @@
 package com.biit.server.rest;
 
-import com.biit.server.controller.BasicInsertableController;
+import com.biit.server.controller.BasicElementController;
 import com.biit.server.controller.converters.ElementConverter;
 import com.biit.server.controllers.models.ElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
@@ -26,32 +26,39 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Basic REST endpoints that includes the classical CRUD operations using a JpaRepository.
+ *
+ * @param <ENTITY>
+ * @param <DTO>
+ * @param <REPOSITORY>
+ * @param <PROVIDER>
+ * @param <CONVERTER_REQUEST>
+ * @param <CONVERTER>
+ * @param <CONTROLLER>
+ */
 public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
-        CONTROLLER extends BasicInsertableController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
-    private final CONTROLLER controller;
+        CONTROLLER extends BasicElementController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>>
+        extends SimpleServices<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER, CONTROLLER> {
 
     protected BasicServices(CONTROLLER controller) {
-        this.controller = controller;
-    }
-
-    public CONTROLLER getController() {
-        return controller;
+        super(controller);
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAll(HttpServletRequest request) {
-        return controller.get();
+        return getController().get();
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Counts all entities.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "/count", produces = MediaType.APPLICATION_JSON_VALUE)
     public long count(HttpServletRequest request) {
-        return controller.count();
+        return getController().count();
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
@@ -59,15 +66,7 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public DTO get(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
                    HttpServletRequest request) {
-        return controller.get(id);
-    }
-
-    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
-    @Operation(summary = "Creates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
-    @ResponseStatus(HttpStatus.CREATED)
-    @PostMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public DTO add(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
-        return controller.create(dto, authentication.getName());
+        return getController().get(id);
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
@@ -87,7 +86,7 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public void delete(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
                        HttpServletRequest request) {
-        controller.deleteById(id);
+        getController().deleteById(id);
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
@@ -95,13 +94,13 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping(value = "/delete", produces = MediaType.APPLICATION_JSON_VALUE)
     public void delete(@RequestBody DTO dto, HttpServletRequest request) {
-        controller.delete(dto);
+        getController().delete(dto);
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Updates a entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @PutMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public DTO update(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
-        return controller.update(dto, authentication.getName());
+        return getController().update(dto, authentication.getName());
     }
 }
