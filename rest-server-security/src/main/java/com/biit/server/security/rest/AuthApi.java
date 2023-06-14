@@ -135,6 +135,7 @@ public class AuthApi {
 
             //Create a default user if no user exists. Needed when database is encrypted.
             if (userService.count() == 0) {
+                RestServerLogger.info(this.getClass().getName(), "Creating default user '" + request.getUsername() + "'.");
                 final IAuthenticatedUser user = userService.create(new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
                 final String jwtToken = jwtTokenUtil.generateAccessToken(user, ip);
                 user.setPassword(jwtToken);
