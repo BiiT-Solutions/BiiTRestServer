@@ -2,6 +2,7 @@ package com.biit.server.controller;
 
 import com.biit.logger.ExceptionType;
 import com.biit.server.controller.converters.ElementConverter;
+import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.providers.CrudProvider;
@@ -9,7 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public abstract class StandardController<ENTITY, DTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class StandardController<ENTITY, DTO extends CreatedElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
