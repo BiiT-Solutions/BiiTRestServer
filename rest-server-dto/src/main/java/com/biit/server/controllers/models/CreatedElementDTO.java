@@ -7,10 +7,6 @@ public class CreatedElementDTO {
 
     private String createdBy;
 
-    private LocalDateTime updatedAt;
-
-    private String updatedBy;
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -27,19 +23,4 @@ public class CreatedElementDTO {
         this.createdBy = createdBy;
     }
 
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
-    public String getUpdatedBy() {
-        return updatedBy;
-    }
-
-    public void setUpdatedBy(String updatedBy) {
-        this.updatedBy = updatedBy;
-    }
 }
