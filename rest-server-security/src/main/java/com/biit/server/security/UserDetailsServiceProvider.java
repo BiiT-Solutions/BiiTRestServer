@@ -26,6 +26,9 @@ public class UserDetailsServiceProvider implements UserDetailsService {
         final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUsername(username).orElseThrow(() ->
                 new UsernameNotFoundException(String.format("User '%s' not found!", username)));
 
+        //Get the password.
+        final String password = authenticatedUserProvider.getPassword(authenticatedUser.getUsername());
+
         return new UserDetails() {
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -34,7 +37,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
 
             @Override
             public String getPassword() {
-                return authenticatedUser.getPassword();
+                return password;
             }
 
             @Override

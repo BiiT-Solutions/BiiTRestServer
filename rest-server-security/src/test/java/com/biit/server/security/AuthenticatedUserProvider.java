@@ -9,7 +9,12 @@ import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
@@ -104,6 +109,13 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         //Update new password.
         user.setPassword(newPassword);
         return user;
+    }
+
+    @Override
+    public String getPassword(String username) {
+        IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUsername().equals(username)).findAny().orElseThrow(() ->
+                new UserNotFoundException(this.getClass(), "User with username '" + username + "' does not exists"));
+        return user.getPassword();
     }
 
 
