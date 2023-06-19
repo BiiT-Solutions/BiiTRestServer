@@ -29,7 +29,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
         JwtFilterLogger.debug(this.getClass().getName(), "User '" + username + "' has been found for authorization");
 
         //Get the password.
-        final String password = authenticatedUserProvider.getPassword(authenticatedUser.getUsername());
+        final String password = authenticatedUserProvider.getPasswordByUid(authenticatedUser.getUID());
         JwtFilterLogger.debug(this.getClass().getName(), "Password '" + password + "' has been found for authorization");
 
         return new UserDetails() {
