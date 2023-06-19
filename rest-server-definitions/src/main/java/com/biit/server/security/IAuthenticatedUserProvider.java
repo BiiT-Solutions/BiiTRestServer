@@ -48,6 +48,8 @@ public interface IAuthenticatedUserProvider {
 
     String getPassword(String username);
 
+    String getPasswordByUid(String uid);
+
     IAuthenticatedUser updateUser(CreateUserRequest request, String updatedBy);
 
     long count();

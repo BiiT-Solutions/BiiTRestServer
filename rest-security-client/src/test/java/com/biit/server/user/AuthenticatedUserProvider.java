@@ -123,6 +123,14 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
+    public String getPasswordByUid(String uid) {
+        IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUID().equals(uid))
+                .findAny().orElseThrow(() ->
+                        new RuntimeException("User with uid '" + uid + "' does not exists"));
+        return user.getPassword();
+    }
+
+    @Override
     public Collection<IAuthenticatedUser> findAll() {
         return usersOnMemory;
     }

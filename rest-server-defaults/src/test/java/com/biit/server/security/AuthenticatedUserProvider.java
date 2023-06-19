@@ -1,8 +1,5 @@
 package com.biit.server.security;
 
-import com.biit.server.security.CreateUserRequest;
-import com.biit.server.security.IAuthenticatedUser;
-import com.biit.server.security.IAuthenticatedUserProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -135,10 +132,17 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     public String getPassword(String username) {
         IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUsername().equals(username))
                 .findAny().orElseThrow(() ->
-                new RuntimeException("User with username '" + username + "' does not exists"));
+                        new RuntimeException("User with username '" + username + "' does not exists"));
         return user.getPassword();
     }
 
+    @Override
+    public String getPasswordByUid(String uid) {
+        IAuthenticatedUser user = usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getUID().equals(uid))
+                .findAny().orElseThrow(() ->
+                        new RuntimeException("User with uid '" + uid + "' does not exists"));
+        return user.getPassword();
+    }
 
     @Override
     public Collection<IAuthenticatedUser> findAll() {
