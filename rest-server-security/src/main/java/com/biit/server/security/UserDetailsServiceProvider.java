@@ -1,6 +1,7 @@
 package com.biit.server.security;
 
 
+import com.biit.server.logger.JwtFilterLogger;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -25,9 +26,11 @@ public class UserDetailsServiceProvider implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUsername(username).orElseThrow(() ->
                 new UsernameNotFoundException(String.format("User '%s' not found!", username)));
+        JwtFilterLogger.debug(this.getClass().getName(), "User '" + username + "' has been found for authorization");
 
         //Get the password.
         final String password = authenticatedUserProvider.getPassword(authenticatedUser.getUsername());
+        JwtFilterLogger.debug(this.getClass().getName(), "Password '" + password + "' has been found for authorization");
 
         return new UserDetails() {
             @Override
