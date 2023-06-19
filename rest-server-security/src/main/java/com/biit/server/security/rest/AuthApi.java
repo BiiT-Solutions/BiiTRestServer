@@ -107,28 +107,36 @@ public class AuthApi {
             }
 
             //We verify the provided credentials using the authentication manager
+            RestServerLogger.debug(this.getClass().getName(), "Trying to log in with '" + request.getUsername() + "'.");
             final Authentication authenticate = authenticationManager
                     .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+            RestServerLogger.debug(this.getClass().getName(), "User '" + request.getUsername() + "' authenticated.");
 
-            final IAuthenticatedUser user = userService.findByUsername(authenticate.getName()).orElseThrow(() ->
-                    new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
-            bruteForceService.loginSucceeded(ip);
+            try {
+                final IAuthenticatedUser user = userService.findByUsername(authenticate.getName()).orElseThrow(() ->
+                        new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
+                bruteForceService.loginSucceeded(ip);
+                RestServerLogger.debug(this.getClass().getName(), "User '" + authenticate.getName() + "' found!.");
 
-            //We generate the JWT token and return it as a response header along with the user identity information in the response body.
-            if (!userGuardEnabled) {
-                return ResponseEntity.ok()
-                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
-            } else {
-                //If User Guard is enabled, authorization token only sent after completing the 2FA.
-                try {
-                    messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
-                            userGuardProvider.getGuardCodeByUser(user).getUserCode()));
-                    return ResponseEntity.accepted()
-                            .body(user);
-                } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException
-                         | NullPointerException e) {
-                    return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                //We generate the JWT token and return it as a response header along with the user identity information in the response body.
+                if (!userGuardEnabled) {
+                    return ResponseEntity.ok()
+                            .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
+                } else {
+                    //If User Guard is enabled, authorization token only sent after completing the 2FA.
+                    try {
+                        messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
+                                userGuardProvider.getGuardCodeByUser(user).getUserCode()));
+                        return ResponseEntity.accepted()
+                                .body(user);
+                    } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException
+                             | NullPointerException e) {
+                        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+                    }
                 }
+            } catch (UsernameNotFoundException e) {
+                RestServerLogger.warning(this.getClass().getName(), "User '" + authenticate.getName() + "' does not exist!.");
+                throw e;
             }
         } catch (BadCredentialsException ex) {
             RestServerLogger.warning(this.getClass().getName(), "Invalid credentials set from ip '" + ip + "'!");
