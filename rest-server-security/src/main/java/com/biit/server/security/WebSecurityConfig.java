@@ -63,7 +63,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
-        //Will use the bean KendoUserDetailsService.
+        //Will use the bean UserDetailsService.
         return authenticationConfiguration.getAuthenticationManager();
     }
 
