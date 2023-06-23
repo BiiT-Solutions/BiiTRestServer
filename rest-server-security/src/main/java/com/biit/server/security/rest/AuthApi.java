@@ -79,7 +79,7 @@ public class AuthApi {
         this.bruteForceService = bruteForceService;
         this.networkController = networkController;
 
-        boolean definedUserGuardEnabled;
+        final boolean definedUserGuardEnabled;
         if (userGuardEnabledProperty == null) {
             definedUserGuardEnabled = false;
         } else {
