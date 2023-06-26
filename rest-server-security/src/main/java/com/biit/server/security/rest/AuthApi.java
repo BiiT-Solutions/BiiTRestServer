@@ -171,7 +171,7 @@ public class AuthApi {
         return userService.updateUser(request, authentication.getName());
     }
 
-    @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
+    @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Gets all users.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/register", produces = MediaType.APPLICATION_JSON_VALUE)
     public Collection<IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
@@ -189,6 +189,7 @@ public class AuthApi {
         userService.deleteUser(authentication.getName(), username);
     }
 
+    @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Updates a password.", security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(path = "/password")
     @ResponseStatus(value = HttpStatus.ACCEPTED)
@@ -198,6 +199,7 @@ public class AuthApi {
         userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword(), authentication.getName());
     }
 
+    @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Get roles.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/roles", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
