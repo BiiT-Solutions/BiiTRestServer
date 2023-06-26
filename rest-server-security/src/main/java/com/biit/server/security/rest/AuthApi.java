@@ -90,7 +90,7 @@ public class AuthApi {
 
 
     @Operation(summary = "Logins into the system and generates a JWT Token (if userguard is disabled)")
-    @PostMapping(path = "/public/login")
+    @PostMapping(path = "/public/login", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAuthenticatedUser> login(@RequestBody AuthRequest request, HttpServletRequest httpRequest) {
         final String ip = networkController.getClientIP(httpRequest);
         try {
@@ -159,14 +159,14 @@ public class AuthApi {
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Adds a new user into the system", security = @SecurityRequirement(name = "bearerAuth"))
-    @PostMapping(path = "/register")
+    @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request, Authentication authentication) {
         return userService.create(request, authentication.getName());
     }
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @PatchMapping(path = "/register")
+    @PatchMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public IAuthenticatedUser update(@RequestBody CreateUserRequest request, Authentication authentication) {
         return userService.updateUser(request, authentication.getName());
     }
@@ -191,7 +191,7 @@ public class AuthApi {
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Updates a password.", security = @SecurityRequirement(name = "bearerAuth"))
-    @PostMapping(path = "/password")
+    @PostMapping(path = "/password", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public void updatePassword(@RequestBody UpdatePasswordRequest request, Authentication authentication, HttpServletRequest httpRequest)
             throws InterruptedException {
