@@ -40,6 +40,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Random;
@@ -205,6 +206,18 @@ public class AuthApi {
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public Set<String> getRoles(Authentication authentication, HttpServletRequest httpRequest) {
         return userService.getRoles(authentication.getName(), null, null);
+    }
+
+    @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
+    @Operation(summary = "Renew JWT Token.", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(path = "/jwt/renew", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(value = HttpStatus.ACCEPTED)
+    public ResponseEntity<String> getNewJWT(Authentication authentication, HttpServletRequest httpRequest) {
+        final IAuthenticatedUser user = userService.findByUsername(authentication.getName()).orElseThrow(() ->
+                new UsernameNotFoundException(String.format("User '%s' not found!", authentication.getName())));
+        final String ip = networkController.getClientIP(httpRequest);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).build();
     }
 
 }
