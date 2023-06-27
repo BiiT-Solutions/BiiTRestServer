@@ -40,7 +40,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Random;
@@ -122,6 +121,7 @@ public class AuthApi {
                 //We generate the JWT token and return it as a response header along with the user identity information in the response body.
                 if (!userGuardEnabled) {
                     return ResponseEntity.ok()
+                            .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))
                             .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
                 } else {
                     //If User Guard is enabled, authorization token only sent after completing the 2FA.
@@ -146,9 +146,11 @@ public class AuthApi {
             if (userService.count() == 0) {
                 RestServerLogger.info(this.getClass().getName(), "Creating default user '" + request.getUsername() + "'.");
                 final IAuthenticatedUser user = userService.create(new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
+                final long jwtExpiration = jwtTokenUtil.getJwtExpirationTime();
                 final String jwtToken = jwtTokenUtil.generateAccessToken(user, ip);
                 user.setPassword(jwtToken);
                 final HttpHeaders headers = new HttpHeaders();
+                headers.add(HttpHeaders.EXPIRES, String.valueOf(jwtExpiration));
                 headers.add(HttpHeaders.AUTHORIZATION, jwtToken);
                 return new ResponseEntity<>(user, headers, HttpStatus.CREATED);
             }
@@ -216,8 +218,11 @@ public class AuthApi {
         final IAuthenticatedUser user = userService.findByUsername(authentication.getName()).orElseThrow(() ->
                 new UsernameNotFoundException(String.format("User '%s' not found!", authentication.getName())));
         final String ip = networkController.getClientIP(httpRequest);
+        final long jwtExpiration = jwtTokenUtil.getJwtExpirationTime();
         return ResponseEntity.ok()
-                .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).build();
+                .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip))
+                .header(HttpHeaders.EXPIRES, String.valueOf(jwtExpiration))
+                .build();
     }
 
 }
