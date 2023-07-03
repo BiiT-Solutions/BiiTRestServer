@@ -63,8 +63,12 @@ public class JwtTokenUtil {
     }
 
     public String generateAccessToken(IAuthenticatedUser user, String userIp) {
+        return generateAccessToken(user.getUID(), user.getUsername(), userIp);
+    }
+
+    public String generateAccessToken(String uid, String username, String ip) {
         return Jwts.builder()
-                .setSubject(format("%s,%s,%s,%s,%s", user.getUID(), user.getUsername(), jwtApplication, userIp, networkController.getHostMac()))
+                .setSubject(format("%s,%s,%s,%s,%s", uid, username, jwtApplication, ip, networkController.getHostMac()))
                 .setIssuer(JWT_ISSUER)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration)) // 1 week
