@@ -35,7 +35,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
         return new UserDetails() {
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
-                return null;
+                return authenticatedUser.getAuthorities();
             }
 
             @Override

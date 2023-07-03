@@ -26,8 +26,6 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
             new SimpleGrantedAuthority("ADMIN")
     );
 
-    private static int idCounter = 1;
-
     private final Collection<IAuthenticatedUser> usersOnMemory = new ArrayList<>();
 
 
@@ -57,7 +55,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public IAuthenticatedUser create(CreateUserRequest createUserRequest, String creaedBy) {
+    public IAuthenticatedUser create(CreateUserRequest createUserRequest, String createdBy) {
         return createUser(createUserRequest.getUsername(), createUserRequest.getUniqueId(), createUserRequest.getFirstname(),
                 createUserRequest.getLastname(), createUserRequest.getPassword());
     }

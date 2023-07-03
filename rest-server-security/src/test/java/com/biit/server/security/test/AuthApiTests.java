@@ -69,17 +69,17 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     }
 
     @BeforeClass
+    public void clearDatabase() {
+        userTestDataFactory.clear();
+    }
+
+    @BeforeClass(dependsOnMethods = "clearDatabase")
     public void setUp() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
 
         userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
-    }
-
-    @BeforeClass
-    public void clearDatabase() {
-        userTestDataFactory.clear();
     }
 
     @Test
