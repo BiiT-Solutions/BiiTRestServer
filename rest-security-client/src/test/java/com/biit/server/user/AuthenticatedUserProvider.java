@@ -7,21 +7,20 @@ import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
+
+    @Value("${bcrypt.salt}:")
+    private String bcryptSalt;
 
     private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
@@ -106,7 +105,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
                 new UserNotFoundException(this.getClass(), "User with username '" + username + "' does not exists"));
 
         //Check old password.
-        if (!BCrypt.checkpw(oldPassword, user.getPassword())) {
+        if (!BCrypt.checkpw(bcryptSalt + oldPassword, user.getPassword())) {
             throw new InvalidPasswordException(this.getClass(), "Provided password is incorrect!");
         }
 
