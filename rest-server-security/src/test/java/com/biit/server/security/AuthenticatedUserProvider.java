@@ -15,7 +15,7 @@ import java.util.*;
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
 
-    @Value("${bcrypt.salt}:")
+    @Value("${bcrypt.salt:}")
     private String bcryptSalt;
 
     private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
