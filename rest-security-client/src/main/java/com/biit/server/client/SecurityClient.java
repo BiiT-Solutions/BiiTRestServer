@@ -39,11 +39,12 @@ public class SecurityClient {
     private Map<String, String> serversJwt = new HashMap<>();
 
     public SecurityClient(ServerUrlConstructor serverUrlConstructor, ObjectMapper mapper,
-                          @Value("${jwt.user:null}") String jwtUser, @Value("${jwt.password:null}") String jwtPassword) {
+                          @Value("${jwt.user:null}") String jwtUser, @Value("${jwt.password:null}") String jwtPassword,
+                          @Value("${bcrypt.salt:}") String bcryptSalt) {
         this.serverUrlConstructor = serverUrlConstructor;
         this.mapper = mapper;
         this.jwtUser = jwtUser;
-        this.jwtPassword = jwtPassword;
+        this.jwtPassword = bcryptSalt + jwtPassword;
     }
 
     private synchronized void setStoredJwt(String target, String path, String jwt) {

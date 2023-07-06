@@ -64,6 +64,9 @@ public class AuthApi {
 
     private final Random random = new Random();
 
+    @Value("${bcrypt.salt:}")
+    private String bcryptSalt;
+
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
                    UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
@@ -107,9 +110,10 @@ public class AuthApi {
             }
 
             //We verify the provided credentials using the authentication manager
-            RestServerLogger.debug(this.getClass().getName(), "Trying to log in with '" + request.getUsername() + "'.");
+            RestServerLogger.debug(this.getClass().getName(), "Trying to log in with '" + request.getUsername() + "' with salt '"
+                    + bcryptSalt + "'.");
             final Authentication authenticate = authenticationManager
-                    .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+                    .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), bcryptSalt + request.getPassword()));
             RestServerLogger.debug(this.getClass().getName(), "User '" + request.getUsername() + "' authenticated.");
 
             try {

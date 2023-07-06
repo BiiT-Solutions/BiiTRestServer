@@ -75,7 +75,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         authenticatedUser.setName(name);
         authenticatedUser.setLastname(lastName);
         if (password != null) {
-            authenticatedUser.setPassword(encoder.encode(password));
+            authenticatedUser.setPassword(encoder.encode(bcryptSalt + password));
         }
 
         usersOnMemory.add(authenticatedUser);

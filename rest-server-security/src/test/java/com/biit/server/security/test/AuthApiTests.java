@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -30,7 +31,9 @@ import java.io.IOException;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest(webEnvironment = RANDOM_PORT, classes = RestServer.class)
 @ExtendWith(MockitoExtension.class)
@@ -57,6 +60,9 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
 
     @Autowired
     private AuthenticationManager authenticationManager;
+
+    @Value("${bcrypt.salt:}")
+    private String bcryptSalt;
 
     private String jwt;
 
@@ -85,7 +91,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     @Test
     public void testAuthenticationToken() {
         authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, USER_PASSWORD));
+                .authenticate(new UsernamePasswordAuthenticationToken(USER_NAME, bcryptSalt + USER_PASSWORD));
     }
 
     @Test

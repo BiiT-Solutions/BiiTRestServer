@@ -74,7 +74,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         authenticatedUser.setName(name);
         authenticatedUser.setLastname(lastName);
         if (password != null) {
-            authenticatedUser.setPassword(encoder.encode(password));
+            authenticatedUser.setPassword(encoder.encode(bcryptSalt + password));
         }
 
         usersOnMemory.add(authenticatedUser);
@@ -92,7 +92,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         authenticatedUser.setUID(String.valueOf(idCounter++));
         authenticatedUser.setAuthorities(authorities.stream().map(SimpleGrantedAuthority::new).collect(Collectors.toList()));
         authenticatedUser.setName(name);
-        authenticatedUser.setPassword(password);
+        authenticatedUser.setPassword(encoder.encode(bcryptSalt + password));
 
         usersOnMemory.add(authenticatedUser);
 

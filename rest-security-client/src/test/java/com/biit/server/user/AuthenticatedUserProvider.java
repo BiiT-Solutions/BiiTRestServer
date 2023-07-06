@@ -14,7 +14,12 @@ import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
@@ -81,7 +86,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         authenticatedUser.setName(name);
         authenticatedUser.setLastname(lastName);
         if (password != null) {
-            authenticatedUser.setPassword(encoder.encode(password));
+            authenticatedUser.setPassword(encoder.encode(bcryptSalt + password));
         }
 
         usersOnMemory.add(authenticatedUser);

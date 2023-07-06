@@ -58,8 +58,6 @@ public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
     @Autowired
     private PasswordEncoder encoder;
 
-    private String password;
-
     private <T> String toJson(T object) throws JsonProcessingException {
         return objectMapper.writeValueAsString(object);
     }
@@ -73,8 +71,6 @@ public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
         mockMvc = MockMvcBuilders.webAppContextSetup(context)
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
-
-        password = encoder.encode(USER_PASSWORD);
     }
 
     @BeforeMethod
@@ -84,9 +80,9 @@ public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testConfigIsPrivate() throws Exception {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, USER_PASSWORD);
 
-        AuthRequest request = new AuthRequest();
+        final AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
         request.setPassword(USER_PASSWORD);
 
@@ -99,7 +95,7 @@ public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
 
     @Test
     public void testConfigRead() throws Exception {
-        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, password);
+        IAuthenticatedUser authenticatedUser = userTestDataFactory.createUser(USER_NAME, USER_FULL_NAME, USER_PASSWORD);
 
         AuthRequest request = new AuthRequest();
         request.setUsername(authenticatedUser.getUsername());
