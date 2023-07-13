@@ -5,7 +5,6 @@ import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
 import com.biit.messagebird.exceptions.MessageTooLongException;
 import com.biit.rest.exceptions.EmptyResultException;
 import com.biit.server.exceptions.InvalidRequestException;
-import com.biit.server.exceptions.UserBlockedException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
