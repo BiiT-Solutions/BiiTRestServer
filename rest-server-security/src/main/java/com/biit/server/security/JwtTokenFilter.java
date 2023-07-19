@@ -72,20 +72,20 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (ObjectUtils.isEmpty(header) || !header.startsWith("Bearer ")) {
             chain.doFilter(request, response);
-            JwtFilterLogger.debug(this.getClass().getName(), "No Bearer token found on headers");
+            JwtFilterLogger.debug(this.getClass(), "No Bearer token found on headers");
             return;
         }
 
         // Get jwt token and validate
         final String token = header.split(" ")[1].trim();
         if (!jwtTokenUtil.validate(token)) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "JWT token invalid!");
+            JwtFilterLogger.errorMessage(this.getClass(), "JWT token invalid!");
             chain.doFilter(request, response);
             return;
         }
 
         if (JwtFilterLogger.isDebugEnabled()) {
-            JwtFilterLogger.debug(this.getClass().getName(), "\nJWT Obtained:\n"
+            JwtFilterLogger.debug(this.getClass(), "\nJWT Obtained:\n"
                             + "\tExpiration date: '{}'\n\tUser id: '{}'\n\tUsername: '{}'\n\tApplication: '{}'\n\tIp: '{}'\n\tMAC: '{}'\n",
                     jwtTokenUtil.getExpirationDate(token), jwtTokenUtil.getUserId(token), jwtTokenUtil.getUsername(token),
                     jwtTokenUtil.getApplication(token), jwtTokenUtil.getUserIp(token), jwtTokenUtil.getHostMac(token));

@@ -23,6 +23,10 @@ public class JwtFilterLogger extends BiitLogger {
         info(LOGGER, className, messageTemplate, arguments);
     }
 
+    public static void info(Class<?> clazz, String messageTemplate, Object... arguments) {
+        info(clazz.getName(), messageTemplate, arguments);
+    }
+
     /**
      * Shows not critical errors. I.e. Email address not found, permissions not
      * allowed for this user, ...
@@ -35,6 +39,10 @@ public class JwtFilterLogger extends BiitLogger {
         warning(LOGGER, className, messageTemplate, arguments);
     }
 
+    public static void warning(Class<?> clazz, String messageTemplate, Object... arguments) {
+        warning(clazz.getName(), messageTemplate, arguments);
+    }
+
     /**
      * For following the trace of the execution. I.e. Knowing if the application
      * access to a method, opening database connection, etc.
@@ -45,6 +53,10 @@ public class JwtFilterLogger extends BiitLogger {
      */
     public static void debug(String className, String messageTemplate, Object... arguments) {
         debug(LOGGER, className, messageTemplate, arguments);
+    }
+
+    public static void debug(Class<?> clazz, String messageTemplate, Object... arguments) {
+        debug(clazz.getName(), messageTemplate, arguments);
     }
 
     /**
@@ -64,7 +76,7 @@ public class JwtFilterLogger extends BiitLogger {
 
     /**
      * To log java exceptions and log also the stack trace. If enabled, also can
-     * send an email to the administrator to alert of the error.
+     * email the administrator to alert of the error.
      *
      * @param className       the name of the class to log.
      * @param messageTemplate string with static text as template.
@@ -72,6 +84,10 @@ public class JwtFilterLogger extends BiitLogger {
      */
     public static void errorMessage(String className, String messageTemplate, Object... arguments) {
         errorMessageNotification(LOGGER, className, messageTemplate, arguments);
+    }
+
+    public static void errorMessage(Class<?> clazz, String messageTemplate, Object... arguments) {
+        errorMessage(clazz.getName(), messageTemplate, arguments);
     }
 
     public static void errorMessage(Object object, Throwable throwable) {
