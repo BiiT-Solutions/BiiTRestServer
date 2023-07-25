@@ -1,5 +1,6 @@
 package com.biit.server.security;
 
+import com.biit.server.logger.RestServerLogger;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -73,10 +74,10 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 .sessionManagement(httpSecuritySessionManagementConfigurer ->
                         httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->
-                        httpSecurityExceptionHandlingConfigurer.authenticationEntryPoint((request, response, ex) -> response.sendError(
-                                HttpServletResponse.SC_UNAUTHORIZED,
-                                ex.getMessage()
-                        )))
+                        httpSecurityExceptionHandlingConfigurer.authenticationEntryPoint((request, response, ex) -> {
+                            RestServerLogger.errorMessage(this.getClass(), ex);
+                            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
+                        }))
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
         http.authorizeHttpRequests((requests) -> requests
                 .requestMatchers(AUTH_WHITELIST).permitAll()
