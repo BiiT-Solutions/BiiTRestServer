@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Is automatically injected to the AuthenticationManager in WebSecurityConfig
@@ -16,56 +17,82 @@ import java.util.Collection;
 @Component
 public class UserDetailsServiceProvider implements UserDetailsService {
 
-    private final IAuthenticatedUserProvider authenticatedUserProvider;
+    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
 
-    public UserDetailsServiceProvider(IAuthenticatedUserProvider authenticatedUserProvider) {
-        this.authenticatedUserProvider = authenticatedUserProvider;
+    public UserDetailsServiceProvider(List<IAuthenticatedUserProvider> authenticatedUserProviders) {
+        this.authenticatedUserProviders = authenticatedUserProviders;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUsername(username).orElseThrow(() ->
-                new UsernameNotFoundException(String.format("User '%s' not found!", username)));
+        // Get user identity and set it on the spring security context
+        IAuthenticatedUser authenticatedUser = null;
+
+        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+            authenticatedUser = authenticatedUserProvider.findByUsername(username).orElse(null);
+            if (authenticatedUser != null) {
+                break;
+            }
+        }
+
+        if (authenticatedUser == null) {
+            throw new UsernameNotFoundException(String.format("User '%s' not found!", username));
+        }
+
         JwtFilterLogger.debug(this.getClass().getName(), "User '" + username + "' has been found for authorization");
 
         //Get the password.
-        final String password = authenticatedUserProvider.getPasswordByUid(authenticatedUser.getUID());
+        String password = null;
+        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+            try {
+                password = authenticatedUserProvider.getPasswordByUid(authenticatedUser.getUID());
+            } catch (Exception ignored) {
+                //Try next provider...
+                continue;
+            }
+            if (password != null) {
+                break;
+            }
+        }
+
         JwtFilterLogger.debug(this.getClass().getName(), "Password '" + password + "' has been found for authorization");
 
+        final IAuthenticatedUser finalAuthenticatedUser = authenticatedUser;
+        final String finalPassword = password;
         return new UserDetails() {
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
-                return authenticatedUser.getAuthorities();
+                return finalAuthenticatedUser.getAuthorities();
             }
 
             @Override
             public String getPassword() {
-                return password;
+                return finalPassword;
             }
 
             @Override
             public String getUsername() {
-                return authenticatedUser.getUsername();
+                return finalAuthenticatedUser.getUsername();
             }
 
             @Override
             public boolean isAccountNonExpired() {
-                return authenticatedUser.isAccountNonExpired();
+                return finalAuthenticatedUser.isAccountNonExpired();
             }
 
             @Override
             public boolean isAccountNonLocked() {
-                return authenticatedUser.isAccountNonLocked();
+                return finalAuthenticatedUser.isAccountNonLocked();
             }
 
             @Override
             public boolean isCredentialsNonExpired() {
-                return authenticatedUser.isCredentialsNonExpired();
+                return finalAuthenticatedUser.isCredentialsNonExpired();
             }
 
             @Override
             public boolean isEnabled() {
-                return authenticatedUser.isEnabled();
+                return finalAuthenticatedUser.isEnabled();
             }
 
         };

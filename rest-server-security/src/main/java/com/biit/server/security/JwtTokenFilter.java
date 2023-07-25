@@ -45,7 +45,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             "REMOTE_ADDR"};
 
     private final JwtTokenUtil jwtTokenUtil;
-    private final IAuthenticatedUserProvider authenticatedUserProvider;
+    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
 
     private final boolean checkClientIp;
 
@@ -55,10 +55,10 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     @Autowired
     public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, @Value("${spring.application.name:null}") String jwtApplication,
-                          JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider authenticatedUserProvider, NetworkController networkController) {
+                          JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> authenticatedUserProviders, NetworkController networkController) {
         this.jwtTokenUtil = jwtTokenUtil;
         this.jwtApplication = jwtApplication;
-        this.authenticatedUserProvider = authenticatedUserProvider;
+        this.authenticatedUserProviders = authenticatedUserProviders;
         this.checkClientIp = Boolean.parseBoolean(checkClientIp);
         this.networkController = networkController;
     }
@@ -97,7 +97,14 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         }
 
         // Get user identity and set it on the spring security context
-        final IAuthenticatedUser userDetails = authenticatedUserProvider.findByUsername(jwtTokenUtil.getUsername(token), jwtApplication).orElse(null);
+        IAuthenticatedUser userDetails = null;
+
+        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+            userDetails = authenticatedUserProvider.findByUsername(jwtTokenUtil.getUsername(token), jwtApplication).orElse(null);
+            if (userDetails != null) {
+                break;
+            }
+        }
 
         final UsernamePasswordAuthenticationToken
                 authentication = new UsernamePasswordAuthenticationToken(

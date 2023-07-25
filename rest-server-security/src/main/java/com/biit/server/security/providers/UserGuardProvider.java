@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Random;
 
 @Component
@@ -21,15 +22,15 @@ public class UserGuardProvider {
 
     private final UserGuardCodeRepository userGuardCodeRepository;
 
-    private final IAuthenticatedUserProvider authenticatedUserProvider;
+    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
 
 
     private final long expirationTime;
 
-    public UserGuardProvider(UserGuardCodeRepository userGuardCodeRepository, IAuthenticatedUserProvider authenticatedUserProvider,
+    public UserGuardProvider(UserGuardCodeRepository userGuardCodeRepository, List<IAuthenticatedUserProvider> authenticatedUserProviders,
                              @Value("${userguard.expiration:" + UserGuardCode.DEFAULT_EXPIRATION_TIME + "}") String expirationTime) {
         this.userGuardCodeRepository = userGuardCodeRepository;
-        this.authenticatedUserProvider = authenticatedUserProvider;
+        this.authenticatedUserProviders = authenticatedUserProviders;
 
         long definedExpirationTime;
         if (expirationTime == null) {
@@ -60,7 +61,16 @@ public class UserGuardProvider {
 
 
     public UserGuardCode getGuardCodeByUser(String userId) {
-        final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUID(userId).orElse(null);
+        // Get user identity and set it on the spring security context
+        IAuthenticatedUser authenticatedUser = null;
+
+        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+            authenticatedUser = authenticatedUserProvider.findByUID(userId).orElse(null);
+            if (authenticatedUser != null) {
+                break;
+            }
+        }
+
         return getGuardCodeByUser(authenticatedUser);
     }
 

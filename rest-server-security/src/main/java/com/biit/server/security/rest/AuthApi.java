@@ -40,6 +40,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
@@ -52,7 +53,7 @@ public class AuthApi {
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
-    private final IAuthenticatedUserProvider userService;
+    private final List<IAuthenticatedUserProvider> userServices;
     private final UserGuardProvider userGuardProvider;
     private final MessageBirdClient messageBirdClient;
     private final boolean userGuardEnabled;
@@ -67,14 +68,14 @@ public class AuthApi {
     private String bcryptSalt;
 
     @Autowired
-    public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, IAuthenticatedUserProvider userService,
+    public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> userServices,
                    UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
-                   @Value("${userguard.enabled}") String userGuardEnabledProperty,
+                   @Value("${userguard.enabled:false}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
                    NetworkController networkController) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
-        this.userService = userService;
+        this.userServices = userServices;
         this.userGuardProvider = userGuardProvider;
         this.messageBirdClient = messageBirdClient;
         this.userGuardMessage = userGuardMessage;
@@ -122,7 +123,7 @@ public class AuthApi {
             RestServerLogger.debug(this.getClass().getName(), "User '" + request.getUsername() + "' authenticated.");
 
             try {
-                final IAuthenticatedUser user = userService.findByUsername(authenticate.getName()).orElseThrow(() ->
+                final IAuthenticatedUser user = userServices.get(0).findByUsername(authenticate.getName()).orElseThrow(() ->
                         new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
                 bruteForceService.loginSucceeded(ip);
                 RestServerLogger.debug(this.getClass().getName(), "User '" + authenticate.getName() + "' found!.");
@@ -152,9 +153,10 @@ public class AuthApi {
             RestServerLogger.warning(this.getClass().getName(), "Invalid credentials set from ip '" + ip + "'!");
 
             //Create a default user if no user exists. Needed when database is encrypted.
-            if (userService.count() == 0) {
+            if (userServices.get(0).count() == 0) {
                 RestServerLogger.info(this.getClass().getName(), "Creating default user '" + request.getUsername() + "'.");
-                final IAuthenticatedUser user = userService.create(new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
+                final IAuthenticatedUser user = userServices.get(0).create(
+                        new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
                 final long jwtExpiration = jwtTokenUtil.getJwtExpirationTime();
                 final String jwtToken = jwtTokenUtil.generateAccessToken(user, ip);
                 user.setPassword(jwtToken);
@@ -173,21 +175,21 @@ public class AuthApi {
     @Operation(summary = "Adds a new user into the system", security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public IAuthenticatedUser register(@RequestBody CreateUserRequest request, Authentication authentication) {
-        return userService.create(request, authentication.getName());
+        return userServices.get(0).create(request, authentication.getName());
     }
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
     @PatchMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public IAuthenticatedUser update(@RequestBody CreateUserRequest request, Authentication authentication) {
-        return userService.updateUser(request, authentication.getName());
+        return userServices.get(0).updateUser(request, authentication.getName());
     }
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Gets all users.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/register", produces = MediaType.APPLICATION_JSON_VALUE)
     public Collection<IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
-        return userService.findAll();
+        return userServices.get(0).findAll();
     }
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
@@ -198,7 +200,7 @@ public class AuthApi {
         if (Objects.equals(authentication.getName(), username)) {
             throw new InvalidRequestException(this.getClass(), "You cannot delete the current user!");
         }
-        userService.deleteUser(authentication.getName(), username);
+        userServices.get(0).deleteUser(authentication.getName(), username);
     }
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
@@ -208,7 +210,7 @@ public class AuthApi {
     public void updatePassword(@RequestBody UpdatePasswordRequest request, Authentication authentication, HttpServletRequest httpRequest)
             throws InterruptedException {
         Thread.sleep(random.nextInt(MAX_WAITING_SECONDS) * MILLIS);
-        userService.updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword(), authentication.getName());
+        userServices.get(0).updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword(), authentication.getName());
     }
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
@@ -216,7 +218,7 @@ public class AuthApi {
     @GetMapping(path = "/roles", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public Set<String> getRoles(Authentication authentication, HttpServletRequest httpRequest) {
-        return userService.getRoles(authentication.getName(), null, null);
+        return userServices.get(0).getRoles(authentication.getName(), null, null);
     }
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
@@ -224,7 +226,7 @@ public class AuthApi {
     @GetMapping(path = "/jwt/renew", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public ResponseEntity<String> getNewJWT(Authentication authentication, HttpServletRequest httpRequest) {
-        final IAuthenticatedUser user = userService.findByUsername(authentication.getName()).orElseThrow(() ->
+        final IAuthenticatedUser user = userServices.get(0).findByUsername(authentication.getName()).orElseThrow(() ->
                 new UsernameNotFoundException(String.format("User '%s' not found!", authentication.getName())));
         final String ip = networkController.getClientIP(httpRequest);
         final long jwtExpiration = jwtTokenUtil.getJwtExpirationTime();

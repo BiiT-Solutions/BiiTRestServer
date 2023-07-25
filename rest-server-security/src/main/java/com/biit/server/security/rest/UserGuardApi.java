@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 
 
 @RestController
@@ -25,16 +26,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping(value = "/auth/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class UserGuardApi {
     private final UserGuardProvider userGuardProvider;
-    private final IAuthenticatedUserProvider authenticatedUserProvider;
+    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
     private final JwtTokenUtil jwtTokenUtil;
 
     private final NetworkController networkController;
 
     @Autowired
-    public UserGuardApi(UserGuardProvider userGuardProvider, IAuthenticatedUserProvider authenticatedUserProvider,
+    public UserGuardApi(UserGuardProvider userGuardProvider, List<IAuthenticatedUserProvider> authenticatedUserProviders,
                         JwtTokenUtil jwtTokenUtil, NetworkController networkController) {
         this.userGuardProvider = userGuardProvider;
-        this.authenticatedUserProvider = authenticatedUserProvider;
+        this.authenticatedUserProviders = authenticatedUserProviders;
         this.jwtTokenUtil = jwtTokenUtil;
         this.networkController = networkController;
     }
@@ -47,8 +48,18 @@ public class UserGuardApi {
         final String ip = networkController.getClientIP(httpRequest);
         final UserGuardCode guardCode = userGuardProvider.getUserGuard(userguard);
         if (guardCode != null) {
-            final IAuthenticatedUser authenticatedUser = authenticatedUserProvider.findByUID(guardCode.getUserId()).orElseThrow(() ->
-                    new UserNotFoundException(UserGuardApi.class, "Username not found with id '" + guardCode.getUserId() + "'.!"));
+            // Get user identity and set it on the spring security context
+            IAuthenticatedUser authenticatedUser = null;
+
+            for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+                authenticatedUser = authenticatedUserProvider.findByUID(guardCode.getUserId()).orElse(null);
+                if (authenticatedUser != null) {
+                    break;
+                }
+            }
+            if (authenticatedUser == null) {
+                throw new UserNotFoundException(UserGuardApi.class, "Username not found with id '" + guardCode.getUserId() + "'.!");
+            }
             return ResponseEntity.ok()
                     .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(authenticatedUser, ip))
                     .body(authenticatedUser);
