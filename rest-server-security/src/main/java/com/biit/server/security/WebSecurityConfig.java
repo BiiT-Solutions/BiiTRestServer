@@ -75,7 +75,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                         httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->
                         httpSecurityExceptionHandlingConfigurer.authenticationEntryPoint((request, response, ex) -> {
-                            RestServerLogger.errorMessage(this.getClass(), ex);
+                            RestServerLogger.severe(this.getClass().getName(), ex.getMessage());
                             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
                         }))
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
