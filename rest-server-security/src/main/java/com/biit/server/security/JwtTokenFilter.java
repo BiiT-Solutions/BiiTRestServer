@@ -3,6 +3,7 @@ package com.biit.server.security;
 
 import com.biit.server.exceptions.InvalidApplicationException;
 import com.biit.server.exceptions.InvalidIpException;
+import com.biit.server.exceptions.InvalidJwtException;
 import com.biit.server.exceptions.InvalidMacException;
 import com.biit.server.logger.JwtFilterLogger;
 import com.biit.server.security.rest.NetworkController;
@@ -82,13 +83,27 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String token = header.split(" ")[1].trim();
         if (!jwtTokenUtil.validate(token)) {
             JwtFilterLogger.errorMessage(this.getClass(), "JWT token invalid!");
-            chain.doFilter(request, response);
+            try {
+                chain.doFilter(request, response);
+            } catch (Exception e) {
+                //No other filters validates it.
+                throw new InvalidJwtException(this.getClass(), "Invalid JWT token issued.");
+            }
             return;
         }
 
         if (JwtFilterLogger.isDebugEnabled()) {
-            JwtFilterLogger.debug(this.getClass(), "\nJWT Obtained:\n"
-                            + "\tExpiration date: '{}'\n\tUser id: '{}'\n\tUsername: '{}'\n\tApplication: '{}'\n\tIp: '{}'\n\tMAC: '{}'\n",
+            JwtFilterLogger.debug(this.getClass(), """
+
+                            JWT Obtained:
+                            \tExpiration date: '{}'
+                            \tUser id: '{}'
+                            \tUsername: '{}'
+                            \tApplication: '{}'
+                            \tIp: '{}'
+                            \tMAC: '{}'
+
+                            """,
                     jwtTokenUtil.getExpirationDate(token), jwtTokenUtil.getUserId(token), jwtTokenUtil.getUsername(token),
                     jwtTokenUtil.getApplication(token), jwtTokenUtil.getUserIp(token), jwtTokenUtil.getHostMac(token));
         }
@@ -135,7 +150,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     private List<String> getClientIpAddress(HttpServletRequest request) {
         for (final String header : HEADERS_TO_TRY) {
             final String ip = request.getHeader(header);
-            if (ip != null && ip.length() != 0 && !"unknown".equalsIgnoreCase(ip)) {
+            if (ip != null && !ip.isEmpty() && !"unknown".equalsIgnoreCase(ip)) {
                 return ip.contains(",") ? Arrays.asList(ip.split(",")) : Collections.singletonList(ip);
             }
         }

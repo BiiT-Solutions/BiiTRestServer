@@ -92,6 +92,30 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         return new ResponseEntity<>(new ErrorMessage("USER BLOCKED", ex), HttpStatus.UNAUTHORIZED);
     }
 
+    @ExceptionHandler(InvalidIpException.class)
+    public ResponseEntity<Object> invalidIpException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorMessage("INVALID IP", ex), HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(InvalidMacException.class)
+    public ResponseEntity<Object> invalidMacException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorMessage("INVALID MAC", ex), HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<Object> invalidRequestException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorMessage("INVALID REQUEST", ex), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidJwtException.class)
+    public ResponseEntity<Object> invalidJwtException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorMessage("INVALID JWT", ex), HttpStatus.UNAUTHORIZED);
+    }
+
     private String getStacktrace(Throwable e) {
         try {
             final StringWriter sw = new StringWriter();

@@ -168,15 +168,15 @@ public class JwtTokenUtil {
             Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token);
             return true;
         } catch (SignatureException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT signature '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT signature '{}' on '{}'", ex.getMessage(), token);
         } catch (MalformedJwtException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT token '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT token '{}' on '{}'", ex.getMessage(), token);
         } catch (ExpiredJwtException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Expired JWT token '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Expired JWT token '{}' on '{}'", ex.getMessage(), token);
         } catch (UnsupportedJwtException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Unsupported JWT token '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "Unsupported JWT token '{}' on '{}'", ex.getMessage(), token);
         } catch (IllegalArgumentException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "JWT claims string is empty '{}'", ex.getMessage());
+            JwtFilterLogger.errorMessage(this.getClass().getName(), "JWT claims string is empty '{}' on '{}'", ex.getMessage(), token);
         }
         return false;
     }
