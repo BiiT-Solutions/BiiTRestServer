@@ -19,7 +19,7 @@
         <module>rest-server-dto</module>
         <module>rest-server-security</module>
         <module>rest-server-rest</module>
-        <module>rest-security-client</module>
+        <module>rest-server-security-client</module>
         <module>rest-server-defaults</module>
     </modules>
 
