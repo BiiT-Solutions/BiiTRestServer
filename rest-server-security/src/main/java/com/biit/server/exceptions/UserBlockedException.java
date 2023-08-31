@@ -1,12 +1,11 @@
 package com.biit.server.exceptions;
 
 import com.biit.logger.ExceptionType;
-import com.biit.server.logger.LoggedHttpException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(value = HttpStatus.LOCKED)
-public class UserBlockedException extends LoggedHttpException {
+public class UserBlockedException extends InvalidJwtException {
     private static final long serialVersionUID = 7032994921678894370L;
 
     public UserBlockedException(Class<?> clazz, String message) {

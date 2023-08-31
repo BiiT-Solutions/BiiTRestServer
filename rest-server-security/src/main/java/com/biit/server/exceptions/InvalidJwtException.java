@@ -13,4 +13,12 @@ public class InvalidJwtException extends LoggedHttpException {
     public InvalidJwtException(Class<?> clazz, String message) {
         super(clazz, message, ExceptionType.INFO, HttpStatus.UNAUTHORIZED);
     }
+
+    public InvalidJwtException(Class<?> clazz, Throwable ex) {
+        super(clazz, ex);
+    }
+
+    public InvalidJwtException(Class<?> clazz, String message, ExceptionType exceptionType, HttpStatus httpStatus) {
+        super(clazz, message, exceptionType, httpStatus);
+    }
 }

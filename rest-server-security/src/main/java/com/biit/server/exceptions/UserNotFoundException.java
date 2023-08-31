@@ -1,12 +1,11 @@
 package com.biit.server.exceptions;
 
 import com.biit.logger.ExceptionType;
-import com.biit.server.logger.LoggedHttpException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 @ResponseStatus(value = HttpStatus.BAD_REQUEST)
-public class UserNotFoundException extends LoggedHttpException {
+public class UserNotFoundException extends InvalidJwtException {
     private static final long serialVersionUID = 7032994901678894370L;
 
     public UserNotFoundException(Class<?> clazz, String message, ExceptionType type) {
