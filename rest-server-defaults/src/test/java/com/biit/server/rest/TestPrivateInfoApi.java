@@ -88,7 +88,7 @@ public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
 
         this.mockMvc
                 .perform(get("/properties"))
-                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.header().doesNotExist(HttpHeaders.AUTHORIZATION))
                 .andReturn();
     }

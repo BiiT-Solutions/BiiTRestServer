@@ -133,10 +133,10 @@ public class UserGuardPropertyTests extends AbstractTestNGSpringContextTests {
         String headerValue = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
         Assert.assertNotNull(headerValue);
 
-        //Check without header returns 401.
+        //Check without header returns 403.
         this.mockMvc
                 .perform(get("/dummy/test"))
-                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andReturn();
 
         //With JWT header, must return 200.

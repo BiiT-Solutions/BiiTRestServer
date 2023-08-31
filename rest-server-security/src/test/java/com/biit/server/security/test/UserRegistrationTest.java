@@ -92,7 +92,7 @@ public class UserRegistrationTest extends AbstractTestNGSpringContextTests {
                 .perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
-                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andReturn();
     }
 
