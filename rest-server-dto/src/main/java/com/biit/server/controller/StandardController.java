@@ -5,6 +5,7 @@ import com.biit.server.controller.converters.ElementConverter;
 import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
+import com.biit.server.logger.DtoControllerLogger;
 import com.biit.server.providers.CrudProvider;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -20,7 +21,8 @@ public abstract class StandardController<ENTITY, DTO extends CreatedElementDTO, 
     }
 
 
-    public void delete(DTO entity) {
+    public void delete(DTO entity, String deletedBy) {
+        DtoControllerLogger.info(this.getClass().getName(), "Entity '{}' deleted by '{}'.", entity, deletedBy);
         getProvider().delete(getConverter().reverse(entity));
     }
 

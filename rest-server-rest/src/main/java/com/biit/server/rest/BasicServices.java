@@ -93,8 +93,8 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping(value = "/delete", produces = MediaType.APPLICATION_JSON_VALUE)
-    public void delete(@RequestBody DTO dto, HttpServletRequest request) {
-        getController().delete(dto);
+    public void delete(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
+        getController().delete(dto, authentication.getName());
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
