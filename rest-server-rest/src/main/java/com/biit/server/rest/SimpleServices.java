@@ -73,7 +73,7 @@ public abstract class SimpleServices<ENTITY, DTO extends CreatedElementDTO, PROV
         if (createdBy != null && !Objects.equals(createdBy, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(securityService.getAdminPrivilege())
-                    && !grantedAuthorities.contains(securityService.getAdminPrivilege())) {
+                    && !grantedAuthorities.contains(securityService.getEditorPrivilege())) {
                 throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
             }
         }
