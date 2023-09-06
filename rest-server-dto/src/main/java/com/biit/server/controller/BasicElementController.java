@@ -5,7 +5,7 @@ import com.biit.server.controllers.models.ElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.persistence.entities.Element;
 import com.biit.server.persistence.repositories.ElementRepository;
-import com.biit.server.providers.CrudProvider;
+import com.biit.server.providers.ElementProvider;
 import jakarta.transaction.Transactional;
 
 import java.util.Collection;
@@ -22,7 +22,7 @@ import java.util.List;
  * @param <CONVERTER>
  */
 public abstract class BasicElementController<ENTITY extends Element, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
-        PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+        PROVIDER extends ElementProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends StandardController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 

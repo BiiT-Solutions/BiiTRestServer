@@ -8,12 +8,12 @@ import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.logger.DtoControllerLogger;
 import com.biit.server.persistence.entities.Element;
 import com.biit.server.persistence.repositories.ElementRepository;
-import com.biit.server.providers.CrudProvider;
+import com.biit.server.providers.ElementProvider;
 
 import java.util.List;
 
 public abstract class StandardController<ENTITY extends Element, DTO extends CreatedElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
-        PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+        PROVIDER extends ElementProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
@@ -42,7 +42,23 @@ public abstract class StandardController<ENTITY extends Element, DTO extends Cre
     }
 
     public List<DTO> get() {
-        return convertAll(getProvider().getAll());
+        return convertAll(getProvider().findByCreatedBy());
+    }
+
+    public List<DTO> getByCreatedBy(String createdBy) {
+        return convertAll(getProvider().findByCreatedBy(createdBy));
+    }
+
+    public long countByCreatedBy(String createdBy) {
+        return getProvider().countByCreatedBy(createdBy);
+    }
+
+    public List<DTO> getByUpdatedBy(String updatedBy) {
+        return convertAll(getProvider().findByUpdatedBy(updatedBy));
+    }
+
+    public long countByUpdatedBy(String updatedBy) {
+        return getProvider().countByUpdatedBy(updatedBy);
     }
 
     public void deleteById(Long id) {

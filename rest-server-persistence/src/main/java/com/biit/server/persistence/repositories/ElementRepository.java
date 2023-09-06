@@ -12,7 +12,15 @@ public interface ElementRepository<ENTITY extends Element, KEY> extends JpaRepos
 
     List<ENTITY> findByUpdatedBy(String updatedBy);
 
+    long countByCreatedBy(String createdBy);
+
+    long countByUpdatedBy(String updatedBy);
+
     List<ENTITY> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
 
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
+
     List<ENTITY> findAllByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
+
+    long countByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
 }

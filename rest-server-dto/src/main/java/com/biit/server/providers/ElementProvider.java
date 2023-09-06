@@ -1,7 +1,6 @@
 package com.biit.server.providers;
 
 
-
 import com.biit.server.persistence.entities.Element;
 import com.biit.server.persistence.repositories.ElementRepository;
 
@@ -9,11 +8,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class CrudProvider<ENTITY extends Element, KEY, REPOSITORY extends ElementRepository<ENTITY, KEY>> {
+public abstract class ElementProvider<ENTITY extends Element, KEY, REPOSITORY extends ElementRepository<ENTITY, KEY>> {
 
     private final REPOSITORY repository;
 
-    public CrudProvider(REPOSITORY repository) {
+    public ElementProvider(REPOSITORY repository) {
         this.repository = repository;
     }
 
@@ -33,12 +32,24 @@ public abstract class CrudProvider<ENTITY extends Element, KEY, REPOSITORY exten
         return repository.findById(id);
     }
 
-    public List<ENTITY> getAll() {
+    public List<ENTITY> findByCreatedBy() {
         return repository.findAll();
     }
 
-    public List<ENTITY> getAll(String username) {
-        return repository.findByCreatedBy(username);
+    public List<ENTITY> findByCreatedBy(String createdBy) {
+        return repository.findByCreatedBy(createdBy);
+    }
+
+    public long countByCreatedBy(String createdBy) {
+        return repository.countByCreatedBy(createdBy);
+    }
+
+    public List<ENTITY> findByUpdatedBy(String updatedBy) {
+        return repository.findByUpdatedBy(updatedBy);
+    }
+
+    public long countByUpdatedBy(String updatedBy) {
+        return repository.countByUpdatedBy(updatedBy);
     }
 
     public ENTITY update(ENTITY entity) {
