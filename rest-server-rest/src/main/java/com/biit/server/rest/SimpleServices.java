@@ -69,8 +69,14 @@ public abstract class SimpleServices<ENTITY, DTO extends CreatedElementDTO, PROV
         return getController().create(dtos, authentication.getName());
     }
 
-    protected void canSearchForDifferentUsers(String createdBy, Authentication authentication) {
-        if (createdBy != null && !Objects.equals(createdBy, authentication.getName())) {
+    /**
+     * Checks if the user has the roles to perform an action for a different user that himself.
+     *
+     * @param userName       The user to check.
+     * @param authentication the Authentication obtained from the JWT token.
+     */
+    protected void canBeDoneForDifferentUsers(String userName, Authentication authentication) {
+        if (userName != null && !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(securityService.getAdminPrivilege())
                     && !grantedAuthorities.contains(securityService.getEditorPrivilege())) {
