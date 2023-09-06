@@ -7,16 +7,21 @@ import com.biit.server.converters.models.ConverterRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.server.MethodNotAllowedException;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Very basic REST endpoints that not required a database access.
@@ -33,6 +38,9 @@ public abstract class SimpleServices<ENTITY, DTO extends CreatedElementDTO, PROV
         CONTROLLER extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
 
     private final CONTROLLER controller;
+
+    @Autowired
+    private SecurityService securityService;
 
     protected SimpleServices(CONTROLLER controller) {
         this.controller = controller;
@@ -59,5 +67,15 @@ public abstract class SimpleServices<ENTITY, DTO extends CreatedElementDTO, PROV
             return new ArrayList<>();
         }
         return getController().create(dtos, authentication.getName());
+    }
+
+    protected void canSearchForDifferentUsers(String createdBy, Authentication authentication) {
+        if (createdBy != null && !Objects.equals(createdBy, authentication.getName())) {
+            final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+            if (!grantedAuthorities.contains(securityService.getAdminPrivilege())
+                    && !grantedAuthorities.contains(securityService.getAdminPrivilege())) {
+                throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
+            }
+        }
     }
 }
