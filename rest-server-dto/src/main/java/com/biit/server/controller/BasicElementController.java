@@ -3,9 +3,10 @@ package com.biit.server.controller;
 import com.biit.server.controller.converters.ElementConverter;
 import com.biit.server.controllers.models.ElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.persistence.entities.Element;
+import com.biit.server.persistence.repositories.ElementRepository;
 import com.biit.server.providers.CrudProvider;
 import jakarta.transaction.Transactional;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
 import java.util.List;
@@ -20,7 +21,7 @@ import java.util.List;
  * @param <CONVERTER_REQUEST>
  * @param <CONVERTER>
  */
-public abstract class BasicElementController<ENTITY, DTO extends ElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class BasicElementController<ENTITY extends Element, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends StandardController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER> {

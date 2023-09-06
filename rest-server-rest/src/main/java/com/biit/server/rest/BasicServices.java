@@ -4,12 +4,13 @@ import com.biit.server.controller.BasicElementController;
 import com.biit.server.controller.converters.ElementConverter;
 import com.biit.server.controllers.models.ElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.persistence.entities.Element;
+import com.biit.server.persistence.repositories.ElementRepository;
 import com.biit.server.providers.CrudProvider;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -37,7 +38,7 @@ import java.util.List;
  * @param <CONVERTER>
  * @param <CONTROLLER>
  */
-public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class BasicServices<ENTITY extends Element, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends BasicElementController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>>
@@ -47,10 +48,17 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
         super(controller);
     }
 
-    @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
+    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAll(HttpServletRequest request) {
+        return getController().get();
+    }
+
+    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
+    @Operation(summary = "Gets all from the user", security = @SecurityRequirement(name = "bearerAuth"))
+    @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<DTO> getAllFromUser(HttpServletRequest request) {
         return getController().get();
     }
 
@@ -65,8 +73,10 @@ public abstract class BasicServices<ENTITY, DTO extends ElementDTO, REPOSITORY e
     @Operation(summary = "Gets an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public DTO get(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
-                   HttpServletRequest request) {
-        return getController().get(id);
+                   Authentication authentication, HttpServletRequest request) {
+        final DTO dto = getController().get(id);
+        canBeDoneForDifferentUsers(dto.getCreatedBy(), authentication);
+        return dto;
     }
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")

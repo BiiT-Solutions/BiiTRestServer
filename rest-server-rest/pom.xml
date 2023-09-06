@@ -19,6 +19,7 @@
         <dependency>
             <groupId>com.biit</groupId>
             <artifactId>rest-server-dto</artifactId>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>

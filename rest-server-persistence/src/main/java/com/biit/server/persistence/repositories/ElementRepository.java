@@ -1,0 +1,18 @@
+package com.biit.server.persistence.repositories;
+
+import com.biit.server.persistence.entities.Element;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public interface ElementRepository<ENTITY extends Element, KEY> extends JpaRepository<ENTITY, KEY> {
+
+    List<ENTITY> findByCreatedBy(String createdBy);
+
+    List<ENTITY> findByUpdatedBy(String updatedBy);
+
+    List<ENTITY> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
+
+    List<ENTITY> findAllByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
+}

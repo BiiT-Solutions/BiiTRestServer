@@ -6,12 +6,13 @@ import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.logger.DtoControllerLogger;
+import com.biit.server.persistence.entities.Element;
+import com.biit.server.persistence.repositories.ElementRepository;
 import com.biit.server.providers.CrudProvider;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public abstract class StandardController<ENTITY, DTO extends CreatedElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class StandardController<ENTITY extends Element, DTO extends CreatedElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {

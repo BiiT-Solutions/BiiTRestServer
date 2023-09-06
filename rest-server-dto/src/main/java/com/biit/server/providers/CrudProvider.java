@@ -1,12 +1,15 @@
 package com.biit.server.providers;
 
-import org.springframework.data.jpa.repository.JpaRepository;
+
+
+import com.biit.server.persistence.entities.Element;
+import com.biit.server.persistence.repositories.ElementRepository;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository<ENTITY, KEY>> {
+public abstract class CrudProvider<ENTITY extends Element, KEY, REPOSITORY extends ElementRepository<ENTITY, KEY>> {
 
     private final REPOSITORY repository;
 
@@ -32,6 +35,10 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
 
     public List<ENTITY> getAll() {
         return repository.findAll();
+    }
+
+    public List<ENTITY> getAll(String username) {
+        return repository.findByCreatedBy(username);
     }
 
     public ENTITY update(ENTITY entity) {
