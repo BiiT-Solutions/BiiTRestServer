@@ -50,7 +50,7 @@ public abstract class BasicServices<ENTITY extends Element, DTO extends ElementD
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAll(HttpServletRequest request) {
         return getController().get();
     }
