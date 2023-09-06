@@ -48,6 +48,14 @@ public abstract class ElementProvider<ENTITY extends Element, KEY, REPOSITORY ex
         return repository.findByUpdatedBy(updatedBy);
     }
 
+    public List<ENTITY> getAll() {
+        return repository.findAll();
+    }
+
+    public List<ENTITY> findAll() {
+        return repository.findAll();
+    }
+
     public long countByUpdatedBy(String updatedBy) {
         return repository.countByUpdatedBy(updatedBy);
     }
