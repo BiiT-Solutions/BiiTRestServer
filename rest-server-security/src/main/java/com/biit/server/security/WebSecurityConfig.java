@@ -37,8 +37,9 @@ public class WebSecurityConfig implements WebMvcConfigurer {
             // Own
             "/",
             "/info/**",
-            "/api/public/**",
-            "/auth/public/**"
+            //"/api/public/**",
+            //"/auth/public/**",
+            "/*/public/**"
             //h2 console
             //"/h2-console"
     };
