@@ -25,20 +25,20 @@ public interface IAuthenticatedUserProvider {
     /**
      * Return a user where the granted authorities are referring to a specific application.
      *
-     * @param username        the user to find.
-     * @param applicationName the organization where the authorities are related to.
+     * @param username  the user to find.
+     * @param groupName the organization where the authorities are related to.
      * @return a user.
      */
-    Optional<IAuthenticatedUser> findByUsername(String username, String applicationName);
+    Optional<IAuthenticatedUser> findByUsername(String username, String groupName);
 
     /**
-     * Return a user where the granted authorities are referring to a specific application.
+     * Return a user where the granted authorities are referring to a specific group.
      *
-     * @param email           the user's email.
-     * @param applicationName the organization where the authorities are related to.
+     * @param email     the user's email.
+     * @param groupName the organization where the authorities are related to.
      * @return a user.
      */
-    Optional<IAuthenticatedUser> findByEmailAddress(String email, String applicationName);
+    Optional<IAuthenticatedUser> findByEmailAddress(String email, String groupName);
 
     Optional<IAuthenticatedUser> findByUID(String uniqueId);
 
@@ -60,5 +60,5 @@ public interface IAuthenticatedUserProvider {
 
     boolean delete(IAuthenticatedUser authenticatedUser);
 
-    Set<String> getRoles(String username, String organizationName, String application);
+    Set<String> getRoles(String username, String groupName);
 }

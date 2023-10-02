@@ -33,7 +33,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByUsername(String username, String applicationName) {
+    public Optional<IAuthenticatedUser> findByUsername(String username, String groupName) {
         return findByUsername(username);
     }
 
@@ -43,7 +43,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByEmailAddress(String email, String applicationName) {
+    public Optional<IAuthenticatedUser> findByEmailAddress(String email, String groupName) {
         return findByEmailAddress(email);
     }
 
@@ -158,10 +158,9 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Set<String> getRoles(String username, String groupName, String application) {
+    public Set<String> getRoles(String username, String groupName) {
         return null;
     }
-
 
     @Override
     public long count() {

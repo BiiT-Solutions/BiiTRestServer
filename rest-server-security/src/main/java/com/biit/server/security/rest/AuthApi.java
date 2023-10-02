@@ -218,7 +218,7 @@ public class AuthApi {
     @GetMapping(path = "/roles", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(value = HttpStatus.ACCEPTED)
     public Set<String> getRoles(Authentication authentication, HttpServletRequest httpRequest) {
-        return userServices.get(0).getRoles(authentication.getName(), null, null);
+        return userServices.get(0).getRoles(authentication.getName(), null);
     }
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")

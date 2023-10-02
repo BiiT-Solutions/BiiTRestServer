@@ -10,7 +10,12 @@ import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
@@ -39,12 +44,12 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByUsername(String username, String applicationName) {
+    public Optional<IAuthenticatedUser> findByUsername(String username, String groupName) {
         return findByUsername(username);
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByEmailAddress(String email, String applicationName) {
+    public Optional<IAuthenticatedUser> findByEmailAddress(String email, String groupName) {
         return findByEmailAddress(email);
     }
 
@@ -134,7 +139,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Set<String> getRoles(String name, String organizationName, String applicationName) {
+    public Set<String> getRoles(String name, String organizationName) {
         return null;
     }
 
