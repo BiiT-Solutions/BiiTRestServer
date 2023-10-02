@@ -7,7 +7,12 @@ import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Repository;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Primary
@@ -33,7 +38,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByUsername(String username, String groupName) {
+    public Optional<IAuthenticatedUser> findByUsername(String username, String applicationName) {
         return findByUsername(username);
     }
 
@@ -43,7 +48,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Optional<IAuthenticatedUser> findByEmailAddress(String email, String groupName) {
+    public Optional<IAuthenticatedUser> findByEmailAddress(String email, String applicationName) {
         return findByEmailAddress(email);
     }
 
@@ -117,7 +122,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
                         new RuntimeException("User with username '" + username + "' does not exists"));
 
         //Check old password.
-        if (!BCrypt.checkpw(bcryptSalt +oldPassword, user.getPassword())) {
+        if (!BCrypt.checkpw(bcryptSalt + oldPassword, user.getPassword())) {
             throw new RuntimeException("Provided password is incorrect!");
         }
 
@@ -158,7 +163,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Set<String> getRoles(String username, String groupName) {
+    public Set<String> getRoles(String username, String groupName, String applicationName) {
         return null;
     }
 
