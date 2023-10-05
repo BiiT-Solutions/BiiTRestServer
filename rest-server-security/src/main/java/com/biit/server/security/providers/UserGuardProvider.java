@@ -39,7 +39,7 @@ public class UserGuardProvider {
             try {
                 definedExpirationTime = Long.parseLong(expirationTime);
             } catch (NumberFormatException e) {
-                RestServerLogger.warning(this.getClass().getName(), "Property 'userguard.expiration' value '{}' is invalid", expirationTime);
+                RestServerLogger.warning(this.getClass(), "Property 'userguard.expiration' value '{}' is invalid", expirationTime);
                 definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
             }
         }
@@ -83,7 +83,7 @@ public class UserGuardProvider {
         UserGuardCode userGuard = userGuardCodeRepository.findByUserId(authenticatedUser.getUID());
 
         if (userGuard != null) {
-            UserGuardLogger.info(this.getClass().getName(), "UserGuard for authenticated user '{}' already exists and is '{}'.",
+            UserGuardLogger.info(this.getClass(), "UserGuard for authenticated user '{}' already exists and is '{}'.",
                     authenticatedUser, userGuard);
             return userGuard;
         } else {

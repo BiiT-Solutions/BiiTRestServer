@@ -49,13 +49,13 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> unknownException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage("INTERNAL_SERVER_ERROR", ex), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<Object> badRequestException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage("BAD_REQUEST", ex), HttpStatus.BAD_REQUEST);
     }
 
@@ -69,7 +69,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Object> passwordNotAdded(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage("METHOD_NOT_ALLOWED", ex), HttpStatus.UNAUTHORIZED);
     }
 
@@ -83,37 +83,37 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Object> accessDeniedException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(UserBlockedException.class)
     public ResponseEntity<Object> userBlockedException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(InvalidIpException.class)
     public ResponseEntity<Object> invalidIpException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(InvalidMacException.class)
     public ResponseEntity<Object> invalidMacException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity<Object> invalidRequestException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage("INVALID REQUEST", ex), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(InvalidJwtException.class)
     public ResponseEntity<Object> invalidJwtException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         // Cannot have message as suggested here:
         // https://stackoverflow.com/questions/32123540/spring-exceptionhandler-and-httpmediatypenotacceptableexception
         return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
@@ -121,7 +121,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
 
     @ExceptionHandler(MethodNotAllowedException.class)
     public ResponseEntity<Object> actionNotAllowedException(Exception ex) {
-        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.METHOD_NOT_ALLOWED);
     }
 

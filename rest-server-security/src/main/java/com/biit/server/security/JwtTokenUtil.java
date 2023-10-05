@@ -55,7 +55,7 @@ public class JwtTokenUtil {
             try {
                 calculatedJwtExpiration = Long.parseLong(jwtExpiration);
             } catch (NumberFormatException e) {
-                JwtFilterLogger.warning(this.getClass().getName(), "jwt.expiration value '{}' is invalid", jwtExpiration);
+                JwtFilterLogger.warning(this.getClass(), "jwt.expiration value '{}' is invalid", jwtExpiration);
                 calculatedJwtExpiration = JWT_EXPIRATION;
             }
         }
@@ -95,7 +95,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_ID];
         } catch (Exception e) {
-            JwtFilterLogger.warning(this.getClass().getName(), "No field 'user id' on JWT token!");
+            JwtFilterLogger.warning(this.getClass(), "No field 'user id' on JWT token!");
             return null;
         }
     }
@@ -109,7 +109,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_NAME];
         } catch (Exception e) {
-            JwtFilterLogger.warning(this.getClass().getName(), "No field 'user name' on JWT token!");
+            JwtFilterLogger.warning(this.getClass(), "No field 'user name' on JWT token!");
             return null;
         }
     }
@@ -122,7 +122,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_IP];
         } catch (Exception e) {
-            JwtFilterLogger.warning(this.getClass().getName(), "No field 'user IP' on JWT token!");
+            JwtFilterLogger.warning(this.getClass(), "No field 'user IP' on JWT token!");
             return null;
         }
     }
@@ -135,7 +135,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_MAC];
         } catch (Exception e) {
-            JwtFilterLogger.warning(this.getClass().getName(), "No field 'host MAC' on JWT token!");
+            JwtFilterLogger.warning(this.getClass(), "No field 'host MAC' on JWT token!");
             return null;
         }
     }
@@ -149,7 +149,7 @@ public class JwtTokenUtil {
         try {
             return claims.getSubject().split(",")[USER_APPLICATION];
         } catch (Exception e) {
-            JwtFilterLogger.warning(this.getClass().getName(), "No field 'application' on JWT token!");
+            JwtFilterLogger.warning(this.getClass(), "No field 'application' on JWT token!");
             return null;
         }
     }
@@ -168,15 +168,15 @@ public class JwtTokenUtil {
             Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token);
             return true;
         } catch (SignatureException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT signature '{}' on '{}'", ex.getMessage(), token);
+            JwtFilterLogger.errorMessage(this.getClass(), "Invalid JWT signature '{}' on '{}'", ex.getMessage(), token);
         } catch (MalformedJwtException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Invalid JWT token '{}' on '{}'", ex.getMessage(), token);
+            JwtFilterLogger.errorMessage(this.getClass(), "Invalid JWT token '{}' on '{}'", ex.getMessage(), token);
         } catch (ExpiredJwtException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Expired JWT token '{}' on '{}'", ex.getMessage(), token);
+            JwtFilterLogger.errorMessage(this.getClass(), "Expired JWT token '{}' on '{}'", ex.getMessage(), token);
         } catch (UnsupportedJwtException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "Unsupported JWT token '{}' on '{}'", ex.getMessage(), token);
+            JwtFilterLogger.errorMessage(this.getClass(), "Unsupported JWT token '{}' on '{}'", ex.getMessage(), token);
         } catch (IllegalArgumentException ex) {
-            JwtFilterLogger.errorMessage(this.getClass().getName(), "JWT claims string is empty '{}' on '{}'", ex.getMessage(), token);
+            JwtFilterLogger.errorMessage(this.getClass(), "JWT claims string is empty '{}' on '{}'", ex.getMessage(), token);
         }
         return false;
     }

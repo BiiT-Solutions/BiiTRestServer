@@ -52,7 +52,7 @@ public abstract class CrudController<ENTITY, DTO extends CreatedElementDTO, REPO
     }
 
     public void delete(DTO entity, String deletedBy) {
-        DtoControllerLogger.info(this.getClass().getName(), "Entity '{}' deleted by '{}'.", entity, deletedBy);
+        DtoControllerLogger.info(this.getClass(), "Entity '{}' deleted by '{}'.", entity, deletedBy);
         getProvider().delete(getConverter().reverse(entity));
     }
 

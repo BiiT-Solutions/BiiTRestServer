@@ -101,13 +101,13 @@ public class AuthApi {
             if (bruteForceService.isBlocked(ip)) {
                 try {
                     Thread.sleep(random.nextInt(MAX_WAITING_SECONDS) * MILLIS);
-                    RestServerLogger.warning(this.getClass().getName(), "Too many attempts from IP '" + ip + "'.");
+                    RestServerLogger.warning(this.getClass(), "Too many attempts from IP '" + ip + "'.");
                     final HttpHeaders headers = new HttpHeaders();
                     headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
                             + bruteForceService.getExpirationTime()));
                     return new ResponseEntity<>(headers, HttpStatus.LOCKED);
                 } catch (InterruptedException e) {
-                    RestServerLogger.warning(this.getClass().getName(), "Too many attempts from IP '" + ip + "'.");
+                    RestServerLogger.warning(this.getClass(), "Too many attempts from IP '" + ip + "'.");
                     final HttpHeaders headers = new HttpHeaders();
                     headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
                             + bruteForceService.getExpirationTime()));
@@ -116,17 +116,17 @@ public class AuthApi {
             }
 
             //We verify the provided credentials using the authentication manager
-            RestServerLogger.debug(this.getClass().getName(), "Trying to log in with '" + request.getUsername() + "' with salt '"
+            RestServerLogger.debug(this.getClass(), "Trying to log in with '" + request.getUsername() + "' with salt '"
                     + bcryptSalt + "'.");
             final Authentication authenticate = authenticationManager
                     .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), bcryptSalt + request.getPassword()));
-            RestServerLogger.debug(this.getClass().getName(), "User '" + request.getUsername() + "' authenticated.");
+            RestServerLogger.debug(this.getClass(), "User '" + request.getUsername() + "' authenticated.");
 
             try {
                 final IAuthenticatedUser user = userServices.get(0).findByUsername(authenticate.getName()).orElseThrow(() ->
                         new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
                 bruteForceService.loginSucceeded(ip);
-                RestServerLogger.debug(this.getClass().getName(), "User '" + authenticate.getName() + "' found!.");
+                RestServerLogger.debug(this.getClass(), "User '" + authenticate.getName() + "' found!.");
 
                 //We generate the JWT token and return it as a response header along with the user identity information in the response body.
                 if (!userGuardEnabled) {
@@ -146,15 +146,15 @@ public class AuthApi {
                     }
                 }
             } catch (UsernameNotFoundException e) {
-                RestServerLogger.warning(this.getClass().getName(), "User '" + authenticate.getName() + "' does not exist!.");
+                RestServerLogger.warning(this.getClass(), "User '" + authenticate.getName() + "' does not exist!.");
                 throw e;
             }
         } catch (BadCredentialsException ex) {
-            RestServerLogger.warning(this.getClass().getName(), "Invalid credentials set from ip '" + ip + "'!");
+            RestServerLogger.warning(this.getClass(), "Invalid credentials set from ip '" + ip + "'!");
 
             //Create a default user if no user exists. Needed when database is encrypted.
             if (userServices.get(0).count() == 0) {
-                RestServerLogger.info(this.getClass().getName(), "Creating default user '" + request.getUsername() + "'.");
+                RestServerLogger.info(this.getClass(), "Creating default user '" + request.getUsername() + "'.");
                 final IAuthenticatedUser user = userServices.get(0).create(
                         new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
                 final long jwtExpiration = jwtTokenUtil.getJwtExpirationTime();

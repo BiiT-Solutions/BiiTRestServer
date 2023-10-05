@@ -39,7 +39,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
             throw new UsernameNotFoundException(String.format("User '%s' not found!", username));
         }
 
-        JwtFilterLogger.debug(this.getClass().getName(), "User '" + username + "' has been found for authorization");
+        JwtFilterLogger.debug(this.getClass(), "User '" + username + "' has been found for authorization");
 
         //Get the password.
         String password = null;
@@ -55,7 +55,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
             }
         }
 
-        JwtFilterLogger.debug(this.getClass().getName(), "Password '" + password + "' has been found for authorization");
+        JwtFilterLogger.debug(this.getClass(), "Password '" + password + "' has been found for authorization");
 
         final IAuthenticatedUser finalAuthenticatedUser = authenticatedUser;
         final String finalPassword = password;

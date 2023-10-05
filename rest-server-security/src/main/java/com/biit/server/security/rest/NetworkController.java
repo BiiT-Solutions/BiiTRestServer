@@ -22,7 +22,7 @@ public class NetworkController {
             }
             return String.join("-", hexadecimal);
         } catch (Exception e) {
-            RestServerLogger.debug(this.getClass().getName(), "No mac server found!");
+            RestServerLogger.debug(this.getClass(), "No mac server found!");
         }
         return "";
     }

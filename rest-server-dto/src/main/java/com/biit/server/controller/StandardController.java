@@ -23,7 +23,7 @@ public abstract class StandardController<ENTITY extends Element, DTO extends Cre
 
 
     public void delete(DTO entity, String deletedBy) {
-        DtoControllerLogger.info(this.getClass().getName(), "Entity '{}' deleted by '{}'.", entity, deletedBy);
+        DtoControllerLogger.info(this.getClass(), "Entity '{}' deleted by '{}'.", entity, deletedBy);
         getProvider().delete(getConverter().reverse(entity));
     }
 
