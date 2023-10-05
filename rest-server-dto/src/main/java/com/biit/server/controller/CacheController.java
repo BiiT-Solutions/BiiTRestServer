@@ -8,14 +8,17 @@ import org.springframework.stereotype.Controller;
 @Controller
 public class CacheController {
 
-    @Autowired
+    @Autowired(required = false)
     private CacheManager cacheManager;
 
 
     public void deleteAllCache() {
-        cacheManager.getCacheNames().parallelStream().forEach(name -> {
-            CacheControllerLogger.info(this.getClass(), "Clearing cache '{}'.", name);
-            cacheManager.getCache(name).clear();
-        });
+        if (cacheManager != null) {
+            CacheControllerLogger.debug(this.getClass(), "Clearing all caches.");
+            cacheManager.getCacheNames().parallelStream().forEach(name -> {
+                CacheControllerLogger.info(this.getClass(), "Clearing cache '{}'.", name);
+                cacheManager.getCache(name).clear();
+            });
+        }
     }
 }
