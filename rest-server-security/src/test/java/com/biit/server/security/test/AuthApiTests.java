@@ -145,10 +145,10 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
         jwt = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
         Assert.assertNotNull(jwt);
 
-        //Check without header returns 403.
+        //Check without header returns 401.
         this.mockMvc
                 .perform(get("/dummy/test"))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andReturn();
 
         //With JWT header, must return 200.

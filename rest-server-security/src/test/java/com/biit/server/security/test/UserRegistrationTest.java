@@ -88,11 +88,11 @@ public class UserRegistrationTest extends AbstractTestNGSpringContextTests {
         request.setLastname(USER_LAST_NAME);
         request.setPassword(USER_PASSWORD);
 
-        MvcResult createResult = this.mockMvc
+        this.mockMvc
                 .perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(request)))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andReturn();
     }
 

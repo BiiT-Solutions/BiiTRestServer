@@ -1,5 +1,7 @@
 package com.biit.server.security;
 
+import com.biit.server.logger.RestServerLogger;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -69,13 +71,29 @@ public class WebSecurityConfig implements WebMvcConfigurer {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.cors(cors -> cors.configurationSource(generateCorsConfigurationSource())).csrf(AbstractHttpConfigurer::disable)
+        http
+                //Disable cors headers
+                .cors(cors -> cors.configurationSource(generateCorsConfigurationSource()))
+                //Disable csrf protection
+                .csrf(AbstractHttpConfigurer::disable)
+                //Sessions should be stateless
                 .sessionManagement(httpSecuritySessionManagementConfigurer ->
                         httpSecuritySessionManagementConfigurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
-        http.authorizeHttpRequests((requests) -> requests
-                .requestMatchers(AUTH_WHITELIST).permitAll()
-                .anyRequest().authenticated());
+                .exceptionHandling(httpSecurityExceptionHandlingConfigurer ->
+                        httpSecurityExceptionHandlingConfigurer
+                                .authenticationEntryPoint((request, response, ex) -> {
+                                    RestServerLogger.severe(this.getClass().getName(), ex.getMessage());
+                                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
+                                })
+                                .accessDeniedHandler((request, response, ex) -> {
+                                    RestServerLogger.severe(this.getClass().getName(), ex.getMessage());
+                                    response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+                                })
+                )
+                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests((requests) -> requests
+                        .requestMatchers(AUTH_WHITELIST).permitAll()
+                        .anyRequest().authenticated());
         return http.build();
     }
 
