@@ -22,16 +22,16 @@ public abstract class LoggedException extends RuntimeException {
         final String className = clazz.getName();
         switch (type) {
             case INFO:
-                DtoControllerLogger.info(className, message);
+                ExceptionLogger.info(className, message);
                 break;
             case WARNING:
-                DtoControllerLogger.warning(className, message);
+                ExceptionLogger.warning(className, message);
                 break;
             case SEVERE:
-                DtoControllerLogger.severe(className, message);
+                ExceptionLogger.severe(className, message);
                 break;
             default:
-                DtoControllerLogger.debug(className, message);
+                ExceptionLogger.debug(className, message);
                 break;
         }
     }
@@ -44,17 +44,17 @@ public abstract class LoggedException extends RuntimeException {
     public LoggedException(Class<?> clazz, String message, Throwable e, HttpStatus status) {
         super(message, e);
         this.status = status;
-        DtoControllerLogger.errorMessage(clazz, e);
+        ExceptionLogger.errorMessage(clazz, e);
     }
 
     public LoggedException(Class<?> clazz, Throwable e) {
         super(e);
-        DtoControllerLogger.errorMessage(clazz, e);
+        ExceptionLogger.errorMessage(clazz, e);
     }
 
     public LoggedException(Class<?> clazz, String message, Throwable e) {
         super(message, e);
-        DtoControllerLogger.errorMessage(clazz, e);
+        ExceptionLogger.errorMessage(clazz, e);
     }
 
     public HttpStatus getStatus() {
