@@ -33,7 +33,7 @@ import java.util.Objects;
  * @param <CONVERTER>
  * @param <CONTROLLER>
  */
-public abstract class SimpleServices<ENTITY, DTO extends CreatedElementDTO, PROVIDER, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+public abstract class CreatedElementServices<ENTITY, DTO extends CreatedElementDTO, PROVIDER, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
 
@@ -42,7 +42,7 @@ public abstract class SimpleServices<ENTITY, DTO extends CreatedElementDTO, PROV
     @Autowired
     private SecurityService securityService;
 
-    protected SimpleServices(CONTROLLER controller) {
+    protected CreatedElementServices(CONTROLLER controller) {
         this.controller = controller;
     }
 

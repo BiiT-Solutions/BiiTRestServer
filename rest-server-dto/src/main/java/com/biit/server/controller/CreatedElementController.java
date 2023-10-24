@@ -6,18 +6,19 @@ import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.logger.DtoControllerLogger;
-import com.biit.server.persistence.entities.Element;
-import com.biit.server.persistence.repositories.ElementRepository;
-import com.biit.server.providers.ElementProvider;
+import com.biit.server.persistence.entities.CreatedElement;
+import com.biit.server.persistence.repositories.CreatedElementRepository;
+import com.biit.server.providers.CreatedElementProvider;
 
 import java.util.List;
 
-public abstract class StandardController<ENTITY extends Element, DTO extends CreatedElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
-        PROVIDER extends ElementProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+public abstract class CreatedElementController<ENTITY extends CreatedElement, KEY, DTO extends CreatedElementDTO, REPOSITORY
+        extends CreatedElementRepository<ENTITY, KEY>,
+        PROVIDER extends CreatedElementProvider<ENTITY, KEY, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
-    protected StandardController(PROVIDER provider, CONVERTER converter) {
+    protected CreatedElementController(PROVIDER provider, CONVERTER converter) {
         super(provider, converter);
     }
 
@@ -35,7 +36,7 @@ public abstract class StandardController<ENTITY extends Element, DTO extends Cre
         return getProvider().count();
     }
 
-    public DTO get(Long id) {
+    public DTO get(KEY id) {
         final ENTITY entity = getProvider().get(id).orElseThrow(() -> new NotFoundException(getClass(), "Entity with id '" + id + "' not found.",
                 ExceptionType.INFO));
         return convert(entity);
@@ -61,7 +62,7 @@ public abstract class StandardController<ENTITY extends Element, DTO extends Cre
         return getProvider().countByUpdatedBy(updatedBy);
     }
 
-    public void deleteById(Long id) {
+    public void deleteById(KEY id) {
         getProvider().deleteById(id);
     }
 }

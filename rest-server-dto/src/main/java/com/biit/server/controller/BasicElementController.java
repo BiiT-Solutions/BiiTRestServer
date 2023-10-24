@@ -21,10 +21,10 @@ import java.util.List;
  * @param <CONVERTER_REQUEST>
  * @param <CONVERTER>
  */
-public abstract class BasicElementController<ENTITY extends Element, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
-        PROVIDER extends ElementProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+public abstract class BasicElementController<ENTITY extends Element, KEY, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, KEY>,
+        PROVIDER extends ElementProvider<ENTITY, KEY, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
-        extends StandardController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
+        extends CreatedElementController<ENTITY, KEY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
     protected BasicElementController(PROVIDER provider, CONVERTER converter) {
         super(provider, converter);

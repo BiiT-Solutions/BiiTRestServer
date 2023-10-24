@@ -38,11 +38,11 @@ import java.util.List;
  * @param <CONVERTER>
  * @param <CONTROLLER>
  */
-public abstract class BasicServices<ENTITY extends Element, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, Long>,
-        PROVIDER extends ElementProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+public abstract class BasicServices<ENTITY extends Element, KEY, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, KEY>,
+        PROVIDER extends ElementProvider<ENTITY, KEY, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
-        CONTROLLER extends BasicElementController<ENTITY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>>
-        extends SimpleServices<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER, CONTROLLER> {
+        CONTROLLER extends BasicElementController<ENTITY, KEY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>>
+        extends CreatedElementServices<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER, CONTROLLER> {
 
     protected BasicServices(CONTROLLER controller) {
         super(controller);
@@ -96,7 +96,7 @@ public abstract class BasicServices<ENTITY extends Element, DTO extends ElementD
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public DTO get(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
+    public DTO get(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") KEY id,
                    Authentication authentication, HttpServletRequest request) {
         final DTO dto = getController().get(id);
         canBeDoneForDifferentUsers(dto.getCreatedBy(), authentication);
@@ -118,7 +118,7 @@ public abstract class BasicServices<ENTITY extends Element, DTO extends ElementD
     @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
-    public void delete(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") Long id,
+    public void delete(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") KEY id,
                        HttpServletRequest request) {
         getController().deleteById(id);
     }
