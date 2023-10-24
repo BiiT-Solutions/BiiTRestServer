@@ -11,18 +11,17 @@ import java.util.Objects;
 
 @MappedSuperclass
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-public abstract class Element extends CreatedElement {
-    protected static final int MAX_UNIQUE_COLUMN_LENGTH = 190;
+public abstract class Element<KEY> extends CreatedElement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private KEY id;
 
-    public Long getId() {
+    public KEY getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(KEY id) {
         this.id = id;
     }
 

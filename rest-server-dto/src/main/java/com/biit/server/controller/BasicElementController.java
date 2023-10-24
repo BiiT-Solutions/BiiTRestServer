@@ -21,7 +21,7 @@ import java.util.List;
  * @param <CONVERTER_REQUEST>
  * @param <CONVERTER>
  */
-public abstract class BasicElementController<ENTITY extends Element, KEY, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, KEY>,
+public abstract class BasicElementController<ENTITY extends Element<KEY>, KEY, DTO extends ElementDTO<KEY>, REPOSITORY extends ElementRepository<ENTITY, KEY>,
         PROVIDER extends ElementProvider<ENTITY, KEY, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends CreatedElementController<ENTITY, KEY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER> {

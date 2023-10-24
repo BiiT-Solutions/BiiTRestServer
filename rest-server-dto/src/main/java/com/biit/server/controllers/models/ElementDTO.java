@@ -3,18 +3,18 @@ package com.biit.server.controllers.models;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class ElementDTO extends CreatedElementDTO {
-    private Long id;
+public class ElementDTO<KEY> extends CreatedElementDTO {
+    private KEY id;
 
     private LocalDateTime updatedAt;
 
     private String updatedBy;
 
-    public Long getId() {
+    public KEY getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(KEY id) {
         this.id = id;
     }
 

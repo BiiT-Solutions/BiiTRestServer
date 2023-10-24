@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS
 )
 public abstract class CreatedElement {
+    protected static final int MAX_UNIQUE_COLUMN_LENGTH = 190;
 
     @CreationTimestamp
     @Column(name = "created_at")

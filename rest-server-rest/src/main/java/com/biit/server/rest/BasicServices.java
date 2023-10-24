@@ -31,6 +31,7 @@ import java.util.List;
  * Basic REST endpoints that includes the classical CRUD operations using a JpaRepository.
  *
  * @param <ENTITY>
+ * @param <KEY>
  * @param <DTO>
  * @param <REPOSITORY>
  * @param <PROVIDER>
@@ -38,7 +39,7 @@ import java.util.List;
  * @param <CONVERTER>
  * @param <CONTROLLER>
  */
-public abstract class BasicServices<ENTITY extends Element, KEY, DTO extends ElementDTO, REPOSITORY extends ElementRepository<ENTITY, KEY>,
+public abstract class BasicServices<ENTITY extends Element<KEY>, KEY, DTO extends ElementDTO<KEY>, REPOSITORY extends ElementRepository<ENTITY, KEY>,
         PROVIDER extends ElementProvider<ENTITY, KEY, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends BasicElementController<ENTITY, KEY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>>
