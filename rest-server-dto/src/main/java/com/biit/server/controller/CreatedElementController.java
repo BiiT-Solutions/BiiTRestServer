@@ -9,7 +9,9 @@ import com.biit.server.logger.DtoControllerLogger;
 import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 import com.biit.server.providers.CreatedElementProvider;
+import jakarta.transaction.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 
 public abstract class CreatedElementController<ENTITY extends CreatedElement, KEY, DTO extends CreatedElementDTO, REPOSITORY
@@ -20,6 +22,35 @@ public abstract class CreatedElementController<ENTITY extends CreatedElement, KE
 
     protected CreatedElementController(PROVIDER provider, CONVERTER converter) {
         super(provider, converter);
+    }
+
+    @Transactional
+    public DTO update(DTO dto, String updaterName) {
+        dto.setUpdatedBy(updaterName);
+        validate(dto);
+        return convert(super.getProvider().save(getConverter().reverse(dto)));
+    }
+
+
+    @Transactional
+    public DTO create(DTO dto, String creatorName) {
+        if (dto.getCreatedBy() == null && creatorName != null) {
+            dto.setCreatedBy(creatorName);
+        }
+        validate(dto);
+        return convert(super.getProvider().save(getConverter().reverse(dto)));
+    }
+
+
+    @Transactional
+    public List<DTO> create(Collection<DTO> dtos, String creatorName) {
+        dtos.forEach(dto -> {
+            if (dto.getCreatedBy() == null && creatorName != null) {
+                dto.setCreatedBy(creatorName);
+            }
+        });
+        validate(dtos);
+        return convertAll(super.getProvider().saveAll(reverseAll(dtos)));
     }
 
 
