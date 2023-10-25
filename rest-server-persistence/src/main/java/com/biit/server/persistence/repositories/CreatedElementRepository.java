@@ -1,12 +1,11 @@
 package com.biit.server.persistence.repositories;
 
 import com.biit.server.persistence.entities.CreatedElement;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public interface CreatedElementRepository<ENTITY extends CreatedElement, KEY> extends JpaRepository<ENTITY, KEY> {
+public interface CreatedElementRepository<ENTITY extends CreatedElement, KEY> extends StorableObjectRepository<ENTITY, KEY> {
 
     List<ENTITY> findByCreatedBy(String createdBy);
 

@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @MappedSuperclass
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS
 )
-public abstract class CreatedElement {
+public abstract class CreatedElement extends StorableObject {
     protected static final int MAX_UNIQUE_COLUMN_LENGTH = 190;
 
     @CreationTimestamp
