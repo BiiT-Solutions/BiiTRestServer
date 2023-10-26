@@ -1,32 +1,21 @@
 package com.biit.server.controllers.models;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
 
-public class ElementDTO<KEY> extends CreatedElementDTO {
-    private KEY id;
+public abstract class ElementDTO<KEY> extends CreatedElementDTO {
 
-    private LocalDateTime updatedAt;
+    public abstract KEY getId();
 
-    private String updatedBy;
-
-    public KEY getId() {
-        return id;
-    }
-
-    public void setId(KEY id) {
-        this.id = id;
-    }
+    public abstract void setId(KEY id);
 
     @Override
     public boolean equals(Object o) {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof ElementDTO)) {
+        if (!(o instanceof ElementDTO<?> that)) {
             return false;
         }
-        final ElementDTO that = (ElementDTO) o;
         return Objects.equals(getId(), that.getId()) && Objects.equals(getCreatedAt(), that.getCreatedAt());
     }
 
