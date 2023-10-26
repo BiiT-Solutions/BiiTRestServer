@@ -4,10 +4,16 @@ package com.biit.server.providers;
 import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY, REPOSITORY extends CreatedElementRepository<ENTITY, KEY>>
         extends StorableObjectProvider<ENTITY, KEY, REPOSITORY> {
+
+    public Optional<ENTITY> findById(KEY id) {
+        return getRepository().findById(id);
+    }
 
     public CreatedElementProvider(REPOSITORY repository) {
         super(repository);
@@ -31,5 +37,21 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
 
     public long countByUpdatedBy(String updatedBy) {
         return getRepository().countByUpdatedBy(updatedBy);
+    }
+
+    public List<ENTITY> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return getRepository().findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
+    }
+
+    public long countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return getRepository().countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
+    }
+
+    public List<ENTITY> findAllByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return getRepository().findAllByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(lowerBound, upperBound);
+    }
+
+    public long countByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return getRepository().countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
     }
 }

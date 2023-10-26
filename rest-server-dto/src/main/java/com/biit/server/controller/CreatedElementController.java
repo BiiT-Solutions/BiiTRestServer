@@ -11,12 +11,15 @@ import com.biit.server.persistence.repositories.CreatedElementRepository;
 import com.biit.server.providers.CreatedElementProvider;
 import jakarta.transaction.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
-public abstract class CreatedElementController<ENTITY extends CreatedElement, KEY, DTO extends CreatedElementDTO, REPOSITORY
-        extends CreatedElementRepository<ENTITY, KEY>,
-        PROVIDER extends CreatedElementProvider<ENTITY, KEY, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+public abstract class CreatedElementController<
+        ENTITY extends CreatedElement, KEY, DTO extends CreatedElementDTO,
+        REPOSITORY extends CreatedElementRepository<ENTITY, KEY>,
+        PROVIDER extends CreatedElementProvider<ENTITY, KEY, REPOSITORY>,
+        CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
@@ -95,5 +98,21 @@ public abstract class CreatedElementController<ENTITY extends CreatedElement, KE
 
     public void deleteById(KEY id) {
         getProvider().deleteById(id);
+    }
+
+    public List<DTO> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return convertAll(getProvider().findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound));
+    }
+
+    public long countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return getProvider().countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
+    }
+
+    public List<DTO> findAllByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return convertAll(getProvider().findAllByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(lowerBound, upperBound));
+    }
+
+    public long countByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
+        return getProvider().countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
     }
 }
