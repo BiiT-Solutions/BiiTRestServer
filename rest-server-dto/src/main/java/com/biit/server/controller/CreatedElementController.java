@@ -41,7 +41,9 @@ public abstract class CreatedElementController<
             dto.setCreatedBy(creatorName);
         }
         validate(dto);
-        return convert(super.getProvider().save(getConverter().reverse(dto)));
+        final DTO dtoStored = convert(super.getProvider().save(getConverter().reverse(dto)));
+        DtoControllerLogger.info(this.getClass(), "Entity '{}' created by '{}'.", dtoStored, creatorName);
+        return dtoStored;
     }
 
 
@@ -53,7 +55,9 @@ public abstract class CreatedElementController<
             }
         });
         validate(dtos);
-        return convertAll(super.getProvider().saveAll(reverseAll(dtos)));
+        final List<DTO> dtoStored = convertAll(super.getProvider().saveAll(reverseAll(dtos)));
+        DtoControllerLogger.info(this.getClass(), "'{}' entities created by '{}'.", dtoStored.size(), creatorName);
+        return dtoStored;
     }
 
 
@@ -62,7 +66,8 @@ public abstract class CreatedElementController<
         getProvider().delete(getConverter().reverse(entity));
     }
 
-    public void deleteAll() {
+    public void deleteAll(String deletedBy) {
+        DtoControllerLogger.info(this.getClass(), "All Entities deleted by '{}'.", deletedBy);
         getProvider().deleteAll();
     }
 
@@ -73,15 +78,20 @@ public abstract class CreatedElementController<
     public DTO get(KEY id) {
         final ENTITY entity = getProvider().get(id).orElseThrow(() -> new NotFoundException(getClass(), "Entity with id '" + id + "' not found.",
                 ExceptionType.INFO));
+        DtoControllerLogger.debug(this.getClass(), "Entity '{}' retrieved.", entity);
         return convert(entity);
     }
 
     public List<DTO> get() {
-        return convertAll(getProvider().findByCreatedBy());
+        final List<ENTITY> entities = getProvider().findByCreatedBy();
+        DtoControllerLogger.debug(this.getClass(), "'{}' entities retrieved.", entities.size());
+        return convertAll(entities);
     }
 
     public List<DTO> getByCreatedBy(String createdBy) {
-        return convertAll(getProvider().findByCreatedBy(createdBy));
+        final List<ENTITY> entities = getProvider().findByCreatedBy(createdBy);
+        DtoControllerLogger.debug(this.getClass(), "'{}' entities from '{}' retrieved.", entities.size(), createdBy);
+        return convertAll(entities);
     }
 
     public long countByCreatedBy(String createdBy) {
@@ -89,7 +99,9 @@ public abstract class CreatedElementController<
     }
 
     public List<DTO> getByUpdatedBy(String updatedBy) {
-        return convertAll(getProvider().findByUpdatedBy(updatedBy));
+        final List<ENTITY> entities = getProvider().findByUpdatedBy(updatedBy);
+        DtoControllerLogger.debug(this.getClass(), "'{}' entities updated by '{}' retrieved.", entities.size(), updatedBy);
+        return convertAll(entities);
     }
 
     public long countByUpdatedBy(String updatedBy) {
@@ -97,6 +109,7 @@ public abstract class CreatedElementController<
     }
 
     public void deleteById(KEY id) {
+        DtoControllerLogger.warning(this.getClass(), "Deleting entity with id '{}'.", id);
         getProvider().deleteById(id);
     }
 

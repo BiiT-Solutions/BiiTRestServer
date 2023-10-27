@@ -42,13 +42,17 @@ public abstract class CrudController<ENTITY, DTO extends CreatedElementDTO, REPO
     @Transactional
     public DTO create(DTO dto, String creatorName) {
         validate(dto);
-        return convert(super.getProvider().save(getConverter().reverse(dto)));
+        final DTO dtoStored = convert(super.getProvider().save(getConverter().reverse(dto)));
+        DtoControllerLogger.info(this.getClass(), "Entity '{}' created by '{}'.", dtoStored, creatorName);
+        return dtoStored;
     }
 
     @Transactional
     public List<DTO> create(Collection<DTO> dtos, String creatorName) {
         validate(dtos);
-        return convertAll(super.getProvider().saveAll(reverseAll(dtos)));
+        final List<DTO> dtoStored = convertAll(super.getProvider().saveAll(reverseAll(dtos)));
+        DtoControllerLogger.info(this.getClass(), "'{}' entities created by '{}'.", dtoStored.size(), creatorName);
+        return dtoStored;
     }
 
     public void delete(DTO entity, String deletedBy) {
@@ -56,7 +60,8 @@ public abstract class CrudController<ENTITY, DTO extends CreatedElementDTO, REPO
         getProvider().delete(getConverter().reverse(entity));
     }
 
-    public void deleteAll() {
+    public void deleteAll(String deletedBy) {
+        DtoControllerLogger.info(this.getClass(), "All Entities deleted by '{}'.", deletedBy);
         getProvider().deleteAll();
     }
 
@@ -67,6 +72,7 @@ public abstract class CrudController<ENTITY, DTO extends CreatedElementDTO, REPO
     public DTO get(Long id) {
         final ENTITY entity = getProvider().get(id).orElseThrow(() -> new NotFoundException(getClass(), "Entity with id '" + id + "' not found.",
                 ExceptionType.INFO));
+        DtoControllerLogger.debug(this.getClass(), "Entity '{}' retrieved.", entity);
         return convert(entity);
     }
 
