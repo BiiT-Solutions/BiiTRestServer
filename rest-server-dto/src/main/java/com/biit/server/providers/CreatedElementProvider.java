@@ -5,6 +5,7 @@ import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +14,10 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
 
     public Optional<ENTITY> findById(KEY id) {
         return getRepository().findById(id);
+    }
+
+    public List<ENTITY> findByIdIn(Collection<KEY> ids) {
+        return getRepository().findAllById(ids);
     }
 
     public CreatedElementProvider(REPOSITORY repository) {
