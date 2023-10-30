@@ -59,6 +59,10 @@ public class StorableObjectProvider<ENTITY extends StorableObject, KEY, REPOSITO
         repository.deleteAll();
     }
 
+    public void deleteAll(Collection<ENTITY> entities) {
+        repository.deleteAll(entities);
+    }
+
     public long count() {
         return repository.count();
     }
