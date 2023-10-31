@@ -1,7 +1,10 @@
 package com.biit.server.persistence.entities;
 
+import jakarta.persistence.MappedSuperclass;
+
 import java.util.Objects;
 
+@MappedSuperclass
 public abstract class Element<KEY> extends CreatedElement {
 
     public abstract KEY getId();
