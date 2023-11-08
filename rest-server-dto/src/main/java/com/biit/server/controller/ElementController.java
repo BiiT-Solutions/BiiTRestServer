@@ -6,6 +6,9 @@ import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.persistence.entities.Element;
 import com.biit.server.persistence.repositories.ElementRepository;
 import com.biit.server.providers.ElementProvider;
+import jakarta.transaction.Transactional;
+
+import java.util.Objects;
 
 /**
  * Controller with all CRUD operations by default on an Element implementation.
@@ -24,6 +27,26 @@ public abstract class ElementController<ENTITY extends Element<KEY>, KEY, DTO ex
 
     protected ElementController(PROVIDER provider, CONVERTER converter) {
         super(provider, converter);
+    }
+
+
+    /**
+     * Used when the id is a parameter that can be updated. If the id is updated, two instances are generated.
+     *
+     * @param dto         the element to update.
+     * @param oldId       previous id to delete the old instance.
+     * @param updaterName who has updated it.
+     * @return the updated entity.
+     */
+    @Transactional
+    public DTO replace(DTO dto, KEY oldId, String updaterName) {
+        dto.setUpdatedBy(updaterName);
+        validate(dto);
+        final DTO updatedEntity = convert(super.getProvider().save(getConverter().reverse(dto)));
+        if (!Objects.equals(updatedEntity.getId(), oldId)) {
+            deleteById(oldId);
+        }
+        return updatedEntity;
     }
 
 }
