@@ -89,7 +89,7 @@ public abstract class CreatedElementServices<
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all created by the currently authenticated user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/createdBy", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAllCreatedByYourself(Authentication authentication, HttpServletRequest request) {
         return getController().getByCreatedBy(authentication.getName());
     }
@@ -97,7 +97,7 @@ public abstract class CreatedElementServices<
 
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Counts all created by the currently authenticated user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/users/count", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/createdBy/count", produces = MediaType.APPLICATION_JSON_VALUE)
     public long countAllByYourself(Authentication authentication, HttpServletRequest request) {
         return getController().countByCreatedBy(authentication.getName());
     }
@@ -105,7 +105,7 @@ public abstract class CreatedElementServices<
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all created by the selected user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/users/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/createdBy/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAllCreatedBy(
             @Parameter(description = "The elements created by this user ", required = true) @PathVariable("username") String username,
             HttpServletRequest request) {
@@ -115,7 +115,7 @@ public abstract class CreatedElementServices<
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Counts all created by the selected user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/users/{username}/count", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/createdBy/{username}/count", produces = MediaType.APPLICATION_JSON_VALUE)
     public long countAllByCreatedBy(@Parameter(description = "The elements created by this user ", required = true) @PathVariable("username") String username,
                                     HttpServletRequest request) {
         return getController().countByCreatedBy(username);
@@ -140,7 +140,7 @@ public abstract class CreatedElementServices<
 
 
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
-    @Operation(summary = "Updates a entity.", security = @SecurityRequirement(name = "bearerAuth"))
+    @Operation(summary = "Updates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @PutMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public DTO update(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
         return getController().update(dto, authentication.getName());
