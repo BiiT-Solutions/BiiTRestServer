@@ -71,6 +71,11 @@ public abstract class CreatedElementController<
         getProvider().deleteAll();
     }
 
+    public void deleteById(KEY id, String deletedBy) {
+        DtoControllerLogger.warning(this.getClass(), "Deleting entity with id '{}' by '{}'.", id, deletedBy);
+        getProvider().deleteById(id);
+    }
+
     public long count() {
         return getProvider().count();
     }
@@ -106,11 +111,6 @@ public abstract class CreatedElementController<
 
     public long countByUpdatedBy(String updatedBy) {
         return getProvider().countByUpdatedBy(updatedBy);
-    }
-
-    public void deleteById(KEY id) {
-        DtoControllerLogger.warning(this.getClass(), "Deleting entity with id '{}'.", id);
-        getProvider().deleteById(id);
     }
 
     public List<DTO> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {

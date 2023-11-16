@@ -74,8 +74,8 @@ public abstract class CreatedElementServices<
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public void delete(@Parameter(description = "Id of an existing application", required = true) @PathVariable("id") KEY id,
-                       HttpServletRequest request) {
-        getController().deleteById(id);
+                       Authentication authentication, HttpServletRequest request) {
+        getController().deleteById(id, authentication.getName());
     }
 
 

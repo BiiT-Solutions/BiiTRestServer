@@ -44,7 +44,7 @@ public abstract class ElementController<ENTITY extends Element<KEY>, KEY, DTO ex
         validate(dto);
         final DTO updatedEntity = convert(super.getProvider().save(getConverter().reverse(dto)));
         if (!Objects.equals(updatedEntity.getId(), oldId)) {
-            deleteById(oldId);
+            deleteById(oldId, updaterName);
         }
         return updatedEntity;
     }
