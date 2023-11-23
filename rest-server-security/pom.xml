@@ -31,6 +31,10 @@
             <groupId>com.biit</groupId>
             <artifactId>messagebird-client</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.biit</groupId>
+            <artifactId>kafka-client</artifactId>
+        </dependency>
 
 
         <dependency>

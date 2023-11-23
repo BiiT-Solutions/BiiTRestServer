@@ -21,6 +21,7 @@ import java.io.StringWriter;
 import java.security.InvalidParameterException;
 
 public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHandler {
+    private static final String REVOCATION_HEADER = "REFRESH_TOKEN_NEEDED";
 
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
@@ -123,6 +124,14 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     public ResponseEntity<Object> actionNotAllowedException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.METHOD_NOT_ALLOWED);
+    }
+
+    @ExceptionHandler(RevokedJwtException.class)
+    public ResponseEntity<Object> revokedJwtException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
+        final HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set(REVOCATION_HEADER, "true");
+        return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), responseHeaders, HttpStatus.UNAUTHORIZED);
     }
 
     private String getStacktrace(Throwable e) {

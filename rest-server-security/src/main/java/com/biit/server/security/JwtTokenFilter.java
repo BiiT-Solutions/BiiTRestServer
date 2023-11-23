@@ -5,6 +5,7 @@ import com.biit.server.exceptions.InvalidApplicationException;
 import com.biit.server.exceptions.InvalidIpException;
 import com.biit.server.exceptions.InvalidJwtException;
 import com.biit.server.exceptions.InvalidMacException;
+import com.biit.server.exceptions.RevokedJwtException;
 import com.biit.server.logger.JwtFilterLogger;
 import com.biit.server.security.rest.NetworkController;
 import jakarta.servlet.FilterChain;
@@ -54,14 +55,18 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     private final NetworkController networkController;
 
+    private final RevokedTokensController revokedTokensController;
+
     @Autowired
     public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, @Value("${spring.application.name:null}") String jwtApplication,
-                          JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> authenticatedUserProviders, NetworkController networkController) {
+                          JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> authenticatedUserProviders, NetworkController networkController,
+                          RevokedTokensController revokedTokensController) {
         this.jwtTokenUtil = jwtTokenUtil;
         this.jwtApplication = jwtApplication;
         this.authenticatedUserProviders = authenticatedUserProviders;
         this.checkClientIp = Boolean.parseBoolean(checkClientIp);
         this.networkController = networkController;
+        this.revokedTokensController = revokedTokensController;
     }
 
     @Override
@@ -137,6 +142,10 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String hostMac = networkController.getHostMac();
         if (checkClientIp && hostMac != null && !hostMac.isEmpty() && !Objects.equals(jwtTokenUtil.getHostMac(token), hostMac)) {
             throw new InvalidMacException(this.getClass(), "User token issued for ip '" + userTokenIp + "'.");
+        }
+
+        if (revokedTokensController.isRevoked(token)) {
+            throw new RevokedJwtException(this.getClass(), "Token for user '" + jwtTokenUtil.getUsername(token) + "' has been revoked.");
         }
 
         authentication.setDetails(

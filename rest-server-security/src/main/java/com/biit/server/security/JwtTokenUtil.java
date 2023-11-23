@@ -163,6 +163,15 @@ public class JwtTokenUtil {
         return claims.getExpiration();
     }
 
+    public Date getIssuedDate(String token) {
+        final Claims claims = Jwts.parser()
+                .setSigningKey(jwtSecret)
+                .parseClaimsJws(token)
+                .getBody();
+
+        return claims.getIssuedAt();
+    }
+
     public boolean validate(String token) {
         try {
             Jwts.parser().setSigningKey(jwtSecret).parseClaimsJws(token);
@@ -179,6 +188,10 @@ public class JwtTokenUtil {
             JwtFilterLogger.errorMessage(this.getClass(), "JWT claims string is empty '{}' on '{}'", ex.getMessage(), token);
         }
         return false;
+    }
+
+    public long getJwtDuration() {
+        return jwtExpiration;
     }
 
 }
