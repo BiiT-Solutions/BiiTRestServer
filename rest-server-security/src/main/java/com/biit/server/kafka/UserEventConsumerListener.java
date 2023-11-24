@@ -12,7 +12,7 @@ import org.springframework.messaging.handler.annotation.Payload;
 
 @EnableKafka
 @Configuration
-@ConditionalOnExpression("${spring.kafka.enabled} == true")
+@ConditionalOnExpression("${spring.kafka.enabled:false}")
 public class UserEventConsumerListener extends EventListener {
 
     @Override
