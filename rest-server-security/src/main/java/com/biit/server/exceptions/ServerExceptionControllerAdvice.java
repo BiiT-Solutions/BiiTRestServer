@@ -1,7 +1,10 @@
 package com.biit.server.exceptions;
 
 import com.biit.server.logger.RestServerExceptionLogger;
+import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.hibernate.exception.ConstraintViolationException;
 import org.modelmapper.spi.ErrorMessage;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -132,6 +135,17 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         final HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.set(REVOCATION_HEADER, "true");
         return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), responseHeaders, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Object> constraintViolationException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass(), ex);
+        if (ExceptionUtils.indexOfThrowable(ex, ConstraintViolationException.class) != -1) {
+            // exception is or has a cause of type ConstraintViolationException.class
+            return new ResponseEntity<>(new ErrorMessage("Database constraint Error: Duplicate key value violates unique constraint.", ex),
+                    HttpStatus.BAD_REQUEST);
+        }
+        return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     private String getStacktrace(Throwable e) {
