@@ -142,8 +142,9 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         if (ExceptionUtils.indexOfThrowable(ex, ConstraintViolationException.class) != -1) {
             // exception is or has a cause of type ConstraintViolationException.class
-            return new ResponseEntity<>(new ErrorMessage("Database constraint Error: Duplicate key value violates unique constraint.", ex),
-                    HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(new ErrorMessage("[" + CustomErrorCodes.CONSTRAINT_VIOLATION.getCode()
+                    + "] Database constraint Error: Duplicate key value violates unique constraint.", ex),
+                    HttpStatus.CONFLICT);
         }
         return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
