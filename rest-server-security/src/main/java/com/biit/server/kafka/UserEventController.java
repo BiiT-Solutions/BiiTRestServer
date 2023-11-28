@@ -28,9 +28,9 @@ public class UserEventController {
 
         if (userEventConsumerListener != null) {
             //Listens to user manager events on Kafka Streams.
-            userEventConsumerListener.addListener((event, offset, key, partition, topic, timeStamp) -> {
-                EventsLogger.debug(this.getClass(), "Received event '{}' on topic '{}', key '{}', partition '{}' at '{}'",
-                        event, topic, key, partition, LocalDateTime.ofInstant(Instant.ofEpochMilli(timeStamp),
+            userEventConsumerListener.addListener((event, offset, groupId, key, partition, topic, timeStamp) -> {
+                EventsLogger.debug(this.getClass(), "Received event '{}' on topic '{}', group '{}', key '{}', partition '{}' at '{}'",
+                        event, topic, groupId, key, partition, LocalDateTime.ofInstant(Instant.ofEpochMilli(timeStamp),
                                 TimeZone.getDefault().toZoneId()));
 
                 eventHandler(event, key, partition, topic, timeStamp);
