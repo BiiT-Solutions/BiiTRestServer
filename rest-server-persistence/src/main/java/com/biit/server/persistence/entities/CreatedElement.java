@@ -4,6 +4,7 @@ import jakarta.persistence.Column;
 import jakarta.persistence.MappedSuperclass;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.annotation.Version;
 
 import java.time.LocalDateTime;
 
@@ -24,6 +25,9 @@ public abstract class CreatedElement extends StorableObject {
 
     @Column(name = "updated_by")
     private String updatedBy;
+
+    @Version
+    private Integer version;
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
@@ -55,5 +59,13 @@ public abstract class CreatedElement extends StorableObject {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+    }
+
+    public Integer getVersion() {
+        return version;
+    }
+
+    public void setVersion(Integer version) {
+        this.version = version;
     }
 }

@@ -11,6 +11,8 @@ public class CreatedElementDTO {
 
     private String updatedBy;
 
+    private Integer version;
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -42,4 +44,6 @@ public class CreatedElementDTO {
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
     }
+
+
 }
