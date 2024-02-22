@@ -21,6 +21,7 @@
         <module>rest-server-rest</module>
         <module>rest-server-security-client</module>
         <module>rest-server-defaults</module>
+        <module>rest-server-utils</module>
     </modules>
 
     <distributionManagement>
