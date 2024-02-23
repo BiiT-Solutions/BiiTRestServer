@@ -16,24 +16,29 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 
 public abstract class PdfDocument {
-    private static final String DEFAULT_DOCUMENT_NAME = "PDF Document";
-    private static final String DEFAULT_DOCUMENT_SUBJECT = "PDF Document";
-    private static final String DOCUMENT_AUTHOR = "BiiT Sourcing Solutions S.L.";
-    private static final String DOCUMENT_CREATOR = "BiiT Sourcing Solutions S.L.";
+    private static final int DEFAULT_RIGHT_MARGIN = 30;
+    private static final int DEFAULT_LEFT_MARGIN = 30;
+    private static final int DEFAULT_TOP_MARGIN = 30;
+    private static final int DEFAULT_BOTTOM_MARGIN = 30;
 
-    private static final int RIGHT_MARGIN = 30;
-    private static final int LEFT_MARGIN = 30;
-    private static final int TOP_MARGIN = 30;
-    private static final int BOTTOM_MARGIN = 30;
+    private String metadataDocumentName = "PDF Document";
+    private String metadataDocumentSubject = "PDF Document";
+    private String metadataDocumentAuthor = "BiiT Sourcing Solutions S.L.";
+    private String metadataDocumentCreator = "BiiT Sourcing Solutions S.L.";
+
+    private int rightMargin = DEFAULT_RIGHT_MARGIN;
+    private int leftMargin = DEFAULT_LEFT_MARGIN;
+    private int topMargin = DEFAULT_TOP_MARGIN;
+    private int bottomMargin = DEFAULT_BOTTOM_MARGIN;
 
 
     private PdfWriter writer;
 
     protected Document addMetaData(Document document) {
-        document.addTitle(DEFAULT_DOCUMENT_NAME);
-        document.addAuthor(DOCUMENT_AUTHOR);
-        document.addCreator(DOCUMENT_CREATOR);
-        document.addSubject(DEFAULT_DOCUMENT_SUBJECT);
+        document.addTitle(metadataDocumentName);
+        document.addAuthor(metadataDocumentAuthor);
+        document.addCreator(metadataDocumentCreator);
+        document.addSubject(metadataDocumentSubject);
         document.addCreationDate();
         return document;
     }
@@ -60,7 +65,7 @@ public abstract class PdfDocument {
      * @throws InvalidXmlElementException
      */
     public final byte[] generate() throws EmptyPdfBodyException, DocumentException, InvalidXmlElementException {
-        final Document document = new Document(getPageSize(), RIGHT_MARGIN, LEFT_MARGIN, TOP_MARGIN, BOTTOM_MARGIN);
+        final Document document = new Document(getPageSize(), rightMargin, leftMargin, topMargin, bottomMargin);
         final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
         final PdfWriter writer = PdfWriter.getInstance(document, byteArrayOutputStream);
         addEvent(writer);
@@ -77,7 +82,7 @@ public abstract class PdfDocument {
         }
 
         // DIN A6 105 x 148 mm
-        try (Document document = new Document(getPageSize(), RIGHT_MARGIN, LEFT_MARGIN, TOP_MARGIN, BOTTOM_MARGIN)) {
+        try (Document document = new Document(getPageSize(), rightMargin, leftMargin, topMargin, bottomMargin)) {
 
             try {
                 final PdfWriter writer = PdfWriter.getInstance(document, new FileOutputStream(path));
@@ -104,4 +109,68 @@ public abstract class PdfDocument {
         return cell;
     }
 
+
+    public String getMetadataDocumentName() {
+        return metadataDocumentName;
+    }
+
+    public void setMetadataDocumentName(String metadataDocumentName) {
+        this.metadataDocumentName = metadataDocumentName;
+    }
+
+    public String getMetadataDocumentSubject() {
+        return metadataDocumentSubject;
+    }
+
+    public void setMetadataDocumentSubject(String metadataDocumentSubject) {
+        this.metadataDocumentSubject = metadataDocumentSubject;
+    }
+
+    public String getMetadataDocumentAuthor() {
+        return metadataDocumentAuthor;
+    }
+
+    public void setMetadataDocumentAuthor(String metadataDocumentAuthor) {
+        this.metadataDocumentAuthor = metadataDocumentAuthor;
+    }
+
+    public String getMetadataDocumentCreator() {
+        return metadataDocumentCreator;
+    }
+
+    public void setMetadataDocumentCreator(String metadataDocumentCreator) {
+        this.metadataDocumentCreator = metadataDocumentCreator;
+    }
+
+    public int getRightMargin() {
+        return rightMargin;
+    }
+
+    public void setRightMargin(int rightMargin) {
+        this.rightMargin = rightMargin;
+    }
+
+    public int getLeftMargin() {
+        return leftMargin;
+    }
+
+    public void setLeftMargin(int leftMargin) {
+        this.leftMargin = leftMargin;
+    }
+
+    public int getTopMargin() {
+        return topMargin;
+    }
+
+    public void setTopMargin(int topMargin) {
+        this.topMargin = topMargin;
+    }
+
+    public int getBottomMargin() {
+        return bottomMargin;
+    }
+
+    public void setBottomMargin(int bottomMargin) {
+        this.bottomMargin = bottomMargin;
+    }
 }
