@@ -7,6 +7,7 @@ import com.biit.server.utils.pdf.events.FooterEvent;
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
 import com.lowagie.text.Font;
+import com.lowagie.text.FontFactory;
 import com.lowagie.text.Paragraph;
 import com.lowagie.text.Rectangle;
 import com.lowagie.text.pdf.PdfPCell;
@@ -31,8 +32,9 @@ public abstract class PdfDocument {
     private int topMargin = DEFAULT_TOP_MARGIN;
     private int bottomMargin = DEFAULT_BOTTOM_MARGIN;
 
-
-    private PdfWriter writer;
+    static {
+        FontFactory.defaultEmbedding = true;
+    }
 
     protected Document addMetaData(Document document) {
         document.addTitle(metadataDocumentName);
