@@ -23,6 +23,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -33,7 +35,7 @@ import java.util.List;
         jsr250Enabled = true
 )
 public class WebSecurityConfig implements WebMvcConfigurer {
-    private static final String[] AUTH_WHITELIST = {
+    private static final List<String> AUTH_WHITELIST = Arrays.asList(
             // -- Swagger v3
             "/v3/api-docs/**", "/swagger-ui/**",
             // Own
@@ -44,12 +46,16 @@ public class WebSecurityConfig implements WebMvcConfigurer {
             "/*/public/**"
             //h2 console
             //"/h2-console"
-    };
+    );
 
     private final JwtTokenFilter jwtTokenFilter;
 
     @Value("${server.cors.domains:null}")
     private List<String> serverCorsDomains;
+
+    //Websockets uses custom security.
+    @Value("${server.websockets.context-path:#{null}}")
+    private String websocketsContextPath;
 
     @Autowired
     public WebSecurityConfig(JwtTokenFilter jwtTokenFilter) {
@@ -92,9 +98,17 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                 )
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests((requests) -> requests
-                        .requestMatchers(AUTH_WHITELIST).permitAll()
+                        .requestMatchers(generateWhiteList()).permitAll()
                         .anyRequest().authenticated());
         return http.build();
+    }
+
+    private String[] generateWhiteList() {
+        final List<String> whiteList = new ArrayList<>(AUTH_WHITELIST);
+        if (websocketsContextPath != null) {
+            whiteList.add(websocketsContextPath + "/**");
+        }
+        return whiteList.toArray(new String[0]);
     }
 
     private CorsConfigurationSource generateCorsConfigurationSource() {

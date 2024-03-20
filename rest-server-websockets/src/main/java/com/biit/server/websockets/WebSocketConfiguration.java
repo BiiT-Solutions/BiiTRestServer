@@ -1,0 +1,117 @@
+package com.biit.server.websockets;
+
+
+import com.biit.server.exceptions.InvalidJwtException;
+import com.biit.server.security.JwtTokenUtil;
+import com.biit.server.websockets.logger.WebsocketsLogger;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.simp.config.ChannelRegistration;
+import org.springframework.messaging.simp.config.MessageBrokerRegistry;
+import org.springframework.messaging.simp.stomp.StompCommand;
+import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
+import org.springframework.messaging.support.ChannelInterceptor;
+import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
+import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
+import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+
+import java.security.Principal;
+import java.util.List;
+
+@Configuration
+@EnableWebSocketMessageBroker
+@Order(Ordered.HIGHEST_PRECEDENCE + WebSocketConfiguration.ORDER)
+public class WebSocketConfiguration implements WebSocketMessageBrokerConfigurer {
+    static final int ORDER = 99;
+
+    private static final String JWT_CUSTOM_HEADER = "JWT-Token";
+
+    //Where is listening to messages
+    public static final String SOCKET_RECEIVE_PREFIX = "/backend";
+
+    //Where messages will be sent.
+    public static final String SOCKET_SEND_PREFIX = "/topic";
+    public static final String SOCKET_ERROR_PREFIX = "/error";
+
+    //URL where the client must subscribe.
+    @Value("${server.websockets.context-path:#{null}}")
+    private String websocketsContextPath;
+
+    private final JwtTokenUtil jwtTokenUtil;
+
+
+    public WebSocketConfiguration(JwtTokenUtil jwtTokenUtil) {
+        this.jwtTokenUtil = jwtTokenUtil;
+    }
+
+    @Override
+    public void registerStompEndpoints(StompEndpointRegistry registry) {
+        // This will allow you to use ws://localhost:8080/websocket to establish websocket connection
+        registry.addEndpoint(websocketsContextPath)
+                .setAllowedOrigins("*");
+        // This will allow you to use http://localhost:8080/websocket to establish websocket connection
+        registry.addEndpoint(websocketsContextPath)
+                .setAllowedOrigins("*").withSockJS();
+    }
+
+    @Override
+    public void configureMessageBroker(MessageBrokerRegistry registry) {
+        registry.setApplicationDestinationPrefixes(SOCKET_RECEIVE_PREFIX, SOCKET_ERROR_PREFIX)
+                .enableSimpleBroker(SOCKET_SEND_PREFIX);
+    }
+
+    @Override
+    public void configureClientInboundChannel(ChannelRegistration registration) {
+        registration.interceptors(new ChannelInterceptor() {
+            @Override
+            public Message<?> preSend(Message<?> message, MessageChannel channel) {
+                final StompHeaderAccessor accessor =
+                        MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
+                if (accessor != null
+                        && (StompCommand.CONNECT.equals(accessor.getCommand())
+                        || StompCommand.SEND.equals(accessor.getCommand()))) {
+                    final LinkedMultiValueMap<String, String> nativeHeaders = (LinkedMultiValueMap<String, String>) accessor.getHeader("nativeHeaders");
+                    final List<String> jwtToken = nativeHeaders.get(JWT_CUSTOM_HEADER);
+                    try {
+                        jwtTokenUtil.getUsername(jwtToken.get(0));
+                        final String username = jwtTokenUtil.getUsername(jwtToken.get(0));
+                        if (username != null && !username.isEmpty()) {
+                            accessor.setUser(new UserPrincipal(username));
+                            WebsocketsLogger.debug(this.getClass(), "JWT token ({}) accepted for websockets.", username);
+                        } else {
+                            throw new InvalidJwtException(this.getClass(), "No valid user found on JWT token");
+                        }
+                    } catch (Exception e) {
+                        //Unauthorized.
+                        WebsocketsLogger.warning(this.getClass(), "Invalid Token for websockets!");
+                    }
+                }
+                return message;
+            }
+        });
+    }
+
+    public String getStompUrl() {
+        return websocketsContextPath;
+    }
+
+    static class UserPrincipal implements Principal {
+
+        private final String name;
+
+        UserPrincipal(String userName) {
+            this.name = userName;
+        }
+
+        @Override
+        public String getName() {
+            return null;
+        }
+    }
+}
