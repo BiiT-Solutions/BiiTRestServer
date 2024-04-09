@@ -87,6 +87,10 @@ public abstract class CreatedElementController<
         return convert(entity);
     }
 
+    public List<DTO> get(Collection<KEY> ids) {
+        return convertAll(getProvider().findByIdIn(ids));
+    }
+
     public List<DTO> get() {
         final List<ENTITY> entities = getProvider().findByCreatedBy();
         DtoControllerLogger.debug(this.getClass(), "'{}' entities retrieved.", entities.size());

@@ -69,6 +69,14 @@ public abstract class CreatedElementServices<
     }
 
 
+    @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege)")
+    @Operation(summary = "Gets all entities that have these ids", security = @SecurityRequirement(name = "bearerAuth"))
+    @PostMapping(value = "/ids", produces = MediaType.APPLICATION_JSON_VALUE)
+    public List<DTO> getAll(@RequestBody Collection<KEY> ids, HttpServletRequest request) {
+        return getController().get(ids);
+    }
+
+
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Deletes an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.NO_CONTENT)
