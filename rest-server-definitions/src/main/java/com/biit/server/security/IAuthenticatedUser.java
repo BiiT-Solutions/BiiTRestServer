@@ -20,4 +20,8 @@ public interface IAuthenticatedUser extends UserDetails {
     String getEmailAddress();
 
     void setPassword(String newPassword);
+
+    String getName();
+
+    String getLastname();
 }

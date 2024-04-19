@@ -56,6 +56,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
         return null;
     }
 
+    @Override
     public String getName() {
         return name;
     }
@@ -64,6 +65,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
         this.name = name;
     }
 
+    @Override
     public String getLastname() {
         return lastname;
     }
