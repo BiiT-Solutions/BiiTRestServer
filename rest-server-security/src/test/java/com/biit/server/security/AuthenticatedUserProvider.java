@@ -139,7 +139,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
-    public Set<String> getRoles(String name, String organizationName, String applicationName) {
+    public Set<String> getRoles(String name, String applicationName) {
         return null;
     }
 

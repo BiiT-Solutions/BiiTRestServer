@@ -60,5 +60,5 @@ public interface IAuthenticatedUserProvider {
 
     boolean delete(IAuthenticatedUser authenticatedUser);
 
-    Set<String> getRoles(String username, String groupName, String applicationName);
+    Set<String> getRoles(String username, String applicationName);
 }
