@@ -1,5 +1,7 @@
 package com.biit.server.security;
 
+import com.biit.server.security.exceptions.ActionNotAllowedException;
+
 import java.util.UUID;
 
 /**
@@ -15,7 +17,8 @@ public interface ISecurityController {
      * @param userToCheck   user to read data from.
      * @param requiredRoles roles needed to perform the action.
      */
-    void checkIfCanSeeUserData(String jwtUserName, UUID userToCheck, String... requiredRoles);
+    void checkIfCanSeeUserData(String jwtUserName, UUID userToCheck, String... requiredRoles)
+            throws ActionNotAllowedException;
 
     /**
      * Checks if a user has at least one required role to perform an action. Is using current application for roles.
@@ -25,7 +28,8 @@ public interface ISecurityController {
      * @param userToCheck     user to read data from.
      * @param requiredRoles   roles needed to perform the action.
      */
-    void checkIfCanSeeUserData(String applicationName, String jwtUserName, UUID userToCheck, String... requiredRoles);
+    void checkIfCanSeeUserData(String applicationName, String jwtUserName, UUID userToCheck, String... requiredRoles)
+            throws ActionNotAllowedException;
 
     /**
      * Checks if a user has at least one required role to perform an action.
@@ -36,5 +40,6 @@ public interface ISecurityController {
      * @param userToCheck        user to read data from.
      * @param requiredRoles      roles needed to perform the action.
      */
-    void checkIfCanSeeUserData(String applicationName, String backendServiceName, String jwtUserName, UUID userToCheck, String... requiredRoles);
+    void checkIfCanSeeUserData(String applicationName, String backendServiceName, String jwtUserName, UUID userToCheck, String... requiredRoles)
+            throws ActionNotAllowedException;
 }
