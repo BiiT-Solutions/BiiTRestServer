@@ -1,6 +1,7 @@
 package com.biit.server.exceptions;
 
 import com.biit.server.logger.RestServerExceptionLogger;
+import com.biit.server.security.exceptions.ActionNotAllowedException;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.exception.ConstraintViolationException;
 import org.modelmapper.spi.ErrorMessage;
@@ -100,13 +101,13 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(InvalidIpException.class)
     public ResponseEntity<Object> invalidIpException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(InvalidMacException.class)
     public ResponseEntity<Object> invalidMacException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(InvalidRequestException.class)
@@ -124,7 +125,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     }
 
     @ExceptionHandler(MethodNotAllowedException.class)
-    public ResponseEntity<Object> actionNotAllowedException(Exception ex) {
+    public ResponseEntity<Object> methodNotAllowedException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.METHOD_NOT_ALLOWED);
     }
@@ -146,7 +147,13 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
                     + "] Database constraint Error: Duplicate key value violates unique constraint.", ex),
                     HttpStatus.CONFLICT);
         }
-        return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ErrorMessage(ex.getMessage(), ex), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(ActionNotAllowedException.class)
+    public ResponseEntity<Object> actionNotAllowedException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorMessage("You are not allowed to perform this action!", ex), HttpStatus.FORBIDDEN);
     }
 
     private String getStacktrace(Throwable e) {
