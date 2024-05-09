@@ -92,7 +92,7 @@ public abstract class CreatedElementController<
     }
 
     public List<DTO> get() {
-        final List<ENTITY> entities = getProvider().findByCreatedBy();
+        final List<ENTITY> entities = getProvider().findAll();
         DtoControllerLogger.debug(this.getClass(), "'{}' entities retrieved.", entities.size());
         return convertAll(entities);
     }

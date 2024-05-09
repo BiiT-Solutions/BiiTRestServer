@@ -31,10 +31,6 @@ public class StorableObjectProvider<ENTITY extends StorableObject, KEY, REPOSITO
         return repository.findById(id);
     }
 
-    public List<ENTITY> findByCreatedBy() {
-        return repository.findAll();
-    }
-
     public List<ENTITY> getAll() {
         return repository.findAll();
     }

@@ -24,10 +24,6 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
         super(repository);
     }
 
-    public List<ENTITY> findByCreatedBy() {
-        return getRepository().findAll();
-    }
-
     public List<ENTITY> findByCreatedBy(String createdBy) {
         return getRepository().findByCreatedByHash(createdBy);
     }
