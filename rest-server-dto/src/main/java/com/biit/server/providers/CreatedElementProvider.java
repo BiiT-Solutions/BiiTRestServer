@@ -29,19 +29,19 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
     }
 
     public List<ENTITY> findByCreatedBy(String createdBy) {
-        return getRepository().findByCreatedBy(createdBy);
+        return getRepository().findByCreatedByHash(createdBy);
     }
 
     public long countByCreatedBy(String createdBy) {
-        return getRepository().countByCreatedBy(createdBy);
+        return getRepository().countByCreatedByHash(createdBy);
     }
 
     public List<ENTITY> findByUpdatedBy(String updatedBy) {
-        return getRepository().findByUpdatedBy(updatedBy);
+        return getRepository().findByUpdatedByHash(updatedBy);
     }
 
     public long countByUpdatedBy(String updatedBy) {
-        return getRepository().countByUpdatedBy(updatedBy);
+        return getRepository().countByUpdatedByHash(updatedBy);
     }
 
     public List<ENTITY> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {

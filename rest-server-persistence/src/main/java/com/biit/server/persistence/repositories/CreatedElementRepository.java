@@ -7,13 +7,13 @@ import java.util.List;
 
 public interface CreatedElementRepository<ENTITY extends CreatedElement, KEY> extends StorableObjectRepository<ENTITY, KEY> {
 
-    List<ENTITY> findByCreatedBy(String createdBy);
+    List<ENTITY> findByCreatedByHash(String createdBy);
 
-    List<ENTITY> findByUpdatedBy(String updatedBy);
+    List<ENTITY> findByUpdatedByHash(String updatedBy);
 
-    long countByCreatedBy(String createdBy);
+    long countByCreatedByHash(String createdBy);
 
-    long countByUpdatedBy(String updatedBy);
+    long countByUpdatedByHash(String updatedBy);
 
     List<ENTITY> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
 

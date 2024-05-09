@@ -1,6 +1,11 @@
 package com.biit.server.persistence.entities;
 
+import com.biit.database.encryption.SHA512HashGenerator;
+import com.biit.database.encryption.StringCryptoConverter;
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.MappedSuperclass;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -20,11 +25,23 @@ public abstract class CreatedElement extends StorableObject {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Access(AccessType.PROPERTY)
     @Column(name = "created_by")
+    @Convert(converter = StringCryptoConverter.class)
     private String createdBy;
 
+    @Column(name = "created_by_hash", length = SHA512HashGenerator.ALGORITHM_LENGTH)
+    @Convert(converter = SHA512HashGenerator.class)
+    private String createdByHash;
+
+    @Access(AccessType.PROPERTY)
     @Column(name = "updated_by")
+    @Convert(converter = StringCryptoConverter.class)
     private String updatedBy;
+
+    @Column(name = "updated_by_hash", length = SHA512HashGenerator.ALGORITHM_LENGTH)
+    @Convert(converter = SHA512HashGenerator.class)
+    private String updatedByHash;
 
     @Version
     private Integer version;
@@ -51,6 +68,15 @@ public abstract class CreatedElement extends StorableObject {
 
     public void setCreatedBy(String createdBy) {
         this.createdBy = createdBy;
+        this.createdByHash = createdBy;
+    }
+
+    public String getCreatedByHash() {
+        return createdByHash;
+    }
+
+    public void setCreatedByHash(String createdByHash) {
+        this.createdByHash = createdByHash;
     }
 
     public String getUpdatedBy() {
@@ -59,6 +85,15 @@ public abstract class CreatedElement extends StorableObject {
 
     public void setUpdatedBy(String updatedBy) {
         this.updatedBy = updatedBy;
+        this.updatedByHash = updatedBy;
+    }
+
+    public String getUpdatedByHash() {
+        return updatedByHash;
+    }
+
+    public void setUpdatedByHash(String updatedByHash) {
+        this.updatedByHash = updatedByHash;
     }
 
     public Integer getVersion() {
