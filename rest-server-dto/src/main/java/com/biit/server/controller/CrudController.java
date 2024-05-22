@@ -6,6 +6,7 @@ import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.logger.DtoControllerLogger;
+import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.providers.CrudProvider;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,7 +24,7 @@ import java.util.List;
  * @param <CONVERTER_REQUEST>
  * @param <CONVERTER>
  */
-public abstract class CrudController<ENTITY, DTO extends CreatedElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
+public abstract class CrudController<ENTITY extends CreatedElement, DTO extends CreatedElementDTO, REPOSITORY extends JpaRepository<ENTITY, Long>,
         PROVIDER extends CrudProvider<ENTITY, Long, REPOSITORY>, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {

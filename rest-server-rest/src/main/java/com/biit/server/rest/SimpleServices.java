@@ -2,7 +2,9 @@ package com.biit.server.rest;
 
 import com.biit.server.controller.SimpleController;
 import com.biit.server.controller.converters.ElementConverter;
+import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.persistence.entities.CreatedElement;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,7 +34,8 @@ import java.util.Objects;
  * @param <CONVERTER>
  * @param <CONTROLLER>
  */
-public abstract class SimpleServices<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
+public abstract class SimpleServices<ENTITY extends CreatedElement, DTO extends CreatedElementDTO, PROVIDER,
+        CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
 
