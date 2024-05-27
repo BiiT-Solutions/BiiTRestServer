@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 @SpringBootApplication
 @ConfigurationPropertiesScan({"com.biit.server"})
-@ComponentScan({"com.biit.server", "com.biit.kafka"})
+@ComponentScan({"com.biit.server", "com.biit.kafka", "com.biit.usermanager.client"})
 public class RestServer {
 
     public static void main(String[] args) {
