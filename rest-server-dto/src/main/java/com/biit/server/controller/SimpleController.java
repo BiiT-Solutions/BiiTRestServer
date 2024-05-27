@@ -1,11 +1,9 @@
 package com.biit.server.controller;
 
-import com.biit.server.controller.converters.ElementConverter;
-import com.biit.server.controllers.models.CreatedElementDTO;
+import com.biit.server.controller.converters.SimpleConverter;
 import com.biit.server.controllers.models.Validates;
 import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.exceptions.ValidateBadRequestException;
-import com.biit.server.persistence.entities.CreatedElement;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -14,7 +12,7 @@ import java.util.stream.Collectors;
 
 
 /**
- * SimpleController includes all operations that not requires a repository to be performed.
+ * SimpleController includes all operations that not require a repository to be performed.
  *
  * @param <ENTITY>
  * @param <DTO>
@@ -22,9 +20,9 @@ import java.util.stream.Collectors;
  * @param <CONVERTER_REQUEST>
  * @param <CONVERTER>
  */
-public abstract class SimpleController<ENTITY extends CreatedElement, DTO extends CreatedElementDTO, PROVIDER, CONVERTER_REQUEST
+public abstract class SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST
         extends ConverterRequest<ENTITY>,
-        CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>> implements Validates<DTO> {
+        CONVERTER extends SimpleConverter<ENTITY, DTO, CONVERTER_REQUEST>> implements Validates<DTO> {
     private final PROVIDER provider;
     private final CONVERTER converter;
 

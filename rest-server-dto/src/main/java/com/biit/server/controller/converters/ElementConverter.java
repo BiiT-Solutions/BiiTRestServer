@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public abstract class ElementConverter<ENTITY extends CreatedElement, DTO extends CreatedElementDTO, REQUEST extends ConverterRequest<ENTITY>>
-        implements IElementConverter<ENTITY, DTO, REQUEST> {
+        extends SimpleConverter<ENTITY, DTO, REQUEST> {
 
     protected abstract DTO convertElement(REQUEST from);
 
