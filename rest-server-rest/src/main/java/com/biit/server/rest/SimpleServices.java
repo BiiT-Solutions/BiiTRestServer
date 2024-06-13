@@ -75,11 +75,11 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     /**
      * Checks if the user has the roles to perform an action for a different user that himself.
      *
-     * @param userName       The user to check.
+     * @param userName       The user to check. Null for no user selection.
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneForDifferentUsers(String userName, Authentication authentication) {
-        if (userName != null && !Objects.equals(userName, authentication.getName())) {
+        if (userName == null || !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(securityService.getAdminPrivilege())
                     && !grantedAuthorities.contains(securityService.getEditorPrivilege())) {
