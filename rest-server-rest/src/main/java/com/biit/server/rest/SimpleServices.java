@@ -3,6 +3,7 @@ package com.biit.server.rest;
 import com.biit.server.controller.SimpleController;
 import com.biit.server.controller.converters.SimpleConverter;
 import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.rest.logger.RestLogger;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
@@ -79,10 +80,11 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneForDifferentUsers(String userName, Authentication authentication) {
-        if (userName == null || !Objects.equals(userName, authentication.getName())) {
+        if (userName != null && !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(securityService.getAdminPrivilege())
                     && !grantedAuthorities.contains(securityService.getEditorPrivilege())) {
+                RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}'.", authentication.getName(), userName);
                 throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
             }
         }
