@@ -17,10 +17,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 
 public abstract class PdfDocument {
-    private static final int DEFAULT_RIGHT_MARGIN = 30;
-    private static final int DEFAULT_LEFT_MARGIN = 30;
-    private static final int DEFAULT_TOP_MARGIN = 30;
-    private static final int DEFAULT_BOTTOM_MARGIN = 30;
+    public static final int DEFAULT_RIGHT_MARGIN = 30;
+    public static final int DEFAULT_LEFT_MARGIN = 30;
+    public static final int DEFAULT_TOP_MARGIN = 30;
+    public static final int DEFAULT_BOTTOM_MARGIN = 30;
 
     private String metadataDocumentName = "PDF Document";
     private String metadataDocumentSubject = "PDF Document";
