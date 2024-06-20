@@ -1,6 +1,8 @@
 package com.biit.server.security.rest;
 
+import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.UserNotFoundException;
+import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
@@ -31,13 +33,16 @@ public class UserGuardApi {
 
     private final NetworkController networkController;
 
+    private final ServerEmailService serverEmailService;
+
     @Autowired
     public UserGuardApi(UserGuardProvider userGuardProvider, List<IAuthenticatedUserProvider> authenticatedUserProviders,
-                        JwtTokenUtil jwtTokenUtil, NetworkController networkController) {
+                        JwtTokenUtil jwtTokenUtil, NetworkController networkController, ServerEmailService serverEmailService) {
         this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProviders = authenticatedUserProviders;
         this.jwtTokenUtil = jwtTokenUtil;
         this.networkController = networkController;
+        this.serverEmailService = serverEmailService;
     }
 
 
@@ -60,9 +65,17 @@ public class UserGuardApi {
             if (authenticatedUser == null) {
                 throw new UserNotFoundException(UserGuardApi.class, "Username not found with id '" + guardCode.getUserId() + "'.!");
             }
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(authenticatedUser, ip))
-                    .body(authenticatedUser);
+            try {
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(authenticatedUser, ip))
+                        .body(authenticatedUser);
+            } finally {
+                try {
+                    serverEmailService.sendAccessAccount(authenticatedUser.getEmailAddress(), ip);
+                } catch (Exception e) {
+                    RestServerLogger.errorMessage(this.getClass(), e);
+                }
+            }
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
     }

@@ -4,6 +4,7 @@ import com.biit.messagebird.client.MessageBirdClient;
 import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
 import com.biit.messagebird.exceptions.MessageTooLongException;
 import com.biit.rest.exceptions.EmptyResultException;
+import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
@@ -67,12 +68,14 @@ public class AuthApi {
     @Value("${bcrypt.salt:}")
     private String bcryptSalt;
 
+    private final ServerEmailService serverEmailService;
+
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> userServices,
                    UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled:false}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
-                   NetworkController networkController) {
+                   NetworkController networkController, ServerEmailService serverEmailService) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
         this.userServices = userServices;
@@ -81,6 +84,7 @@ public class AuthApi {
         this.userGuardMessage = userGuardMessage;
         this.bruteForceService = bruteForceService;
         this.networkController = networkController;
+        this.serverEmailService = serverEmailService;
 
         final boolean definedUserGuardEnabled;
         if (userGuardEnabledProperty == null) {
@@ -130,9 +134,17 @@ public class AuthApi {
 
                 //We generate the JWT token and return it as a response header along with the user identity information in the response body.
                 if (!userGuardEnabled) {
-                    return ResponseEntity.ok()
-                            .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))
-                            .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
+                    try {
+                        return ResponseEntity.ok()
+                                .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))
+                                .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
+                    } finally {
+                        try {
+                            serverEmailService.sendAccessAccount(user.getEmailAddress(), ip);
+                        } catch (Exception e) {
+                            RestServerLogger.errorMessage(this.getClass(), e);
+                        }
+                    }
                 } else {
                     //If User Guard is enabled, authorization token only sent after completing the 2FA.
                     try {
