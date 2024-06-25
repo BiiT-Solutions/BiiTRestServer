@@ -1,5 +1,6 @@
 package com.biit.server.security.rest;
 
+import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.logger.RestServerLogger;
@@ -72,6 +73,8 @@ public class UserGuardApi {
             } finally {
                 try {
                     serverEmailService.sendAccessAccount(authenticatedUser.getEmailAddress(), ip);
+                } catch (EmailNotSentException e) {
+                    RestServerLogger.severe(this.getClass(), e.getMessage());
                 } catch (Exception e) {
                     RestServerLogger.errorMessage(this.getClass(), e);
                 }

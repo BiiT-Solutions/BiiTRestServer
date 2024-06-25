@@ -1,5 +1,6 @@
 package com.biit.server.security.rest;
 
+import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.messagebird.client.MessageBirdClient;
 import com.biit.messagebird.exceptions.InvalidSmsReceiverException;
 import com.biit.messagebird.exceptions.MessageTooLongException;
@@ -141,6 +142,8 @@ public class AuthApi {
                     } finally {
                         try {
                             serverEmailService.sendAccessAccount(user.getEmailAddress(), ip);
+                        } catch (EmailNotSentException e) {
+                            RestServerLogger.severe(this.getClass(), e.getMessage());
                         } catch (Exception e) {
                             RestServerLogger.errorMessage(this.getClass(), e);
                         }
