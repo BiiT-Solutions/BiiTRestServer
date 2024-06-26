@@ -18,10 +18,13 @@ import java.util.Objects;
  */
 @RestControllerAdvice
 public class TrimInputBodyAdvice implements RequestBodyAdvice {
+    private static final String BIIT_PACKAGES = "com.biit";
 
     @Override
     public boolean supports(MethodParameter methodParameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
-        return methodParameter.getContainingClass() == SimpleServices.class && methodParameter.hasParameterAnnotation(RequestBody.class);
+        return methodParameter.getContainingClass().getPackage().getName().startsWith(BIIT_PACKAGES)
+                && methodParameter.hasParameterAnnotation(RequestBody.class);
+        //return true;
     }
 
 

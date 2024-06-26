@@ -36,7 +36,7 @@ public abstract class DefaultSwaggerConfiguration {
     }
 
     @Bean
-    public OpenAPI userManagerSystemOpenAPI() {
+    public OpenAPI myEntityOpenAPI() {
         return new OpenAPI()
                 .info(new Info().title(getSwaggerTitle())
                         .description(getSwaggerDescription())

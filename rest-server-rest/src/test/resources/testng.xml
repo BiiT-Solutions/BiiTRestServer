@@ -3,11 +3,11 @@
     <test name="RestServer" enabled="true" preserve-order="true">
         <groups>
             <run>
-<!--                <include name=""/>-->
+                <include name="trimBodyRest"/>
             </run>
         </groups>
         <classes>
-<!--            <class name="com.biit.server.rest."/>-->
+            <class name="com.biit.server.rest.test.TrimInputBodyTest"/>
         </classes>
     </test>
 </suite>
