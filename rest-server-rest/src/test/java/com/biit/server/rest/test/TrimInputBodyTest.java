@@ -27,7 +27,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, classes = {RestServer.class})
+@SpringBootTest(classes = {RestServer.class})
 @Test(groups = "trimBodyRest")
 public class TrimInputBodyTest extends AbstractTestNGSpringContextTests {
 
