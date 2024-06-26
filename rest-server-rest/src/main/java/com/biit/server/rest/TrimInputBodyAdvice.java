@@ -43,8 +43,8 @@ public class TrimInputBodyAdvice implements RequestBodyAdvice {
             if (Objects.nonNull(field)) {
                 if (field.getType().equals(String.class)) {
                     try {
+                        field.setAccessible(true);
                         if (field.get(body) != null) {
-                            field.setAccessible(true);
                             if (!Objects.equals((field.get(body)), ((String) field.get(body)).trim())) {
                                 RestLogger.warning(this.getClass(), "Removing undesired whitespaces on '{}' from '{}' in '{}'.",
                                         (field.get(body)), field.getName(), body.getClass());
