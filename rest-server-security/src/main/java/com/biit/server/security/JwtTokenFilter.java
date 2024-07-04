@@ -113,6 +113,10 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                     jwtTokenUtil.getApplication(token), jwtTokenUtil.getUserIp(token), jwtTokenUtil.getHostMac(token));
         }
 
+        if (revokedTokensController.isRevoked(token)) {
+            throw new RevokedJwtException(this.getClass(), "Token for user '" + jwtTokenUtil.getUsername(token) + "' has been revoked.");
+        }
+
         if (!Objects.equals(jwtApplication, jwtTokenUtil.getApplication(token))) {
             throw new InvalidApplicationException(this.getClass(),
                     "This token is issued for '" + jwtTokenUtil.getApplication(token) + "' and this is '" + jwtApplication + "'.");
@@ -142,10 +146,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String hostMac = networkController.getHostMac();
         if (checkClientIp && hostMac != null && !hostMac.isEmpty() && !Objects.equals(jwtTokenUtil.getHostMac(token), hostMac)) {
             throw new InvalidMacException(this.getClass(), "User token issued for ip '" + userTokenIp + "'.");
-        }
-
-        if (revokedTokensController.isRevoked(token)) {
-            throw new RevokedJwtException(this.getClass(), "Token for user '" + jwtTokenUtil.getUsername(token) + "' has been revoked.");
         }
 
         authentication.setDetails(
