@@ -3,7 +3,7 @@ package com.biit.server.email;
 import com.biit.logger.mail.SendEmail;
 import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.logger.mail.exceptions.InvalidEmailAddressException;
-import com.biit.server.logger.RestServerLogger;
+import com.biit.server.logger.EmailServiceLogger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -51,10 +51,10 @@ public class ServerEmailService {
                         mailCopy != null ? Collections.singletonList(mailCopy) : null, mailAccessAccountSubject,
                         null, "An access to your account '" + email + "' at '" + applicationName + "' from ip '"
                                 + ip + "' has been detected.");
-                RestServerLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
+                EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
-                RestServerLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
-                RestServerLogger.debug(this.getClass(), "Values are smtpServer '{}', emailUser '{}', mailAccessAccountSubject '{}'.",
+                EmailServiceLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
+                EmailServiceLogger.debug(this.getClass(), "Values are smtpServer '{}', emailUser '{}', mailAccessAccountSubject '{}'.",
                         smtpServer, emailUser, mailAccessAccountSubject);
                 throw new EmailNotSentException("Email settings not set. Emails will be ignored.");
             }

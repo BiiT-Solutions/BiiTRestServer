@@ -22,6 +22,11 @@
             <artifactId>rest-server-definitions</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.biit</groupId>
+            <artifactId>rest-server-mail</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- File access and logger -->
         <dependency>
             <groupId>com.biit</groupId>

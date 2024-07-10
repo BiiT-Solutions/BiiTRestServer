@@ -17,6 +17,7 @@
         <module>rest-server-persistence</module>
         <module>rest-server-definitions</module>
         <module>rest-server-dto</module>
+        <module>rest-server-mail</module>
         <module>rest-server-security</module>
         <module>rest-server-rest</module>
         <module>rest-server-websockets</module>
