@@ -20,10 +20,10 @@ public class ServerEmailService {
 
     private static final String USER_ACCESS_EMAIL_TEMPLATE = "email-templates/cauldron.html";
 
-    private static final String EMAIL_TITLE_TAG = "EMAIL:TITLE";
-    private static final String EMAIL_SUBTITLE_TAG = "EMAIL:SUBTITLE";
-    private static final String EMAIL_BODY_TAG = "EMAIL:BODY";
-    private static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
+    protected static final String EMAIL_TITLE_TAG = "EMAIL:TITLE";
+    protected static final String EMAIL_SUBTITLE_TAG = "EMAIL:SUBTITLE";
+    protected static final String EMAIL_BODY_TAG = "EMAIL:BODY";
+    protected static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
 
     @Value("${mail.server.smtp.server:#{null}}")
     private String smtpServer;
@@ -42,7 +42,6 @@ public class ServerEmailService {
 
     @Value("${mail.copy.address:#{null}}")
     private String mailCopy;
-
 
     @Value("${mail.access.account.enabled:false}")
     private boolean mailAccessAccountEnabled;
@@ -63,15 +62,12 @@ public class ServerEmailService {
 
 
     public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException, FileNotFoundException {
-        if (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
+        if (email != null && emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populatePasswordRecoveryEmailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
                         locale);
-                SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
-                        mailCopy != null ? Collections.singletonList(mailCopy) : null,
-                        messageSource.getMessage("user.access.mail.subject", null, locale),
-                        emailTemplate,
-                        messageSource.getMessage("user.access.mail.text", new String[]{email, applicationName, ip}, locale));
+                sendTemplate(email, getMessage("user.access.mail.subject", null, locale),
+                        emailTemplate, getMessage("user.access.mail.text", new String[]{email, applicationName, ip}, locale));
                 EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
                 EmailServiceLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
@@ -83,10 +79,36 @@ public class ServerEmailService {
         }
     }
 
+
+    protected void sendTemplate(String email, String mailSubject, String emailTemplate, String plainText)
+            throws EmailNotSentException, InvalidEmailAddressException {
+        if (smtpServer != null && emailUser != null) {
+            SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
+                    mailCopy != null ? Collections.singletonList(mailCopy) : null, mailSubject,
+                    emailTemplate, plainText);
+        } else {
+            EmailServiceLogger.warning(this.getClass(), "Email settings not set. Emails will be ignored.");
+            EmailServiceLogger.debug(this.getClass(), "Values are smtpServer '{}', emailUser '{}'.",
+                    smtpServer, emailUser);
+            throw new EmailNotSentException("Email settings not set. Emails will be ignored.");
+        }
+    }
+
+
     private String populatePasswordRecoveryEmailFields(String html, Locale locale) {
-        return html.replace(EMAIL_TITLE_TAG, messageSource.getMessage("user.access.mail.title", null, locale))
-                .replace(EMAIL_SUBTITLE_TAG, messageSource.getMessage("user.access.mail.subtitle", null, locale))
-                .replace(EMAIL_BODY_TAG, messageSource.getMessage("user.access.mail.body", null, locale))
-                .replace(EMAIL_FOOTER_TAG, messageSource.getMessage("user.access.mail.footer", null, locale));
+        return html.replace(EMAIL_TITLE_TAG, getMessage("user.access.mail.title", null, locale))
+                .replace(EMAIL_SUBTITLE_TAG, getMessage("user.access.mail.subtitle", null, locale))
+                .replace(EMAIL_BODY_TAG, getMessage("user.access.mail.body", null, locale))
+                .replace(EMAIL_FOOTER_TAG, getMessage("user.access.mail.footer", null, locale));
+    }
+
+
+    protected String getMessage(String key, Object[] args, Locale locale) {
+        try {
+            return messageSource.getMessage(key, args, locale);
+        } catch (Exception e) {
+            EmailServiceLogger.severe(this.getClass(), e.getMessage());
+            return key;
+        }
     }
 }
