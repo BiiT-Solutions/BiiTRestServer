@@ -34,8 +34,8 @@ public class ServerEmailService {
     private String mailCopy;
 
 
-    @Value("#{new Boolean('${mail.access.account.enabled}')}")
-    private Boolean mailAccessAccountEnabled;
+    @Value("${mail.access.account.enabled:false}")
+    private boolean mailAccessAccountEnabled;
 
     @Value("${spring.application.name:#{null}}")
     private String applicationName;
@@ -52,7 +52,7 @@ public class ServerEmailService {
 
     public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException {
         if (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
-            if (smtpServer != null && emailUser != null && mailAccessAccountEnabled != null && mailAccessAccountEnabled) {
+            if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
                         mailCopy != null ? Collections.singletonList(mailCopy) : null,
                         messageSource.getMessage("user.access.mail.subject", null, Locale.US),
