@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
+import java.util.Objects;
 
 @Service
 public class ServerEmailService {
@@ -33,18 +34,31 @@ public class ServerEmailService {
     @Value("${mail.access.account.subject:#{null}}")
     private String mailAccessAccountSubject;
 
+    @Value("${spring.application.name:#{null}}")
+    private String applicationName;
+
+    private final EmailSendPool emailSendPool;
+
+    public ServerEmailService(EmailSendPool emailSendPool) {
+        this.emailSendPool = emailSendPool;
+    }
+
 
     public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException {
-        if (smtpServer != null && emailUser != null && mailAccessAccountSubject != null && !mailAccessAccountSubject.isBlank()) {
-            SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
-                    mailCopy != null ? Collections.singletonList(mailCopy) : null, mailAccessAccountSubject,
-                    null, "An access to your account '" + email + "' from ip '" + ip + "' has been detected.");
-            RestServerLogger.warning(this.getClass(), "An access to account '{}' from ip '{}' has been detected.", email, ip);
-        } else {
-            RestServerLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
-            RestServerLogger.debug(this.getClass(), "Values are smtpServer '{}', emailUser '{}', mailAccessAccountSubject '{}'.",
-                    smtpServer, emailUser, mailAccessAccountSubject);
-            throw new EmailNotSentException("Email settings not set. Emails will be ignored.");
+        if (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
+            if (smtpServer != null && emailUser != null && mailAccessAccountSubject != null && !mailAccessAccountSubject.isBlank()) {
+                SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
+                        mailCopy != null ? Collections.singletonList(mailCopy) : null, mailAccessAccountSubject,
+                        null, "An access to your account '" + email + "' at '" + applicationName + "' from ip '"
+                                + ip + "' has been detected.");
+                RestServerLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
+            } else {
+                RestServerLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
+                RestServerLogger.debug(this.getClass(), "Values are smtpServer '{}', emailUser '{}', mailAccessAccountSubject '{}'.",
+                        smtpServer, emailUser, mailAccessAccountSubject);
+                throw new EmailNotSentException("Email settings not set. Emails will be ignored.");
+            }
+            emailSendPool.addElement(email, ip);
         }
     }
 }
