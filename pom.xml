@@ -42,7 +42,7 @@
     <scm>
         <connection>scm:git:git.biit-solutions.com:Java/BiiTRestServer.git</connection>
         <developerConnection>scm:git:git.biit-solutions.com:Java/BiiTRestServer.git</developerConnection>
-        <tag>rest-server-0.0.3</tag>
+        <tag>rest-server</tag>
     </scm>
 
     <build>
