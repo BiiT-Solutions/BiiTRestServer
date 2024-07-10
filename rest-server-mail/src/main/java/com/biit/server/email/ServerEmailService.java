@@ -4,16 +4,26 @@ import com.biit.logger.mail.SendEmail;
 import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.logger.mail.exceptions.InvalidEmailAddressException;
 import com.biit.server.logger.EmailServiceLogger;
+import com.biit.utils.file.FileReader;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
+import java.io.FileNotFoundException;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Objects;
 
 @Service
 public class ServerEmailService {
+
+    private static final String USER_ACCESS_EMAIL_TEMPLATE = "email-templates/cauldron.html";
+
+    private static final String EMAIL_TITLE_TAG = "EMAIL:TITLE";
+    private static final String EMAIL_SUBTITLE_TAG = "EMAIL:SUBTITLE";
+    private static final String EMAIL_BODY_TAG = "EMAIL:BODY";
+    private static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
 
     @Value("${mail.server.smtp.server:#{null}}")
     private String smtpServer;
@@ -44,20 +54,24 @@ public class ServerEmailService {
 
     private final MessageSource messageSource;
 
+    private final Locale locale = Locale.ENGLISH;
+
     public ServerEmailService(EmailSendPool emailSendPool, MessageSource messageSource) {
         this.emailSendPool = emailSendPool;
         this.messageSource = messageSource;
     }
 
 
-    public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException {
+    public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException, FileNotFoundException {
         if (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
+                final String emailTemplate = populatePasswordRecoveryEmailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
+                        locale);
                 SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
                         mailCopy != null ? Collections.singletonList(mailCopy) : null,
-                        messageSource.getMessage("user.access.mail.subject", null, Locale.US),
-                        null,
-                        messageSource.getMessage("user.access.mail.body", new String[]{email, applicationName, ip}, Locale.US));
+                        messageSource.getMessage("user.access.mail.subject", null, locale),
+                        emailTemplate,
+                        messageSource.getMessage("user.access.mail.text", new String[]{email, applicationName, ip}, locale));
                 EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
                 EmailServiceLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
@@ -67,5 +81,12 @@ public class ServerEmailService {
             }
             emailSendPool.addElement(email, ip);
         }
+    }
+
+    private String populatePasswordRecoveryEmailFields(String html, Locale locale) {
+        return html.replace(EMAIL_TITLE_TAG, messageSource.getMessage("user.access.mail.title", null, locale))
+                .replace(EMAIL_SUBTITLE_TAG, messageSource.getMessage("user.access.mail.subtitle", null, locale))
+                .replace(EMAIL_BODY_TAG, messageSource.getMessage("user.access.mail.body", null, locale))
+                .replace(EMAIL_FOOTER_TAG, messageSource.getMessage("user.access.mail.footer", null, locale));
     }
 }
