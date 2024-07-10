@@ -57,7 +57,7 @@ public class ServerEmailService {
                         mailCopy != null ? Collections.singletonList(mailCopy) : null,
                         messageSource.getMessage("user.access.mail.subject", null, Locale.US),
                         null,
-                        messageSource.getMessage("user.access.mail.body", null, Locale.US));
+                        messageSource.getMessage("user.access.mail.body", new String[]{email, applicationName, ip}, Locale.US));
                 EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
                 EmailServiceLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
