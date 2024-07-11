@@ -9,7 +9,7 @@
     <parent>
         <groupId>com.biit</groupId>
         <artifactId>rest-server</artifactId>
-        <version>0.3.82-SNAPSHOT</version>
+        <version>0.3.83-SNAPSHOT</version>
     </parent>
 
     <properties>
