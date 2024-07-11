@@ -66,7 +66,7 @@ public class ServerEmailService {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populatePasswordRecoveryEmailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
                         locale);
-                sendTemplate(email, getMessage("user.access.mail.subject", null, locale),
+                sendTemplate(email, getMessage("user.access.mail.subject", new String[]{email, applicationName, ip}, locale),
                         emailTemplate, getMessage("user.access.mail.text", new String[]{email, applicationName, ip}, locale));
                 EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
