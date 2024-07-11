@@ -65,8 +65,8 @@ public class ServerEmailService {
         if (email != null && emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populatePasswordRecoveryEmailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
-                        locale);
-                sendTemplate(email, getMessage("user.access.mail.subject", new String[]{email, applicationName, ip}, locale),
+                        new String[]{email, applicationName, ip}, locale);
+                sendTemplate(email, getMessage("user.access.mail.subject", null, locale),
                         emailTemplate, getMessage("user.access.mail.text", new String[]{email, applicationName, ip}, locale));
                 EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
@@ -95,10 +95,10 @@ public class ServerEmailService {
     }
 
 
-    private String populatePasswordRecoveryEmailFields(String html, Locale locale) {
+    private String populatePasswordRecoveryEmailFields(String html, Object[] args, Locale locale) {
         return html.replace(EMAIL_TITLE_TAG, getMessage("user.access.mail.title", null, locale))
                 .replace(EMAIL_SUBTITLE_TAG, getMessage("user.access.mail.subtitle", null, locale))
-                .replace(EMAIL_BODY_TAG, getMessage("user.access.mail.body", null, locale))
+                .replace(EMAIL_BODY_TAG, getMessage("user.access.mail.body", args, locale))
                 .replace(EMAIL_FOOTER_TAG, getMessage("user.access.mail.footer", null, locale));
     }
 
