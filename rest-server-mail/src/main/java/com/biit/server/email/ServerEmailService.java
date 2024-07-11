@@ -75,7 +75,7 @@ public class ServerEmailService {
                         smtpServer, emailUser, mailAccessAccountEnabled);
                 throw new EmailNotSentException("Email settings not set. Emails will be ignored.");
             }
-            emailSendPool.addElement(email, ip);
+            emailSendPool.addElement(ip, email);
         }
     }
 
