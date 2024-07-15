@@ -167,8 +167,8 @@ public class AuthApi {
         } catch (BadCredentialsException ex) {
             RestServerLogger.warning(this.getClass(), "Invalid credentials set from ip '" + ip + "'!");
 
-            //Create a default user if no user exists. Needed when database is encrypted.
-            if (userServices.get(0).count() == 0) {
+            //Create a default user if no user exists. Needed when the database is encrypted.
+            if (!userServices.isEmpty() && userServices.get(0).count() == 0) {
                 RestServerLogger.info(this.getClass(), "Creating default user '" + request.getUsername() + "'.");
                 final IAuthenticatedUser user = userServices.get(0).create(
                         new CreateUserRequest(request.getUsername(), request.getPassword(), "ROLE_ADMIN"), null);
@@ -179,6 +179,8 @@ public class AuthApi {
                 headers.add(HttpHeaders.EXPIRES, String.valueOf(jwtExpiration));
                 headers.add(HttpHeaders.AUTHORIZATION, jwtToken);
                 return new ResponseEntity<>(user, headers, HttpStatus.CREATED);
+            } else if (userServices.isEmpty()) {
+                throw new RuntimeException("No user service defined. Are you importing the bean correctly?");
             }
             bruteForceService.loginFailed(ip);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
