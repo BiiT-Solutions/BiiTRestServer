@@ -62,7 +62,7 @@ public class ServerEmailService {
 
 
     public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException, FileNotFoundException {
-        if (email != null && emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))) {
+        if (email != null && (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email)))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populateUserAccessMailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
                         new String[]{email, applicationName, ip}, locale);
