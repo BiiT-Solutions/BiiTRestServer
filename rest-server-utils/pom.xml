@@ -11,7 +11,7 @@
     <parent>
         <groupId>com.biit</groupId>
         <artifactId>rest-server</artifactId>
-        <version>0.3.87</version>
+        <version>0.3.88-SNAPSHOT</version>
     </parent>
 
     <properties>
