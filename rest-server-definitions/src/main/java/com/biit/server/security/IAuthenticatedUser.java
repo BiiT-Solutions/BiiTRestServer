@@ -6,7 +6,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 
 public interface IAuthenticatedUser extends UserDetails {
-    // private final static Collection<? extends GrantedAuthority> ROLES = Collections.singleton(new SimpleGrantedAuthority("ROLE_USER"));
     Collection<? extends GrantedAuthority> getAuthorities();
 
     String getUID();
@@ -24,4 +23,6 @@ public interface IAuthenticatedUser extends UserDetails {
     String getName();
 
     String getLastname();
+
+    boolean isAccountExpired();
 }

@@ -15,7 +15,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     private String mobilePhone;
     @JsonIgnore
     private Collection<? extends GrantedAuthority> authorities;
-
+    private boolean accountExpired = false;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -69,6 +69,15 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     @Override
     public String getLastname() {
         return lastname;
+    }
+
+    public void setAccountExpired(boolean accountExpired) {
+        this.accountExpired = accountExpired;
+    }
+
+    @Override
+    public boolean isAccountExpired() {
+        return accountExpired;
     }
 
     public void setLastname(String lastname) {

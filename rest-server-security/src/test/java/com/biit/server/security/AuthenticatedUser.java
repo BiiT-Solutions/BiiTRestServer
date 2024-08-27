@@ -70,6 +70,11 @@ public class AuthenticatedUser implements IAuthenticatedUser {
         return lastname;
     }
 
+    @Override
+    public boolean isAccountExpired() {
+        return false;
+    }
+
     public void setLastname(String lastname) {
         this.lastname = lastname;
     }

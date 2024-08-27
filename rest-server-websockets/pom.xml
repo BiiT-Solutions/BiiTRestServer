@@ -64,7 +64,7 @@
         <dependency>
             <groupId>com.biit</groupId>
             <artifactId>rest-server-security-client</artifactId>
-            <version>0.3.38</version>
+            <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
