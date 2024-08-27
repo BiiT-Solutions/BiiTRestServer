@@ -3,6 +3,7 @@ package com.biit.server.security;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 
 public class AuthenticatedUser implements IAuthenticatedUser {
@@ -73,6 +74,11 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     @Override
     public boolean isAccountExpired() {
         return false;
+    }
+
+    @Override
+    public LocalDateTime getAccountExpirationTime() {
+        return LocalDateTime.now().plusHours(1);
     }
 
     public void setLastname(String lastname) {

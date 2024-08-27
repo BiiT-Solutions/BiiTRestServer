@@ -4,6 +4,7 @@ import com.biit.server.security.IAuthenticatedUser;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 
 public class AuthenticatedUser implements IAuthenticatedUser {
@@ -79,6 +80,12 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     public boolean isAccountExpired() {
         return accountExpired;
     }
+
+    @Override
+    public LocalDateTime getAccountExpirationTime() {
+        return LocalDateTime.now().plusHours(1);
+    }
+
 
     public void setLastname(String lastname) {
         this.lastname = lastname;

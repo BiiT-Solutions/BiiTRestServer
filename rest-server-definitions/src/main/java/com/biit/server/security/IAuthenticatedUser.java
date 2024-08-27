@@ -3,6 +3,7 @@ package com.biit.server.security;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 
 public interface IAuthenticatedUser extends UserDetails {
@@ -25,4 +26,6 @@ public interface IAuthenticatedUser extends UserDetails {
     String getLastname();
 
     boolean isAccountExpired();
+
+    LocalDateTime getAccountExpirationTime();
 }

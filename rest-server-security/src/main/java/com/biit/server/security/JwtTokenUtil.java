@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 
 import static java.lang.String.format;
@@ -63,15 +65,18 @@ public class JwtTokenUtil {
     }
 
     public String generateAccessToken(IAuthenticatedUser user, String userIp) {
-        return generateAccessToken(user.getUID(), user.getUsername(), userIp);
+        return generateAccessToken(user.getUID(), user.getUsername(), user.getAccountExpirationTime(), userIp);
     }
 
-    public String generateAccessToken(String uid, String username, String ip) {
+    public String generateAccessToken(String uid, String username, LocalDateTime accountExpiration, String ip) {
         return Jwts.builder()
                 .setSubject(format("%s,%s,%s,%s,%s", uid, username, jwtApplication, ip, networkController.getHostMac()))
                 .setIssuer(JWT_ISSUER)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration)) // 1 week
+                .setExpiration(new Date(accountExpiration == null ? System.currentTimeMillis() + jwtExpiration // 1 week
+                        //Or when the account expires if less than one week.
+                        : Math.min(Date.from(accountExpiration.atZone(ZoneId.systemDefault()).toInstant()).getTime(),
+                        System.currentTimeMillis() + jwtExpiration)))
                 .signWith(SignatureAlgorithm.HS512, jwtSecret)
                 .compact();
     }
