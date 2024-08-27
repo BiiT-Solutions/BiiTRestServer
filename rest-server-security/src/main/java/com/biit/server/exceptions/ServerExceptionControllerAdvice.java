@@ -156,6 +156,12 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         return new ResponseEntity<>(new ErrorMessage("You are not allowed to perform this action!", ex), HttpStatus.FORBIDDEN);
     }
 
+    @ExceptionHandler(UserExpiredException.class)
+    public ResponseEntity<Object> userExpiredException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorMessage("User account has expired!", ex), HttpStatus.LOCKED);
+    }
+
     private String getStacktrace(Throwable e) {
         try {
             final StringWriter sw = new StringWriter();

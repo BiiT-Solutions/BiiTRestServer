@@ -7,6 +7,7 @@ import com.biit.messagebird.exceptions.MessageTooLongException;
 import com.biit.rest.exceptions.EmptyResultException;
 import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.InvalidRequestException;
+import com.biit.server.exceptions.UserExpiredException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
@@ -26,6 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AccountExpiredException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -41,6 +43,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
@@ -123,46 +126,57 @@ public class AuthApi {
             //We verify the provided credentials using the authentication manager
             RestServerLogger.debug(this.getClass(), "Trying to log in with '" + request.getUsername() + "' with salt '"
                     + bcryptSalt + "'.");
-            final Authentication authenticate = authenticationManager
-                    .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), bcryptSalt + request.getPassword()));
-            RestServerLogger.debug(this.getClass(), "User '" + request.getUsername() + "' authenticated.");
 
             try {
-                final IAuthenticatedUser user = userServices.get(0).findByUsername(authenticate.getName()).orElseThrow(() ->
-                        new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
-                bruteForceService.loginSucceeded(ip);
-                RestServerLogger.debug(this.getClass(), "User '" + authenticate.getName() + "' found!.");
+                final Authentication authenticate = authenticationManager
+                        .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), bcryptSalt + request.getPassword()));
+                RestServerLogger.debug(this.getClass(), "User '" + request.getUsername() + "' authenticated.");
 
-                //We generate the JWT token and return it as a response header along with the user identity information in the response body.
-                if (!userGuardEnabled) {
-                    try {
-                        return ResponseEntity.ok()
-                                .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))
-                                .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
-                    } finally {
+                try {
+                    final IAuthenticatedUser user = userServices.get(0).findByUsername(authenticate.getName()).orElseThrow(() ->
+                            new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
+
+                    //The Account has expired.
+                    if (user.getAccountExpirationTime() != null && LocalDateTime.now().isAfter(user.getAccountExpirationTime())) {
+                        throw new UserExpiredException(this.getClass(), "User account has expired!");
+                    }
+
+                    bruteForceService.loginSucceeded(ip);
+                    RestServerLogger.debug(this.getClass(), "User '" + authenticate.getName() + "' found!.");
+
+                    //We generate the JWT token and return it as a response header along with the user identity information in the response body.
+                    if (!userGuardEnabled) {
                         try {
-                            serverEmailService.sendAccessAccount(user.getEmailAddress(), ip);
-                        } catch (EmailNotSentException e) {
-                            RestServerLogger.severe(this.getClass(), e.getMessage());
-                        } catch (Exception e) {
-                            RestServerLogger.errorMessage(this.getClass(), e);
+                            return ResponseEntity.ok()
+                                    .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))
+                                    .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
+                        } finally {
+                            try {
+                                serverEmailService.sendAccessAccount(user.getEmailAddress(), ip);
+                            } catch (EmailNotSentException e) {
+                                RestServerLogger.severe(this.getClass(), e.getMessage());
+                            } catch (Exception e) {
+                                RestServerLogger.errorMessage(this.getClass(), e);
+                            }
+                        }
+                    } else {
+                        //If User Guard is enabled, authorization token only sent after completing the 2FA.
+                        try {
+                            messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
+                                    userGuardProvider.getGuardCodeByUser(user).getUserCode()));
+                            return ResponseEntity.accepted()
+                                    .body(user);
+                        } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException
+                                 | NullPointerException e) {
+                            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
                         }
                     }
-                } else {
-                    //If User Guard is enabled, authorization token only sent after completing the 2FA.
-                    try {
-                        messageBirdClient.sendSmsMessage(user.getMobilePhone(), String.format(userGuardMessage,
-                                userGuardProvider.getGuardCodeByUser(user).getUserCode()));
-                        return ResponseEntity.accepted()
-                                .body(user);
-                    } catch (MessageTooLongException | InvalidSmsReceiverException | EmptyResultException
-                             | NullPointerException e) {
-                        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-                    }
+                } catch (UsernameNotFoundException e) {
+                    RestServerLogger.warning(this.getClass(), "User '" + authenticate.getName() + "' does not exist!.");
+                    throw e;
                 }
-            } catch (UsernameNotFoundException e) {
-                RestServerLogger.warning(this.getClass(), "User '" + authenticate.getName() + "' does not exist!.");
-                throw e;
+            } catch (AccountExpiredException e) {
+                throw new UserExpiredException(this.getClass(), "User account has expired!", e);
             }
         } catch (BadCredentialsException ex) {
             RestServerLogger.warning(this.getClass(), "Invalid credentials set from ip '" + ip + "'!");
