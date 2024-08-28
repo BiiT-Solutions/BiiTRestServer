@@ -23,6 +23,7 @@ public class ServerEmailService {
     protected static final String EMAIL_TITLE_TAG = "EMAIL:TITLE";
     protected static final String EMAIL_SUBTITLE_TAG = "EMAIL:SUBTITLE";
     protected static final String EMAIL_BODY_TAG = "EMAIL:BODY";
+    protected static final String EMAIL_SECOND_PARAGRAPH = "EMAIL:BODY2";
     protected static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
 
     @Value("${mail.server.smtp.server:#{null}}")
@@ -99,6 +100,7 @@ public class ServerEmailService {
         return html.replace(EMAIL_TITLE_TAG, getMessage("user.access.mail.title", null, locale))
                 .replace(EMAIL_SUBTITLE_TAG, getMessage("user.access.mail.subtitle", null, locale))
                 .replace(EMAIL_BODY_TAG, getMessage("user.access.mail.body", args, locale))
+                .replace(EMAIL_SECOND_PARAGRAPH, getMessage("user.access.mail.body.second.paragraph", args, locale))
                 .replace(EMAIL_FOOTER_TAG, getMessage("user.access.mail.footer", null, locale));
     }
 
