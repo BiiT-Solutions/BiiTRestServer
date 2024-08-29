@@ -22,8 +22,8 @@ public class ServerEmailService {
 
     protected static final String EMAIL_TITLE_TAG = "EMAIL:TITLE";
     protected static final String EMAIL_SUBTITLE_TAG = "EMAIL:SUBTITLE";
-    protected static final String EMAIL_BODY_TAG = "EMAIL:BODY";
-    protected static final String EMAIL_SECOND_PARAGRAPH = "EMAIL:BODY2";
+    protected static final String EMAIL_BODY_TAG = "EMAIL:PARAGRAPH_1";
+    protected static final String EMAIL_SECOND_PARAGRAPH = "EMAIL:PARAGRAPH_2";
     protected static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
 
     @Value("${mail.server.smtp.server:#{null}}")
