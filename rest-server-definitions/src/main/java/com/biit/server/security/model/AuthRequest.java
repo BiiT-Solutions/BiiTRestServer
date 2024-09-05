@@ -16,7 +16,10 @@ public class AuthRequest {
 
 
     public String getUsername() {
-        return username;
+        if (username == null) {
+            return null;
+        }
+        return username.trim();
     }
 
     public void setUsername(String username) {
@@ -24,7 +27,10 @@ public class AuthRequest {
     }
 
     public String getPassword() {
-        return password;
+        if (password == null) {
+            return null;
+        }
+        return password.trim();
     }
 
     public void setPassword(String password) {
