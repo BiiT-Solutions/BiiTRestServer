@@ -162,7 +162,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     @Test(dependsOnMethods = "testJwt")
     public void testRegisterSuccess() throws Exception {
         CreateUserRequest goodRequest = new CreateUserRequest();
-        goodRequest.setUsername(String.format(USER_NAME + " A", System.currentTimeMillis()));
+        goodRequest.setUsername(String.format(USER_NAME + "_A", System.currentTimeMillis()));
         goodRequest.setFirstname(USER_FIRST_NAME);
         goodRequest.setLastname(USER_LAST_NAME);
         goodRequest.setUniqueId(USER_UNIQUE_ID);

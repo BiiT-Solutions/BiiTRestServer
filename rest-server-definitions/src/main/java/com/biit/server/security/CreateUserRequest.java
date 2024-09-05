@@ -1,5 +1,7 @@
 package com.biit.server.security;
 
+import com.biit.server.security.exceptions.InvalidUserException;
+
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -28,7 +30,14 @@ public class CreateUserRequest {
     }
 
     public String getUsername() {
-        return username;
+        if (username == null) {
+            return null;
+        }
+        //Not allowing white spaces on the username.
+        if (username.trim().contains(" ")) {
+            throw new InvalidUserException(this.getClass(), "Username cannot have white spaces!");
+        }
+        return username.trim();
     }
 
     public void setUsername(String username) {
