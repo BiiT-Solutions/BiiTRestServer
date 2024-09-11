@@ -1,7 +1,5 @@
 package com.biit.server.exceptions;
 
-import org.modelmapper.spi.ErrorMessage;
-
 import java.io.Serial;
 import java.io.Serializable;
 
@@ -42,20 +40,6 @@ public class ErrorResponse implements Serializable {
             return message.replaceAll(" ", "_").toLowerCase();
         }
         return null;
-    }
-
-    @Override
-    public int hashCode() {
-        return this.message.hashCode();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof ErrorMessage e)) {
-            return false;
-        } else {
-            return this.message.equals(e.getMessage()) && this.cause.equals(e.getCause());
-        }
     }
 
     @Override
