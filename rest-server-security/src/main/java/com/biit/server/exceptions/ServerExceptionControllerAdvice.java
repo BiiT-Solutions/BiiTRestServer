@@ -2,6 +2,7 @@ package com.biit.server.exceptions;
 
 import com.biit.server.logger.RestServerExceptionLogger;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
+import com.biit.server.security.rest.exceptions.InvalidPasswordException;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,6 +38,12 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     public ResponseEntity<Object> handleNullPointer(NullPointerException ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorResponse("INTERNAL_SERVER_ERROR", ex), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ResponseEntity<Object> invalidPasswordException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse("User not found for provided credentials", "invalid_credentials"), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
