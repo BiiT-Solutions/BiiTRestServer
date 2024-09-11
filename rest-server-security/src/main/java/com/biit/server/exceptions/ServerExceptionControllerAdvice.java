@@ -4,7 +4,6 @@ import com.biit.server.logger.RestServerExceptionLogger;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.exception.ConstraintViolationException;
-import org.modelmapper.spi.ErrorMessage;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -31,19 +30,19 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
             HttpMessageNotReadableException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("MESSAGE_NOT_READABLE", ex), HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(new ErrorResponse("MESSAGE_NOT_READABLE", ex), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(NullPointerException.class)
     public ResponseEntity<Object> handleNullPointer(NullPointerException ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("INTERNAL_SERVER_ERROR", ex), HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ErrorResponse("INTERNAL_SERVER_ERROR", ex), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleIllegalArgumentException(IllegalArgumentException ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("BAD_REQUEST", ex), HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(new ErrorResponse("BAD_REQUEST", ex), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(InvalidParameterException.class)
@@ -55,13 +54,13 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Object> unknownException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("INTERNAL_SERVER_ERROR", ex), HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ErrorResponse("INTERNAL_SERVER_ERROR", ex), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<Object> badRequestException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("BAD_REQUEST", ex), HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(new ErrorResponse("BAD_REQUEST", ex), HttpStatus.BAD_REQUEST);
     }
 
     @Override
@@ -69,13 +68,13 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
             HttpRequestMethodNotSupportedException ex, HttpHeaders headers, HttpStatusCode status,
             WebRequest request) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("METHOD_NOT_ALLOWED", ex), HttpStatus.METHOD_NOT_ALLOWED);
+        return new ResponseEntity<>(new ErrorResponse("METHOD_NOT_ALLOWED", ex), HttpStatus.METHOD_NOT_ALLOWED);
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Object> passwordNotAdded(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("METHOD_NOT_ALLOWED", ex), HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(new ErrorResponse("METHOD_NOT_ALLOWED", ex), HttpStatus.UNAUTHORIZED);
     }
 
     @Override
@@ -83,37 +82,37 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
             HttpMediaTypeNotSupportedException ex, HttpHeaders headers, HttpStatusCode status,
             WebRequest request) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("UNSUPPORTED_MEDIA_TYPE", ex), HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        return new ResponseEntity<>(new ErrorResponse("UNSUPPORTED_MEDIA_TYPE", ex), HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Object> accessDeniedException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(new ErrorResponse("ACCESS_DENIED", ex), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(UserBlockedException.class)
     public ResponseEntity<Object> userBlockedException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(new ErrorResponse("USER_BLOCKED", ex), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(InvalidIpException.class)
     public ResponseEntity<Object> invalidIpException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(new ErrorResponse("IP_BLOCKED", ex), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(InvalidMacException.class)
     public ResponseEntity<Object> invalidMacException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(new ErrorResponse("MAC_BLOCKED", ex), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity<Object> invalidRequestException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage("INVALID REQUEST", ex), HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(new ErrorResponse("INVALID REQUEST", ex), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(InvalidJwtException.class)
@@ -127,7 +126,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(MethodNotAllowedException.class)
     public ResponseEntity<Object> methodNotAllowedException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), HttpStatus.METHOD_NOT_ALLOWED);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "method_not_allowed", ex), HttpStatus.METHOD_NOT_ALLOWED);
     }
 
     @ExceptionHandler(RevokedJwtException.class)
@@ -135,7 +134,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         final HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.set(REVOCATION_HEADER, "true");
-        return new ResponseEntity<>(new ErrorMessage(ex.getMessage()), responseHeaders, HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "jwt_revoked", ex), responseHeaders, HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -143,23 +142,23 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         if (ExceptionUtils.indexOfThrowable(ex, ConstraintViolationException.class) != -1) {
             // exception is or has a cause of type ConstraintViolationException.class
-            return new ResponseEntity<>(new ErrorMessage("[" + CustomErrorCodes.CONSTRAINT_VIOLATION.getCode()
+            return new ResponseEntity<>(new ErrorResponse("[" + CustomErrorCodes.CONSTRAINT_VIOLATION.getCode()
                     + "] Database constraint Error: Duplicate key value violates unique constraint.", ex),
                     HttpStatus.CONFLICT);
         }
-        return new ResponseEntity<>(new ErrorMessage(ex.getMessage(), ex), HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "database_integrity_violation", ex), HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @ExceptionHandler(ActionNotAllowedException.class)
     public ResponseEntity<Object> actionNotAllowedException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
-        return new ResponseEntity<>(new ErrorMessage("You are not allowed to perform this action!", ex), HttpStatus.FORBIDDEN);
+        return new ResponseEntity<>(new ErrorResponse("You are not allowed to perform this action!", "action_not_allowed", ex), HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(UserExpiredException.class)
     public ResponseEntity<Object> userExpiredException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
-        return new ResponseEntity<>(new ErrorMessage("User account has expired!", ex), HttpStatus.LOCKED);
+        return new ResponseEntity<>(new ErrorResponse("User account has expired!", "user_expired", ex), HttpStatus.LOCKED);
     }
 
     private String getStacktrace(Throwable e) {
