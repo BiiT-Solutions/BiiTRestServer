@@ -11,7 +11,11 @@ public class ErrorResponse implements Serializable {
     private final String code;
 
     public ErrorResponse(String message) {
-        this(message, null);
+        this(message, null, null);
+    }
+
+    public ErrorResponse(String message, String code) {
+        this(message, code, null);
     }
 
     public ErrorResponse(String message, Throwable cause) {
