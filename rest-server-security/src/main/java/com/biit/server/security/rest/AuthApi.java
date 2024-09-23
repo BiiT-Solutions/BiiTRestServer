@@ -76,7 +76,7 @@ public class AuthApi {
 
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> userServices,
-                   UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
+                   @Autowired(required = false) UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled:false}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
                    NetworkController networkController, ServerEmailService serverEmailService) {
@@ -145,7 +145,7 @@ public class AuthApi {
                     RestServerLogger.debug(this.getClass(), "User '" + authenticate.getName() + "' found!.");
 
                     //We generate the JWT token and return it as a response header along with the user identity information in the response body.
-                    if (!userGuardEnabled) {
+                    if (!userGuardEnabled || userGuardProvider == null) {
                         try {
                             return ResponseEntity.ok()
                                     .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))

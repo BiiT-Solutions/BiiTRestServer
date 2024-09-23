@@ -7,6 +7,7 @@ import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.persistence.UserGuardCodeRepository;
 import com.biit.server.security.userguard.UserGuardCode;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +28,8 @@ public class UserGuardProvider {
 
     private final long expirationTime;
 
-    public UserGuardProvider(UserGuardCodeRepository userGuardCodeRepository, List<IAuthenticatedUserProvider> authenticatedUserProviders,
+    public UserGuardProvider(@Autowired(required = false) UserGuardCodeRepository userGuardCodeRepository,
+                             List<IAuthenticatedUserProvider> authenticatedUserProviders,
                              @Value("${userguard.expiration:" + UserGuardCode.DEFAULT_EXPIRATION_TIME + "}") String expirationTime) {
         this.userGuardCodeRepository = userGuardCodeRepository;
         this.authenticatedUserProviders = authenticatedUserProviders;
@@ -75,6 +77,9 @@ public class UserGuardProvider {
     }
 
     public UserGuardCode getGuardCodeByUser(IAuthenticatedUser authenticatedUser) {
+        if (userGuardCodeRepository == null) {
+            return null;
+        }
         userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
         if (authenticatedUser == null) {
             return null;
@@ -100,6 +105,9 @@ public class UserGuardProvider {
     }
 
     public UserGuardCode getUserGuard(String guardCode) {
+        if (userGuardCodeRepository == null) {
+            return null;
+        }
         userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
         return userGuardCodeRepository.findByUserCode(guardCode);
     }
