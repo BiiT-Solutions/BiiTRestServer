@@ -78,7 +78,7 @@ public abstract class CrudController<ENTITY extends CreatedElement, DTO extends 
     }
 
     public List<DTO> get() {
-        return convertAll(getProvider().findByCreatedBy());
+        return convertAll(getProvider().findAll());
     }
 
     public void deleteById(Long id) {

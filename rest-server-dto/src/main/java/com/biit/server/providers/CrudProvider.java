@@ -31,10 +31,6 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
         return repository.findById(id);
     }
 
-    public List<ENTITY> findByCreatedBy() {
-        return repository.findAll();
-    }
-
     public List<ENTITY> getAll() {
         return repository.findAll();
     }
