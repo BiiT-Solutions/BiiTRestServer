@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>rest-server</artifactId>
     <packaging>pom</packaging>
-    <version>0.4.19-SNAPSHOT</version>
+    <version>0.4.19</version>
     <name>Rest Server</name>
     <description>Rest Server based on Spring Boot</description>
 
@@ -42,7 +42,7 @@
     <scm>
         <connection>scm:git:git.biit-solutions.com:Java/BiiTRestServer.git</connection>
         <developerConnection>scm:git:git.biit-solutions.com:Java/BiiTRestServer.git</developerConnection>
-        <tag>rest-server</tag>
+        <tag>rest-server-0.4.19</tag>
     </scm>
 
     <build>
