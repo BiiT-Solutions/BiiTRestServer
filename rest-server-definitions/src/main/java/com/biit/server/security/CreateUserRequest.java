@@ -9,6 +9,7 @@ import java.util.Set;
 public class CreateUserRequest {
     private String uniqueId;
     private String username;
+    private String email;
     private String firstname;
     private String lastname;
     private String password;
@@ -19,15 +20,16 @@ public class CreateUserRequest {
     }
 
     public CreateUserRequest(String username, String password, String... authorities) {
-        this(username, "", "", password, authorities);
+        this(username, null, "", "", password, authorities);
     }
 
-    public CreateUserRequest(String username, String firstname, String lastname, String password, String... authorities) {
+    public CreateUserRequest(String username, String email, String firstname, String lastname, String password, String... authorities) {
         this();
         setUsername(username);
         setFirstname(firstname);
         setLastname(lastname);
         setPassword(password);
+        setEmail(email);
         final Set<String> authoritiesAsSet = new HashSet<>();
         Collections.addAll(authoritiesAsSet, authorities);
         setAuthorities(authoritiesAsSet);
@@ -98,5 +100,13 @@ public class CreateUserRequest {
 
     public void setAuthorities(Set<String> authorities) {
         this.authorities = authorities;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
