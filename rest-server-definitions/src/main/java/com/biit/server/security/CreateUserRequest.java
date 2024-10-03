@@ -31,7 +31,9 @@ public class CreateUserRequest {
         setPassword(password);
         setEmail(email);
         final Set<String> authoritiesAsSet = new HashSet<>();
-        Collections.addAll(authoritiesAsSet, authorities);
+        if (authorities != null) {
+            Collections.addAll(authoritiesAsSet, authorities);
+        }
         setAuthorities(authoritiesAsSet);
     }
 
