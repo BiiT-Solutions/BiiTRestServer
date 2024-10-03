@@ -15,14 +15,18 @@ public class CreateUserRequest {
     private Set<String> authorities;
 
     public CreateUserRequest() {
-
+        super();
     }
 
     public CreateUserRequest(String username, String password, String... authorities) {
+        this(username, "", "", password, authorities);
+    }
+
+    public CreateUserRequest(String username, String firstname, String lastname, String password, String... authorities) {
         this();
-        setFirstname("");
-        setLastname("");
         setUsername(username);
+        setFirstname(firstname);
+        setLastname(lastname);
         setPassword(password);
         final Set<String> authoritiesAsSet = new HashSet<>();
         Collections.addAll(authoritiesAsSet, authorities);
