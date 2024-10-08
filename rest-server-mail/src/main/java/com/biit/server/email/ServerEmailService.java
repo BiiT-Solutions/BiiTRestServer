@@ -5,6 +5,7 @@ import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.logger.mail.exceptions.InvalidEmailAddressException;
 import com.biit.server.logger.EmailServiceLogger;
 import com.biit.utils.file.FileReader;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
@@ -56,14 +57,14 @@ public class ServerEmailService {
 
     private final Locale locale = Locale.ENGLISH;
 
-    public ServerEmailService(EmailSendPool emailSendPool, MessageSource messageSource) {
+    public ServerEmailService(@Autowired(required = false) EmailSendPool emailSendPool, MessageSource messageSource) {
         this.emailSendPool = emailSendPool;
         this.messageSource = messageSource;
     }
 
 
     public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException, FileNotFoundException {
-        if (email != null && (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email)))) {
+        if (email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populateUserAccessMailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
                         new String[]{email, applicationName, ip}, locale);
@@ -76,7 +77,9 @@ public class ServerEmailService {
                         smtpServer, emailUser, mailAccessAccountEnabled);
                 throw new EmailNotSentException("Email settings not set. Emails will be ignored.");
             }
-            emailSendPool.addElement(ip, email);
+            if (emailSendPool != null) {
+                emailSendPool.addElement(ip, email);
+            }
         }
     }
 
