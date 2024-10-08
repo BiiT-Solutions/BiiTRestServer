@@ -5,7 +5,6 @@ import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.logger.mail.exceptions.InvalidEmailAddressException;
 import com.biit.server.logger.EmailServiceLogger;
 import com.biit.utils.file.FileReader;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
@@ -15,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class ServerEmailService {
@@ -57,8 +57,8 @@ public class ServerEmailService {
 
     private final Locale locale = Locale.ENGLISH;
 
-    public ServerEmailService(@Autowired(required = false) EmailSendPool emailSendPool, MessageSource messageSource) {
-        this.emailSendPool = emailSendPool;
+    public ServerEmailService(Optional<EmailSendPool> emailSendPool, MessageSource messageSource) {
+        this.emailSendPool = emailSendPool.orElse(null);
         this.messageSource = messageSource;
     }
 
