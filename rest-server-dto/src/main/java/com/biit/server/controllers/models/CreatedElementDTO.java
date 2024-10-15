@@ -1,10 +1,15 @@
 package com.biit.server.controllers.models;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
 //Implements serializable that is needed for using Cache.
 public class CreatedElementDTO implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = -5272505859226295022L;
+
     private LocalDateTime createdAt;
 
     private String createdBy;
@@ -31,8 +36,16 @@ public class CreatedElementDTO implements Serializable {
         this.createdBy = createdBy;
     }
 
+    public void setCreatedAt() {
+        this.createdAt = LocalDateTime.now();
+    }
+
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void setUpdatedAt() {
+        this.updatedAt = LocalDateTime.now();
     }
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
