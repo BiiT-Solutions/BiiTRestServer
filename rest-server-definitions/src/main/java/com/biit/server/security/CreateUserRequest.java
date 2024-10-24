@@ -1,6 +1,7 @@
 package com.biit.server.security;
 
 import com.biit.server.security.exceptions.InvalidUserException;
+import com.fasterxml.jackson.annotation.JsonAlias;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -10,7 +11,9 @@ public class CreateUserRequest {
     private String uniqueId;
     private String username;
     private String email;
+    @JsonAlias({ "firstname", "name" })
     private String firstname;
+    @JsonAlias({ "lastname", "familyName", "surname" })
     private String lastname;
     private String password;
     private Set<String> authorities;
