@@ -18,4 +18,10 @@ public class DummyApi {
     public void healthCheck(HttpServletRequest httpRequest) {
 
     }
+
+    @GetMapping(value = "/password/test")
+    @ResponseStatus(HttpStatus.OK)
+    public void passwordProtected(HttpServletRequest httpRequest) {
+
+    }
 }

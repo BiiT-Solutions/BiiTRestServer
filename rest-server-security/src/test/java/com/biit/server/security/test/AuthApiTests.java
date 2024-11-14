@@ -31,6 +31,7 @@ import java.io.IOException;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -158,6 +159,33 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andReturn();
     }
+
+
+    @Test
+    public void testPasswordAccess() throws Exception {
+        //Check without Password returns 401.
+        this.mockMvc
+                .perform(get("/dummy/password/test").contentType(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andReturn();
+
+        //With Password must return 200.
+        this.mockMvc
+                .perform(get("/dummy/password/test").contentType(MediaType.APPLICATION_JSON)
+                        .with(httpBasic(USER_NAME, USER_PASSWORD))
+                )
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
+
+        //Incorrect Password must return 401.
+        this.mockMvc
+                .perform(get("/dummy/password/test").contentType(MediaType.APPLICATION_JSON)
+                        .with(httpBasic(USER_NAME, USER_PASSWORD + "_wrong"))
+                )
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andReturn();
+    }
+
 
     @Test(dependsOnMethods = "testJwt")
     public void testRegisterSuccess() throws Exception {

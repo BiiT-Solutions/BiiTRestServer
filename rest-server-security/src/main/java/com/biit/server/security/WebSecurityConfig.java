@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -34,7 +35,10 @@ import java.util.List;
         securedEnabled = true,
         jsr250Enabled = true
 )
+@Order(1)
 public class WebSecurityConfig implements WebMvcConfigurer {
+    private static final String PASSWORD_PROTECTED_ENDPOINTS = "/*/password/**";
+
     private static final List<String> AUTH_WHITELIST = Arrays.asList(
             // -- Swagger v3
             "/v3/api-docs/**", "/swagger-ui/**",
@@ -43,7 +47,8 @@ public class WebSecurityConfig implements WebMvcConfigurer {
             "/info/**",
             //"/api/public/**",
             //"/auth/public/**",
-            "/*/public/**"
+            "/*/public/**",
+            PASSWORD_PROTECTED_ENDPOINTS
             //h2 console
             //"/h2-console"
     );
@@ -96,12 +101,13 @@ public class WebSecurityConfig implements WebMvcConfigurer {
                                     response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
                                 })
                 )
-                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests((requests) -> requests
                         .requestMatchers(generateWhiteList()).permitAll()
-                        .anyRequest().authenticated());
+                        .anyRequest().authenticated())
+                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
+
 
     private String[] generateWhiteList() {
         final List<String> whiteList = new ArrayList<>(AUTH_WHITELIST);

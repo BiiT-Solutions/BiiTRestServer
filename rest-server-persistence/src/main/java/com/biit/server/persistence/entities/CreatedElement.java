@@ -11,10 +11,15 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.data.annotation.Version;
 
+import java.io.Serial;
 import java.time.LocalDateTime;
 
 @MappedSuperclass
 public abstract class CreatedElement extends StorableObject {
+
+    @Serial
+    private static final long serialVersionUID = 608109505805150509L;
+
     protected static final int MAX_UNIQUE_COLUMN_LENGTH = 190;
 
     @CreationTimestamp

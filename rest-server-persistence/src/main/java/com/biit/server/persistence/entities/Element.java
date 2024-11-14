@@ -2,10 +2,14 @@ package com.biit.server.persistence.entities;
 
 import jakarta.persistence.MappedSuperclass;
 
+import java.io.Serial;
 import java.util.Objects;
 
 @MappedSuperclass
 public abstract class Element<KEY> extends CreatedElement {
+
+    @Serial
+    private static final long serialVersionUID = -3310857387118066743L;
 
     public abstract KEY getId();
 
