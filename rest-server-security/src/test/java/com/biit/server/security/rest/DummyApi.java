@@ -19,7 +19,7 @@ public class DummyApi {
 
     }
 
-    @GetMapping(value = "/password/test")
+    @GetMapping(value = "/basic-auth/test")
     @ResponseStatus(HttpStatus.OK)
     public void passwordProtected(HttpServletRequest httpRequest) {
 

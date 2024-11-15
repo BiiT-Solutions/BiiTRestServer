@@ -165,13 +165,13 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     public void testPasswordAccess() throws Exception {
         //Check without Password returns 401.
         this.mockMvc
-                .perform(get("/dummy/password/test").contentType(MediaType.APPLICATION_JSON))
+                .perform(get("/dummy/basic-auth/test").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andReturn();
 
         //With Password must return 200.
         this.mockMvc
-                .perform(get("/dummy/password/test").contentType(MediaType.APPLICATION_JSON)
+                .perform(get("/dummy/basic-auth/test").contentType(MediaType.APPLICATION_JSON)
                         .with(httpBasic(USER_NAME, USER_PASSWORD))
                 )
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -179,7 +179,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
 
         //Incorrect Password must return 401.
         this.mockMvc
-                .perform(get("/dummy/password/test").contentType(MediaType.APPLICATION_JSON)
+                .perform(get("/dummy/basic-auth/test").contentType(MediaType.APPLICATION_JSON)
                         .with(httpBasic(USER_NAME, USER_PASSWORD + "_wrong"))
                 )
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())

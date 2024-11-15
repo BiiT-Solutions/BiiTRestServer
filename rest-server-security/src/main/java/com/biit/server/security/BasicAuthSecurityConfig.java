@@ -32,7 +32,7 @@ public class BasicAuthSecurityConfig implements WebMvcConfigurer {
     @Value("${server.cors.domains:null}")
     private List<String> serverCorsDomains;
 
-    private static final String PASSWORD_PROTECTED_ENDPOINTS = "/*/password/**";
+    private static final String PASSWORD_PROTECTED_ENDPOINTS = "/*/basic-auth/**";
 
     @Bean
     public SecurityFilterChain simpleUserAndPassword(HttpSecurity http) throws Exception {
