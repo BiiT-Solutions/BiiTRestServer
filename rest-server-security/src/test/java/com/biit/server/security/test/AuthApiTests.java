@@ -48,6 +48,9 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     private final static String USER_NEW_FIRST_NAME = "New Test";
     private final static String USER_NEW_LAST_NAME = "New User";
 
+    private final static String BASIC_AUTH_USER_NAME = "admin";
+    private final static String BASIC_AUTH_PASSWORD = "asd123";
+
     @Autowired
     private WebApplicationContext context;
     private MockMvc mockMvc;
@@ -172,15 +175,23 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
         //With Password must return 200.
         this.mockMvc
                 .perform(get("/dummy/basic-auth/test").contentType(MediaType.APPLICATION_JSON)
-                        .with(httpBasic(USER_NAME, USER_PASSWORD))
+                        .with(httpBasic(BASIC_AUTH_USER_NAME, BASIC_AUTH_PASSWORD))
                 )
                 .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
+
+        //Incorrect User must return 401.
+        this.mockMvc
+                .perform(get("/dummy/basic-auth/test").contentType(MediaType.APPLICATION_JSON)
+                        .with(httpBasic(USER_NAME, BASIC_AUTH_PASSWORD))
+                )
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andReturn();
 
         //Incorrect Password must return 401.
         this.mockMvc
                 .perform(get("/dummy/basic-auth/test").contentType(MediaType.APPLICATION_JSON)
-                        .with(httpBasic(USER_NAME, USER_PASSWORD + "_wrong"))
+                        .with(httpBasic(BASIC_AUTH_USER_NAME, BASIC_AUTH_PASSWORD + "_wrong"))
                 )
                 .andExpect(MockMvcResultMatchers.status().isUnauthorized())
                 .andReturn();

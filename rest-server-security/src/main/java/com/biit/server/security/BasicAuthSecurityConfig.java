@@ -29,10 +29,22 @@ import java.util.List;
 @Order(2)
 public class BasicAuthSecurityConfig implements WebMvcConfigurer {
 
-    @Value("${server.cors.domains:null}")
+    private static final String PASSWORD_PROTECTED_ENDPOINTS = "/*/basic-auth/**";
+    private static final String DEFAULT_USER = "guest";
+    private static final String DEFAULT_PASSWORD = "password";
+
+    @Value("${server.cors.domains:#{null}}")
     private List<String> serverCorsDomains;
 
-    private static final String PASSWORD_PROTECTED_ENDPOINTS = "/*/basic-auth/**";
+    @Value("${spring.api.basic-auth.username:#{null}}")
+    private String username;
+
+    @Value("${spring.api.basic-auth.password:#{null}}")
+    private String password;
+
+    @Value("#{'${spring.api.basic-auth.roles:VIEWER}'.split(',')}")
+    private List<String> authorities;
+
 
     @Bean
     public SecurityFilterChain simpleUserAndPassword(HttpSecurity http) throws Exception {
@@ -73,10 +85,13 @@ public class BasicAuthSecurityConfig implements WebMvcConfigurer {
 
 
     private InMemoryUserDetailsManager adminUsers() {
+        final String username = this.username != null ? this.username : DEFAULT_USER;
+        final String password = this.password != null ? this.password : DEFAULT_PASSWORD;
+
         final UserDetails user = User.withDefaultPasswordEncoder()
-                .username("user")
-                .password("password")
-                .roles("USER", "ADMIN")
+                .username(username)
+                .password(password)
+                .roles(authorities.toArray(new String[0]))
                 .build();
         return new InMemoryUserDetailsManager(user);
     }

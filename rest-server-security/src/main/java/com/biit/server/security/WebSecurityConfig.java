@@ -55,7 +55,7 @@ public class WebSecurityConfig implements WebMvcConfigurer {
 
     private final JwtTokenFilter jwtTokenFilter;
 
-    @Value("${server.cors.domains:null}")
+    @Value("${server.cors.domains:#{null}}")
     private List<String> serverCorsDomains;
 
     //Websockets uses custom security.

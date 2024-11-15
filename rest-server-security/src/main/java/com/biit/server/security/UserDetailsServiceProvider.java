@@ -8,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
 
+import java.io.Serial;
 import java.util.Collection;
 import java.util.List;
 
@@ -60,6 +61,9 @@ public class UserDetailsServiceProvider implements UserDetailsService {
         final IAuthenticatedUser finalAuthenticatedUser = authenticatedUser;
         final String finalPassword = password;
         return new UserDetails() {
+            @Serial
+            private static final long serialVersionUID = 4871500269554832006L;
+
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
                 return finalAuthenticatedUser.getAuthorities();
