@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -79,6 +80,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
         authenticatedUser.setUID(uniqueId);
         authenticatedUser.setName(name);
         authenticatedUser.setLastname(lastName);
+        authenticatedUser.setLocale(Locale.ENGLISH);
         if (password != null) {
             authenticatedUser.setPassword(encoder.encode(bcryptSalt + password));
         }

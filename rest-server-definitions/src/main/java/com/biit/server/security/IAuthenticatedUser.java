@@ -5,6 +5,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Locale;
 
 public interface IAuthenticatedUser extends UserDetails {
     Collection<? extends GrantedAuthority> getAuthorities();
@@ -28,4 +29,10 @@ public interface IAuthenticatedUser extends UserDetails {
     boolean isAccountExpired();
 
     LocalDateTime getAccountExpirationTime();
+
+    Locale getLocale();
+
+    String getCreatedBy();
+
+    LocalDateTime getCreatedAt();
 }

@@ -3,19 +3,31 @@ package com.biit.server.security;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.security.core.GrantedAuthority;
 
+import java.io.Serial;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.Locale;
 
 public class AuthenticatedUser implements IAuthenticatedUser {
+
+    @Serial
+    private static final long serialVersionUID = 7804623907852576688L;
+
     private String password;
     private String userName;
     private String name;
     private String lastname;
     private String uid;
     private String mobilePhone;
+    private Locale locale;
     @JsonIgnore
     private Collection<? extends GrantedAuthority> authorities;
+    private String createdBy;
+    private LocalDateTime createdAt;
 
+    public AuthenticatedUser() {
+        setCreatedAt(LocalDateTime.now());
+    }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -134,5 +146,30 @@ public class AuthenticatedUser implements IAuthenticatedUser {
 
     public void setMobilePhone(String mobilePhone) {
         this.mobilePhone = mobilePhone;
+    }
+
+    @Override
+    public Locale getLocale() {
+        return locale;
+    }
+
+    public void setLocale(Locale locale) {
+        this.locale = locale;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 }
