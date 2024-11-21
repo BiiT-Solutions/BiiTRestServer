@@ -177,4 +177,19 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+    @Override
+    public String toString() {
+        return "AuthenticatedUser{"
+                + ", userName='" + userName + '\''
+                + ", name='" + name + '\''
+                + ", lastname='" + lastname + '\''
+                + ", uid='" + uid + '\''
+                + ", authorities=" + authorities
+                + ", accountExpired=" + accountExpired
+                + ", locale=" + locale
+                + ", createdBy='" + createdBy + '\''
+                + ", createdAt=" + createdAt
+                + '}';
+    }
 }
