@@ -176,10 +176,10 @@ public class AuthApi {
                     throw e;
                 }
             } catch (AccountExpiredException e) {
-                throw new UserExpiredException(this.getClass(), "User account has expired!", e);
+                throw new UserExpiredException(this.getClass(), "User account '" + request.getUsername() + "' has expired!", e);
             }
         } catch (BadCredentialsException ex) {
-            RestServerLogger.warning(this.getClass(), "Invalid credentials set from ip '" + ip + "'!");
+            RestServerLogger.warning(this.getClass(), "Invalid credentials set from ip '" + ip + "' for '" + request.getUsername() + "'!");
 
             //Create a default user if no user exists. Needed when the database is encrypted.
             if (!userServices.isEmpty() && userServices.get(0).count() == 0) {
