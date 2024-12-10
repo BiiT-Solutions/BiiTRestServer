@@ -43,7 +43,13 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(InvalidPasswordException.class)
     public ResponseEntity<Object> invalidPasswordException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
-        return new ResponseEntity<>(new ErrorResponse("User not found for provided credentials", "invalid_credentials"), HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(new ErrorResponse("User not found for provided credentials", "invalid_password"), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Object> userNotFoundException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse("User not found for provided credentials", "invalid_credentials"), HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -72,8 +78,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
 
     @Override
     protected ResponseEntity<Object> handleHttpRequestMethodNotSupported(
-            HttpRequestMethodNotSupportedException ex, HttpHeaders headers, HttpStatusCode status,
-            WebRequest request) {
+            HttpRequestMethodNotSupportedException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         return new ResponseEntity<>(new ErrorResponse("METHOD_NOT_ALLOWED", ex), HttpStatus.METHOD_NOT_ALLOWED);
     }
