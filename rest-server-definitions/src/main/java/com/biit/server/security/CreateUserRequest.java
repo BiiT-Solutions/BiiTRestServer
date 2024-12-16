@@ -11,11 +11,13 @@ public class CreateUserRequest {
     private String uniqueId;
     private String username;
     private String email;
-    @JsonAlias({ "firstname", "name" })
+    @JsonAlias({"firstname", "name"})
     private String firstname;
-    @JsonAlias({ "lastname", "familyName", "surname" })
+    @JsonAlias({"lastname", "familyName", "surname"})
     private String lastname;
     private String password;
+    private String organization;
+    private String team;
     private Set<String> authorities;
 
     public CreateUserRequest() {
@@ -113,5 +115,21 @@ public class CreateUserRequest {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getOrganization() {
+        return organization;
+    }
+
+    public void setOrganization(String organization) {
+        this.organization = organization;
+    }
+
+    public String getTeam() {
+        return team;
+    }
+
+    public void setTeam(String team) {
+        this.team = team;
     }
 }
