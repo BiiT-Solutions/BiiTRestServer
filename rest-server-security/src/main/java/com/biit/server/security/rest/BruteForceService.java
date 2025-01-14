@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class BruteForceService extends BasePool<String, Integer> {
     private static final Long EXPIRATION_TIME = 2 * 60 * 1000L;
-    public static final int MAX_ATTEMPTS = 10;
+    public static final int MAX_ATTEMPTS = 20;
 
     public void loginSucceeded(String key) {
         removeElement(key);

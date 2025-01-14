@@ -146,6 +146,12 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     }
 
     @Override
+    public Optional<IAuthenticatedUser> findByExternalReference(String externalReference) {
+        return usersOnMemory.stream().filter(iAuthenticatedUser -> iAuthenticatedUser.getExternalReference().equals(externalReference))
+                .findAny();
+    }
+
+    @Override
     public boolean delete(IAuthenticatedUser authenticatedUser) {
         return usersOnMemory.remove(authenticatedUser);
     }

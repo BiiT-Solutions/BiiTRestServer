@@ -161,6 +161,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
         this.locale = locale;
     }
 
+    @Override
     public String getExternalReference() {
         return externalReference;
     }
