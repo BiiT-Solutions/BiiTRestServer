@@ -24,6 +24,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     private Collection<? extends GrantedAuthority> authorities;
     private String createdBy;
     private LocalDateTime createdAt;
+    private String externalReference;
 
     public AuthenticatedUser() {
         setCreatedAt(LocalDateTime.now());
@@ -171,5 +172,14 @@ public class AuthenticatedUser implements IAuthenticatedUser {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    @Override
+    public String getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(String externalReference) {
+        this.externalReference = externalReference;
     }
 }

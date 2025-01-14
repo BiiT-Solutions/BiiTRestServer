@@ -26,6 +26,7 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     private Locale locale;
     private String createdBy;
     private LocalDateTime createdAt;
+    private String externalReference;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -158,6 +159,14 @@ public class AuthenticatedUser implements IAuthenticatedUser {
 
     public void setLocale(Locale locale) {
         this.locale = locale;
+    }
+
+    public String getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(String externalReference) {
+        this.externalReference = externalReference;
     }
 
     @Override

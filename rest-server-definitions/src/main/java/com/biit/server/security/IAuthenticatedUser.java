@@ -35,4 +35,6 @@ public interface IAuthenticatedUser extends UserDetails {
     String getCreatedBy();
 
     LocalDateTime getCreatedAt();
+
+    String getExternalReference();
 }
