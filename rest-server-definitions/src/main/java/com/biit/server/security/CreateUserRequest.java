@@ -19,6 +19,7 @@ public class CreateUserRequest {
     private String organization;
     private String team;
     private Set<String> authorities;
+    private String externalReference;
 
     public CreateUserRequest() {
         super();
@@ -131,5 +132,13 @@ public class CreateUserRequest {
 
     public void setTeam(String team) {
         this.team = team;
+    }
+
+    public String getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(String externalReference) {
+        this.externalReference = externalReference;
     }
 }
