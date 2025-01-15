@@ -8,6 +8,7 @@ import com.biit.rest.exceptions.EmptyResultException;
 import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.InvalidRequestException;
 import com.biit.server.exceptions.UserExpiredException;
+import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
 import com.biit.server.security.IAuthenticatedUser;
@@ -47,6 +48,7 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 
@@ -221,6 +223,7 @@ public class AuthApi {
         return userServices.get(0).create(request, authentication.getName());
     }
 
+
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Updates a user.", security = @SecurityRequirement(name = "bearerAuth"))
     @PatchMapping(path = "/register", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -228,12 +231,14 @@ public class AuthApi {
         return userServices.get(0).updateUser(request, authentication.getName());
     }
 
+
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Gets all users.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/register", produces = MediaType.APPLICATION_JSON_VALUE)
     public Collection<IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
         return userServices.get(0).findAll();
     }
+
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Deletes a user.", security = @SecurityRequirement(name = "bearerAuth"))
@@ -246,6 +251,24 @@ public class AuthApi {
         userServices.get(0).deleteUser(authentication.getName(), username);
     }
 
+
+    @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
+    @Operation(summary = "Deletes a user.", security = @SecurityRequirement(name = "bearerAuth"))
+    @DeleteMapping(path = "/register/refereces/{externalReference}")
+    public void deleteByExternalReference(@Parameter(description = "Reference from a 3rd party application", required = true)
+                                          @PathVariable("externalReference") String externalReference, Authentication authentication,
+                                          HttpServletRequest httpRequest) {
+        final Optional<IAuthenticatedUser> user = userServices.get(0).findByExternalReference(externalReference);
+        if (user.isEmpty()) {
+            throw new UserNotFoundException(this.getClass(), "User not found with reference '" + externalReference + "'!");
+        }
+        if (Objects.equals(authentication.getName(), user.get().getUsername())) {
+            throw new InvalidRequestException(this.getClass(), "You cannot delete the current user!");
+        }
+        userServices.get(0).delete(user.get());
+    }
+
+
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Updates a password.", security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(path = "/password", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -256,6 +279,7 @@ public class AuthApi {
         userServices.get(0).updatePassword(authentication.getName(), request.getOldPassword(), request.getNewPassword(), authentication.getName());
     }
 
+
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Get roles.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/roles", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -263,6 +287,7 @@ public class AuthApi {
     public Set<String> getRoles(Authentication authentication, HttpServletRequest httpRequest) {
         return userServices.get(0).getRoles(authentication.getName(), null);
     }
+
 
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Renew JWT Token.", security = @SecurityRequirement(name = "bearerAuth"))
