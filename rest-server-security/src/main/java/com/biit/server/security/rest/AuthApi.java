@@ -130,8 +130,6 @@ public class AuthApi {
                     + bcryptSalt + "'.");
 
             try {
-
-
                 try {
                     final IAuthenticatedUser user;
                     if (request.getUsername() != null) {
@@ -187,7 +185,7 @@ public class AuthApi {
                     RestServerLogger.warning(this.getClass(), "User '"
                             + (request.getUsername() != null ? request.getUsername() : request.getExternalReference())
                             + "' does not exist!.");
-                    throw e;
+                    throw new BadCredentialsException("Invalid credentials!");
                 }
             } catch (AccountExpiredException e) {
                 throw new UserExpiredException(this.getClass(), "User account '" + request.getUsername() + "' has expired!", e);
