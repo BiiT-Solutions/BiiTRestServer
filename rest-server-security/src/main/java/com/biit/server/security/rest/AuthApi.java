@@ -128,18 +128,28 @@ public class AuthApi {
                     + bcryptSalt + "'.");
 
             try {
-                final Authentication authenticate = authenticationManager
-                        .authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), bcryptSalt + request.getPassword()));
-                RestServerLogger.debug(this.getClass(), "User '" + request.getUsername() + "' authenticated.");
+
 
                 try {
-                    final IAuthenticatedUser user = userServices.get(0).findByUsername(authenticate.getName()).orElseThrow(() ->
-                            new UsernameNotFoundException(String.format("User '%s' not found!", authenticate.getName())));
+                    final IAuthenticatedUser user;
+                    if (request.getUsername() != null) {
+                        user = userServices.get(0).findByUsername(request.getUsername()).orElseThrow(() ->
+                                new UsernameNotFoundException(String.format("User '%s' not found!", request.getUsername())));
+                    } else if (request.getExternalReference() != null) {
+                        user = userServices.get(0).findByExternalReference(request.getExternalReference()).orElseThrow(() ->
+                                new UsernameNotFoundException(String.format("User '%s' not found!", request.getUsername())));
+                    } else {
+                        throw new InvalidRequestException(this.getClass(), "No user data provided!");
+                    }
 
                     //The Account has expired.
                     if (user.getAccountExpirationTime() != null && LocalDateTime.now().isAfter(user.getAccountExpirationTime())) {
                         throw new UserExpiredException(this.getClass(), "User account has expired!");
                     }
+
+                    final Authentication authenticate = authenticationManager
+                            .authenticate(new UsernamePasswordAuthenticationToken(user.getUsername(), bcryptSalt + request.getPassword()));
+                    RestServerLogger.debug(this.getClass(), "User '" + request.getUsername() + "' authenticated.");
 
                     bruteForceService.loginSucceeded(ip);
                     RestServerLogger.debug(this.getClass(), "User '" + authenticate.getName() + "' found!.");
@@ -172,7 +182,9 @@ public class AuthApi {
                         }
                     }
                 } catch (UsernameNotFoundException e) {
-                    RestServerLogger.warning(this.getClass(), "User '" + authenticate.getName() + "' does not exist!.");
+                    RestServerLogger.warning(this.getClass(), "User '"
+                            + (request.getUsername() != null ? request.getUsername() : request.getExternalReference())
+                            + "' does not exist!.");
                     throw e;
                 }
             } catch (AccountExpiredException e) {

@@ -2,6 +2,7 @@ package com.biit.server.security.model;
 
 public class AuthRequest {
     private String username;
+    private String externalReference;
     private String password;
 
     public AuthRequest() {
@@ -12,6 +13,13 @@ public class AuthRequest {
         super();
         this.username = username;
         this.password = password;
+    }
+
+    public AuthRequest(String username, String externalReference, String password) {
+        super();
+        this.username = username;
+        this.password = password;
+        this.externalReference = externalReference;
     }
 
 
@@ -35,5 +43,13 @@ public class AuthRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getExternalReference() {
+        return externalReference;
+    }
+
+    public void setExternalReference(String externalReference) {
+        this.externalReference = externalReference;
     }
 }
