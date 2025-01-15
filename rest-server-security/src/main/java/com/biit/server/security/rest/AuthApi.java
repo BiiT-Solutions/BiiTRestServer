@@ -254,7 +254,7 @@ public class AuthApi {
 
     @PreAuthorize("hasAuthority(@securityService.adminPrivilege)")
     @Operation(summary = "Deletes a user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @DeleteMapping(path = "/register/refereces/{externalReference}")
+    @DeleteMapping(path = "/register/references/{externalReference}")
     public void deleteByExternalReference(@Parameter(description = "Reference from a 3rd party application", required = true)
                                           @PathVariable("externalReference") String externalReference, Authentication authentication,
                                           HttpServletRequest httpRequest) {
