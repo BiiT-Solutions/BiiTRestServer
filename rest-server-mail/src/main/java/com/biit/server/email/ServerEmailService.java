@@ -51,6 +51,9 @@ public class ServerEmailService {
     @Value("${spring.application.name:#{null}}")
     private String applicationName;
 
+    @Value("${server.domain:#{null}}")
+    private String serverDomain;
+
     private final EmailSendPool emailSendPool;
 
     private final MessageSource messageSource;
@@ -67,9 +70,9 @@ public class ServerEmailService {
         if (email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populateUserAccessMailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
-                        new String[]{email, applicationName, ip}, locale);
+                        new String[]{email, applicationName, ip, serverDomain}, locale);
                 sendTemplate(email, getMessage("user.access.mail.subject", null, locale),
-                        emailTemplate, getMessage("user.access.mail.text", new String[]{email, applicationName, ip}, locale));
+                        emailTemplate, getMessage("user.access.mail.text", new String[]{email, applicationName, ip, serverDomain}, locale));
                 EmailServiceLogger.warning(this.getClass(), "An access to account '{}' at '{}' from ip '{}' has been detected.", email, applicationName, ip);
             } else {
                 EmailServiceLogger.debug(this.getClass(), "Email settings not set. Emails will be ignored.");
