@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>rest-server</artifactId>
     <packaging>pom</packaging>
-    <version>0.4.53-SNAPSHOT</version>
+    <version>0.4.55-SNAPSHOT</version>
     <name>Rest Server</name>
     <description>Rest Server based on Spring Boot</description>
 
