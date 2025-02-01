@@ -12,6 +12,7 @@ import com.biit.server.security.userguard.UserGuardCode;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,7 +26,7 @@ import java.util.List;
 
 
 @RestController
-//@ConditionalOnProperty("userguard.enabled")
+@ConditionalOnProperty("userguard.enabled")
 @RequestMapping(value = "/auth/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class UserGuardApi {
     private final UserGuardProvider userGuardProvider;
@@ -37,7 +38,7 @@ public class UserGuardApi {
     private final ServerEmailService serverEmailService;
 
     @Autowired
-    public UserGuardApi(UserGuardProvider userGuardProvider, List<IAuthenticatedUserProvider> authenticatedUserProviders,
+    public UserGuardApi(@Autowired(required = false) UserGuardProvider userGuardProvider, List<IAuthenticatedUserProvider> authenticatedUserProviders,
                         JwtTokenUtil jwtTokenUtil, NetworkController networkController, ServerEmailService serverEmailService) {
         this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProviders = authenticatedUserProviders;

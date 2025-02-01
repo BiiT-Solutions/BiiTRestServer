@@ -27,6 +27,9 @@ public class ServerEmailService {
     protected static final String EMAIL_SECOND_PARAGRAPH = "EMAIL:PARAGRAPH_2";
     protected static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
 
+    @Value("${mail.server.enabled:true}")
+    private boolean mailEnabled;
+
     @Value("${mail.server.smtp.server:#{null}}")
     private String smtpServer;
 
@@ -67,6 +70,9 @@ public class ServerEmailService {
 
 
     public void sendAccessAccount(String email, String ip) throws EmailNotSentException, InvalidEmailAddressException, FileNotFoundException {
+        if (!mailEnabled) {
+            return;
+        }
         if (email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))))) {
             if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
                 final String emailTemplate = populateUserAccessMailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
@@ -89,6 +95,9 @@ public class ServerEmailService {
 
     protected void sendTemplate(String email, String mailSubject, String emailTemplate, String plainText)
             throws EmailNotSentException, InvalidEmailAddressException {
+        if (!mailEnabled) {
+            return;
+        }
         if (smtpServer != null && emailUser != null) {
             SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
                     mailCopy != null ? Collections.singletonList(mailCopy) : null, mailSubject,
