@@ -27,7 +27,7 @@ public class ServerEmailService {
     protected static final String EMAIL_SECOND_PARAGRAPH = "EMAIL:PARAGRAPH_2";
     protected static final String EMAIL_FOOTER_TAG = "EMAIL:FOOTER";
 
-    @Value("${mail.server.enabled:true}")
+    @Value("#{new Boolean('${mail.server.enabled:true}')}")
     private boolean mailEnabled;
 
     @Value("${mail.server.smtp.server:#{null}}")
