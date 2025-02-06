@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public class AuthRequest {
     private String username;
+    //Currently disabled. Waiting for confirmation.
     @JsonIgnore
     private String externalReference;
     private String password;
