@@ -1,7 +1,10 @@
 package com.biit.server.security.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class AuthRequest {
     private String username;
+    @JsonIgnore
     private String externalReference;
     private String password;
 
