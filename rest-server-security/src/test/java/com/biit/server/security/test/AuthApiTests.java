@@ -325,6 +325,16 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
         Assert.assertEquals(authenticatedUser.getUID(), user.getUID());
     }
 
+    @Test(dependsOnMethods = {"testTokenAccess"})
+    public void testReusedTokenForbidden() throws Exception {
+        this.mockMvc
+                .perform(get("/auth/public/login/tokens/" + temporalToken.getContent())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(csrf()))
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andReturn();
+    }
+
 
     @Test(dependsOnMethods = {"testTokenCreate"})
     public void testTokenWrongAccess() throws Exception {
