@@ -17,4 +17,8 @@ public class SecurityService {
     public String getEditorPrivilege() {
         return "EDITOR";
     }
+
+    public String getTokenPrivilege() {
+        return "TOKEN";
+    }
 }

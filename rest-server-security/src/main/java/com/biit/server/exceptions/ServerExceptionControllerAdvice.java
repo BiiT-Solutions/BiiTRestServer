@@ -3,6 +3,7 @@ package com.biit.server.exceptions;
 import com.biit.server.logger.RestServerExceptionLogger;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
+import com.biit.server.security.rest.exceptions.TemporalTokenDoesNotExistsException;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -189,5 +190,11 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         } catch (Exception ex) {
             return "";
         }
+    }
+
+    @ExceptionHandler(TemporalTokenDoesNotExistsException.class)
+    public ResponseEntity<Object> temporalTokenDoesNotExistsException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "temporal_token_does_not_exists", ex), HttpStatus.NOT_FOUND);
     }
 }

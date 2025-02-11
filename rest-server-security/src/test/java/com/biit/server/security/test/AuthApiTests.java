@@ -4,7 +4,10 @@ import com.biit.server.RestServer;
 import com.biit.server.security.AuthenticatedUser;
 import com.biit.server.security.AuthenticatedUserProvider;
 import com.biit.server.security.CreateUserRequest;
+import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.model.AuthRequest;
+import com.biit.server.token.TemporalToken;
+import com.biit.server.token.TemporalTokenProvider;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +31,7 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
+import java.util.UUID;
 
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -41,7 +45,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @Test(groups = "authApi")
 public class AuthApiTests extends AbstractTestNGSpringContextTests {
     private final static String USER_NAME = "user";
-    private final static String USER_UNIQUE_ID = "00000000AA";
+    private final static String USER_UNIQUE_ID = UUID.randomUUID().toString();
     private final static String USER_FIRST_NAME = "Test";
     private final static String USER_LAST_NAME = "User";
     private final static String USER_PASSWORD = "password";
@@ -65,10 +69,17 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     @Autowired
     private AuthenticationManager authenticationManager;
 
+    @Autowired
+    private TemporalTokenProvider temporalTokenProvider;
+
     @Value("${bcrypt.salt:}")
     private String bcryptSalt;
 
     private String jwt;
+
+    private IAuthenticatedUser user;
+
+    private TemporalToken temporalToken;
 
     private <T> String toJson(T object) throws JsonProcessingException {
         return objectMapper.writeValueAsString(object);
@@ -81,6 +92,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
     @BeforeClass
     public void clearDatabase() {
         userTestDataFactory.clear();
+        temporalTokenProvider.reset();
     }
 
     @BeforeClass(dependsOnMethods = "clearDatabase")
@@ -89,7 +101,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
                 .apply(SecurityMockMvcConfigurers.springSecurity())
                 .build();
 
-        userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
+        user = userTestDataFactory.createUser(USER_NAME, USER_UNIQUE_ID, USER_FIRST_NAME, USER_LAST_NAME, USER_PASSWORD);
     }
 
     @Test
@@ -215,7 +227,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andReturn();
 
-        AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
+        final AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
         Assert.assertNotNull(authenticatedUser.getUID());
         Assert.assertEquals(goodRequest.getFullName(), authenticatedUser.getFullName());
     }
@@ -272,10 +284,55 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andReturn();
 
-        AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
+        final AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
         Assert.assertNotNull(authenticatedUser.getUID());
         Assert.assertEquals(updateRequest.getLastname(), authenticatedUser.getLastname());
         Assert.assertEquals(updateRequest.getFirstname(), authenticatedUser.getName());
         Assert.assertNotEquals(updateRequest.getPassword(), authenticatedUser.getPassword());
+    }
+
+
+    @Test(dependsOnMethods = {"testUpdateUser"})
+    public void testTokenCreate() throws Exception {
+        MvcResult createResult = this.mockMvc
+                .perform(get("/temporal-tokens/users/" + user.getUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + jwt)
+                        .with(csrf()))
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andReturn();
+
+        temporalToken = fromJson(createResult.getResponse().getContentAsString(), TemporalToken.class);
+        Assert.assertNotNull(temporalToken);
+        Assert.assertEquals(temporalToken.getUserUUID(), user.getUID());
+    }
+
+
+    @Test(dependsOnMethods = {"testTokenCreate"})
+    public void testTokenAccess() throws Exception {
+        MvcResult createResult = this.mockMvc
+                .perform(get("/auth/public/login/tokens/" + temporalToken.getContent())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(csrf()))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andReturn();
+
+        final String jwt = createResult.getResponse().getHeader(HttpHeaders.AUTHORIZATION);
+        Assert.assertNotNull(jwt);
+
+        final AuthenticatedUser authenticatedUser = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
+        Assert.assertNotNull(authenticatedUser);
+        Assert.assertEquals(authenticatedUser.getUID(), user.getUID());
+    }
+
+
+    @Test(dependsOnMethods = {"testTokenCreate"})
+    public void testTokenWrongAccess() throws Exception {
+        this.mockMvc
+                .perform(get("/auth/public/login/tokens/aaaaa")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(csrf()))
+                .andExpect(MockMvcResultMatchers.status().isUnauthorized())
+                .andReturn();
     }
 }

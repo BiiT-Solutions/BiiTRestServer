@@ -17,6 +17,10 @@ import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.model.AuthRequest;
 import com.biit.server.security.model.UpdatePasswordRequest;
 import com.biit.server.security.providers.UserGuardProvider;
+import com.biit.server.security.rest.exceptions.InvalidTemporalTokenException;
+import com.biit.server.security.rest.exceptions.TemporalTokenDoesNotExistsException;
+import com.biit.server.token.TemporalToken;
+import com.biit.server.token.TemporalTokenController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -76,12 +80,15 @@ public class AuthApi {
 
     private final ServerEmailService serverEmailService;
 
+    private final TemporalTokenController temporalTokenController;
+
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> userServices,
                    @Autowired(required = false) UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled:false}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
-                   NetworkController networkController, ServerEmailService serverEmailService) {
+                   NetworkController networkController, ServerEmailService serverEmailService,
+                   TemporalTokenController temporalTokenController) {
         this.authenticationManager = authenticationManager;
         this.jwtTokenUtil = jwtTokenUtil;
         this.userServices = userServices;
@@ -91,6 +98,7 @@ public class AuthApi {
         this.bruteForceService = bruteForceService;
         this.networkController = networkController;
         this.serverEmailService = serverEmailService;
+        this.temporalTokenController = temporalTokenController;
 
         final boolean definedUserGuardEnabled;
         if (userGuardEnabledProperty == null) {
@@ -208,6 +216,49 @@ public class AuthApi {
             } else if (userServices.isEmpty()) {
                 throw new RuntimeException("No user service defined. Are you importing the bean correctly?");
             }
+            bruteForceService.loginFailed(ip);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+    }
+
+
+    @Operation(summary = "Authenticate user by token.", description = "Creates a jwt token for a participant")
+    @GetMapping(value = "/public/login/tokens/{tokenValue}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<IAuthenticatedUser> authenticateUser(
+            @Parameter(description = "Token", required = true)
+            @PathVariable("tokenValue") String tokenValue, HttpServletRequest httpRequest) {
+        final String ip = networkController.getClientIP(httpRequest);
+        try {
+            //Check if the IP is blocked.
+            if (bruteForceService.isBlocked(ip)) {
+                try {
+                    Thread.sleep(random.nextInt(MAX_WAITING_SECONDS) * MILLIS);
+                    RestServerLogger.warning(this.getClass(), "Too many attempts from IP '" + ip + "'.");
+                    final HttpHeaders headers = new HttpHeaders();
+                    headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
+                            + bruteForceService.getExpirationTime()));
+                    return new ResponseEntity<>(headers, HttpStatus.LOCKED);
+                } catch (InterruptedException e) {
+                    RestServerLogger.warning(this.getClass(), "Too many attempts from IP '" + ip + "'.");
+                    final HttpHeaders headers = new HttpHeaders();
+                    headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
+                            + bruteForceService.getExpirationTime()));
+                    return new ResponseEntity<>(headers, HttpStatus.LOCKED);
+                }
+            }
+
+            final TemporalToken token = temporalTokenController.findByContent(tokenValue);
+
+            final IAuthenticatedUser user = userServices.get(0).findByUID(token.getUserUUID()).orElseThrow(
+                    () -> new UserNotFoundException(this.getClass(), "No user found with UUID '" + token.getUserUUID() + "'."));
+
+            bruteForceService.loginSucceeded(ip);
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.EXPIRES, String.valueOf(jwtTokenUtil.getJwtExpirationTime()))
+                    .header(HttpHeaders.AUTHORIZATION, jwtTokenUtil.generateAccessToken(user, ip)).body(user);
+        } catch (TemporalTokenDoesNotExistsException | InvalidTemporalTokenException e) {
+            RestServerLogger.warning(this.getClass(), "Invalid token '" + tokenValue + "' set from ip '" + ip + "'!");
             bruteForceService.loginFailed(ip);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
