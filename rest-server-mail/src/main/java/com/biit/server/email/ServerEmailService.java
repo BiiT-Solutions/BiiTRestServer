@@ -103,6 +103,9 @@ public class ServerEmailService {
         if (!mailEnabled && !forceSent) {
             return;
         }
+        if (!mailEnabled && forceSent) {
+            EmailServiceLogger.debug(this.getClass(), "Email forced to be sent, settings ignored!");
+        }
         if (smtpServer != null && emailUser != null) {
             SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
                     mailCopy != null ? Collections.singletonList(mailCopy) : null, mailSubject,
