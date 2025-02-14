@@ -92,10 +92,15 @@ public class ServerEmailService {
         }
     }
 
-
     protected void sendTemplate(String email, String mailSubject, String emailTemplate, String plainText)
             throws EmailNotSentException, InvalidEmailAddressException {
-        if (!mailEnabled) {
+        sendTemplate(email, mailSubject, emailTemplate, plainText, false);
+    }
+
+
+    protected void sendTemplate(String email, String mailSubject, String emailTemplate, String plainText, boolean forceSent)
+            throws EmailNotSentException, InvalidEmailAddressException {
+        if (!mailEnabled && !forceSent) {
             return;
         }
         if (smtpServer != null && emailUser != null) {
