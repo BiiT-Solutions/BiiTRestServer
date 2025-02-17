@@ -223,7 +223,7 @@ public class AuthApi {
 
 
     @Operation(summary = "Authenticate user by token.", description = "Creates a jwt token for a participant")
-    @GetMapping(value = "/public/login/tokens/{tokenValue}", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/public/login/tokens/{tokenValue}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAuthenticatedUser> authenticateUser(
             @Parameter(description = "Token", required = true)
             @PathVariable("tokenValue") String tokenValue, HttpServletRequest httpRequest) {
