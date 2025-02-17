@@ -8,7 +8,6 @@
                 <include name="bruteForce"/>
                 <include name="userRegistration"/>
                 <include name="userGuard"/>
-                <include name="userGuard"/>
             </run>
         </groups>
         <classes>
@@ -16,7 +15,7 @@
             <class name="com.biit.server.security.test.UserGuardPropertyTests"/>
             <class name="com.biit.server.security.test.BruteForceTests"/>
             <class name="com.biit.server.security.test.UserRegistrationTest"/>
-            <class name="com.biit.server.security.test.UserGuardTests"/>
+            <class name="com.biit.server.security.userguard.UserGuardTests"/>
         </classes>
     </test>
 </suite>
