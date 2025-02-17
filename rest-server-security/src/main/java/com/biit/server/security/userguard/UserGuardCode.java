@@ -1,25 +1,11 @@
 package com.biit.server.security.userguard;
 
 
-import jakarta.persistence.Cacheable;
 import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 
 import java.util.Date;
 
-@Entity
-@Cacheable
-@Table(name = "user_guard_code")
 public class UserGuardCode {
-    public static final long DEFAULT_EXPIRATION_TIME = 120000L;
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
 
     @Column(name = "user_code")
     private String userCode;
@@ -42,10 +28,6 @@ public class UserGuardCode {
         this.userCode = userCode;
         this.userId = userId;
         this.expirationTime = new Date().getTime() + expirationTime;
-    }
-
-    public Integer getId() {
-        return id;
     }
 
     public String getUserCode() {

@@ -49,7 +49,7 @@ public class UserGuardTests extends AbstractTestNGSpringContextTests {
         UserGuardCode guardCode1 = userGuardProvider.getGuardCodeByUser(authenticatedUser.getUID());
         UserGuardCode guardCode2 = userGuardProvider.getGuardCodeByUser(authenticatedUser.getUID());
 
-        // Code must not change in same user
+        // Code must not change in the same user
         Assert.assertEquals(guardCode1, guardCode2);
     }
 

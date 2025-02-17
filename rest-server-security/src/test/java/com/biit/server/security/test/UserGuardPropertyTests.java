@@ -54,9 +54,6 @@ public class UserGuardPropertyTests extends AbstractTestNGSpringContextTests {
     private AuthenticatedUserProvider userTestDataFactory;
 
     @Autowired
-    private AuthenticationManager authenticationManager;
-
-    @Autowired
     private UserGuardProvider userGuardProvider;
 
     @BeforeClass
