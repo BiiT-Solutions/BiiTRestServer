@@ -12,10 +12,7 @@ import java.util.Optional;
 @Service
 public class TemporalTokenProvider extends BasePool<String, TemporalToken> {
 
-    static final String AB = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz$-_.+!*";
-
-    private static final int RANDOM_MINIMUM_ASCII_CODE = 48;
-    private static final int RANDOM_MAXIMUM_ASCII_CODE = 90;
+    static final String ALLOWED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz$-_.+!*";
 
     //Token expiration in minutes.
     private static final int TEMPORARY_TOKEN_DURATION = 2;
@@ -29,7 +26,7 @@ public class TemporalTokenProvider extends BasePool<String, TemporalToken> {
     public static String generateRandomToken(int targetStringLength) {
         final StringBuilder sb = new StringBuilder(targetStringLength);
         for (int i = 0; i < targetStringLength; i++) {
-            sb.append(AB.charAt(RANDOM.nextInt(AB.length())));
+            sb.append(ALLOWED_CHARACTERS.charAt(RANDOM.nextInt(ALLOWED_CHARACTERS.length())));
         }
         return sb.toString();
     }
