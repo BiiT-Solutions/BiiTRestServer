@@ -1,51 +1,36 @@
 package com.biit.server.security.providers;
 
 import com.biit.messagebird.exceptions.SmsAlreadySentException;
-import com.biit.server.logger.RestServerLogger;
 import com.biit.server.logger.UserGuardLogger;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
-import com.biit.server.security.persistence.UserGuardCodeRepository;
 import com.biit.server.security.userguard.UserGuardCode;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.biit.utils.pool.BasePool;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
 @Component
-public class UserGuardProvider {
+public class UserGuardProvider extends BasePool<String, UserGuardCode> {
     private static final Random RANDOM = new Random();
     private static final int NUMBER_OF_CHARS = 6;
     private static final String ALLOWED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-    private final UserGuardCodeRepository userGuardCodeRepository;
+    //Token expiration in minutes.
+    private static final int TEMPORARY_TOKEN_DURATION = 2;
+    private static final int TEMPORARY_TOKEN_DURATION_MILLIS = TEMPORARY_TOKEN_DURATION * 60 * 1000;
+
 
     private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
 
+    @Value("${userguard.expiration:" + TEMPORARY_TOKEN_DURATION_MILLIS + "}")
+    private long expirationTime;
 
-    private final long expirationTime;
 
-    public UserGuardProvider(@Autowired(required = false) UserGuardCodeRepository userGuardCodeRepository,
-                             List<IAuthenticatedUserProvider> authenticatedUserProviders,
-                             @Value("${userguard.expiration:" + UserGuardCode.DEFAULT_EXPIRATION_TIME + "}") String expirationTime) {
-        this.userGuardCodeRepository = userGuardCodeRepository;
+    public UserGuardProvider(List<IAuthenticatedUserProvider> authenticatedUserProviders) {
         this.authenticatedUserProviders = authenticatedUserProviders;
-
-        long definedExpirationTime;
-        if (expirationTime == null) {
-            definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
-        } else {
-            try {
-                definedExpirationTime = Long.parseLong(expirationTime);
-            } catch (NumberFormatException e) {
-                RestServerLogger.warning(this.getClass(), "Property 'userguard.expiration' value '{}' is invalid", expirationTime);
-                definedExpirationTime = UserGuardCode.DEFAULT_EXPIRATION_TIME;
-            }
-        }
-        this.expirationTime = definedExpirationTime;
     }
 
     /**
@@ -76,16 +61,13 @@ public class UserGuardProvider {
         return getGuardCodeByUser(authenticatedUser);
     }
 
+
     public UserGuardCode getGuardCodeByUser(IAuthenticatedUser authenticatedUser) {
-        if (userGuardCodeRepository == null) {
-            return null;
-        }
-        userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
         if (authenticatedUser == null) {
             return null;
         }
         // Already stored and not expired authenticatedUser.
-        UserGuardCode userGuard = userGuardCodeRepository.findByUserId(authenticatedUser.getUID());
+        UserGuardCode userGuard = getElement(authenticatedUser.getUID());
 
         if (userGuard != null) {
             UserGuardLogger.info(this.getClass(), "UserGuard for authenticated user '{}' already exists and is '{}'.",
@@ -93,28 +75,43 @@ public class UserGuardProvider {
             return userGuard;
         } else {
             // Create a new UserGuard
-            String code = null;
+            String code;
             do {
                 code = generateGuardCode();
                 // Check that does not exist.
-            } while (userGuardCodeRepository.findByUserCode(code) != null);
+            } while (getUserGuard(code) != null);
             userGuard = new UserGuardCode(authenticatedUser.getUID(), code, expirationTime);
-            userGuardCodeRepository.save(userGuard);
+            addElement(userGuard, authenticatedUser.getUID());
         }
         return userGuard;
     }
 
+
     public UserGuardCode getUserGuard(String guardCode) {
-        if (userGuardCodeRepository == null) {
-            return null;
+        for (UserGuardCode userGuardCode : getAllPooledElements()) {
+            if (userGuardCode.getUserCode().equals(guardCode)) {
+                return userGuardCode;
+            }
         }
-        userGuardCodeRepository.deleteByExpirationTimeLessThan(new Date().getTime());
-        return userGuardCodeRepository.findByUserCode(guardCode);
+        return null;
     }
+
 
     private void verifyAlreadySent(UserGuardCode guardCode) throws SmsAlreadySentException {
         if (getUserGuard(guardCode.getUserCode()) != null) {
             throw new SmsAlreadySentException("2FA code already sent.");
         }
+    }
+
+
+    @Override
+    public long getExpirationTime() {
+        return TEMPORARY_TOKEN_DURATION_MILLIS;
+    }
+
+
+    @Override
+    public boolean isDirty(UserGuardCode element) {
+        return false;
     }
 }
