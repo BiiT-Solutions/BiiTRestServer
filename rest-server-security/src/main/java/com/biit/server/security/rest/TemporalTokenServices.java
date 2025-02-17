@@ -5,6 +5,7 @@ import com.biit.server.token.TemporalToken;
 import com.biit.server.token.TemporalTokenController;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,7 +32,8 @@ public class TemporalTokenServices {
 
 
     @PreAuthorize("hasAnyAuthority(@securityService.tokenPrivilege, @securityService.adminPrivilege)")
-    @Operation(summary = "Creates a temporal token for a user.", description = "This token can be used for granting access to an application.")
+    @Operation(summary = "Creates a temporal token for a user.", description = "This token can be used for granting access to an application.",
+            security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "/users/{uuid}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public TemporalToken getTemporalToken(
@@ -41,7 +43,8 @@ public class TemporalTokenServices {
 
 
     @PreAuthorize("hasAnyAuthority(@securityService.tokenPrivilege, @securityService.adminPrivilege)")
-    @Operation(summary = "Creates a temporal token for a user.", description = "This token can be used for granting access to an application.")
+    @Operation(summary = "Creates a temporal token for a user.", description = "This token can be used for granting access to an application.",
+            security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
     public TemporalToken getTemporalToken(@RequestBody IAuthenticatedUser userDTO, HttpServletRequest request) {
         return temporalTokenController.generateTemporalToken(userDTO);
