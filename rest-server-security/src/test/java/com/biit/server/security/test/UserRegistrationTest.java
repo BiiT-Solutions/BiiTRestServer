@@ -45,7 +45,6 @@ public class UserRegistrationTest extends AbstractTestNGSpringContextTests {
     public static final String USER_UNIQUE_ID_2 = "Goku";
     public static final String USER_FIRST_NAME_2 = "Goku";
     public static final String USER_LAST_NAME_2 = "Son";
-    public static final String PATIENT_PASSWORD = "asd123";
 
     @Autowired
     private WebApplicationContext context;
