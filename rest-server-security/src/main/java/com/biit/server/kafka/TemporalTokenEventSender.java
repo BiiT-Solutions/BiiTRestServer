@@ -20,7 +20,7 @@ import static com.biit.server.kafka.TemporalTokenEventController.TEMPORAL_TOKEN_
 @ConditionalOnExpression("${spring.kafka.enabled:false}")
 public class TemporalTokenEventSender {
 
-    @Value("${spring.kafka.send.topic:}")
+    @Value("${spring.kafka.temporal.token.topic:temporalToken}")
     private String sendTopic;
 
     @Value("${spring.application.name:#{null}}")

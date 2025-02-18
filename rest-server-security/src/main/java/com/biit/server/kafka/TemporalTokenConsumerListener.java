@@ -16,7 +16,7 @@ import org.springframework.messaging.handler.annotation.Payload;
 public class TemporalTokenConsumerListener extends EventListener {
 
     @Override
-    @KafkaListener(topics = "${spring.kafka.usermanager.topic:userManager}",
+    @KafkaListener(topics = "${spring.kafka.temporal.token.topic:temporalToken}",
             clientIdPrefix = "#{'${spring.kafka.client.id}'?:T(java.util.UUID).randomUUID().toString()}",
             groupId = "#{'${spring.kafka.group.id}'?:T(java.util.UUID).randomUUID().toString()}",
             containerFactory = "templateEventListenerContainerFactory", autoStartup = "${spring.kafka.enabled:false}")
