@@ -7,13 +7,13 @@ import java.time.LocalDateTime;
 
 public class TemporalToken {
 
-    private Long id;
-
     private String userUUID;
 
     private String content;
 
     private LocalDateTime expirationTime;
+
+    private LocalDateTime createdAt;
 
     public TemporalToken() {
         super();
@@ -22,11 +22,13 @@ public class TemporalToken {
     public TemporalToken(IAuthenticatedUser user, LocalDateTime expirationTime) {
         setUserUUID(user.getUID());
         setExpirationTime(expirationTime);
+        setCreatedAt(LocalDateTime.now());
     }
 
     public TemporalToken(String content) {
         super();
         setContent(content);
+        setCreatedAt(LocalDateTime.now());
     }
 
     public String getUserUUID() {
@@ -53,6 +55,14 @@ public class TemporalToken {
         this.expirationTime = expirationTime;
     }
 
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
     @Override
     public final boolean equals(Object o) {
         if (!(o instanceof TemporalToken that)) {
@@ -64,5 +74,14 @@ public class TemporalToken {
     @Override
     public int hashCode() {
         return content.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "TemporalToken{"
+                + "userUUID='" + userUUID + '\''
+                + ", content='" + content + '\''
+                + ", expirationTime=" + expirationTime
+                + '}';
     }
 }

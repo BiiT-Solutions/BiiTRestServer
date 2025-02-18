@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,8 +38,9 @@ public class TemporalTokenServices {
     @GetMapping(value = "/users/{uuid}", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public TemporalToken getTemporalToken(
-            @Parameter(description = "UUID from an existing user", required = true) @PathVariable("uuid") UUID uuid, HttpServletRequest request) {
-        return temporalTokenController.generateTemporalToken(uuid);
+            @Parameter(description = "UUID from an existing user", required = true) @PathVariable("uuid") UUID uuid, HttpServletRequest request,
+            Authentication authentication) {
+        return temporalTokenController.generateTemporalToken(uuid, authentication.getName());
     }
 
 
@@ -46,7 +48,7 @@ public class TemporalTokenServices {
     @Operation(summary = "Creates a temporal token for a user.", description = "This token can be used for granting access to an application.",
             security = @SecurityRequirement(name = "bearerAuth"))
     @PostMapping(value = "/users", produces = MediaType.APPLICATION_JSON_VALUE)
-    public TemporalToken getTemporalToken(@RequestBody IAuthenticatedUser userDTO, HttpServletRequest request) {
-        return temporalTokenController.generateTemporalToken(userDTO);
+    public TemporalToken getTemporalToken(@RequestBody IAuthenticatedUser userDTO, HttpServletRequest request, Authentication authentication) {
+        return temporalTokenController.generateTemporalToken(userDTO, authentication.getName());
     }
 }

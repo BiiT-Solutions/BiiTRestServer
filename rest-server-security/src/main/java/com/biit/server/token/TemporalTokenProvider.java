@@ -61,6 +61,11 @@ public class TemporalTokenProvider extends BasePool<String, TemporalToken> {
         return Optional.of(temporalToken);
     }
 
+    public void addTemporalToken(TemporalToken temporalToken) {
+        addElement(temporalToken, temporalToken.getUserUUID(), temporalToken.getCreatedAt());
+    }
+
+
     public Optional<TemporalToken> findByContent(String content) {
         for (TemporalToken temporalToken : getAllPooledElements()) {
             if (temporalToken.getContent().equals(content)) {
