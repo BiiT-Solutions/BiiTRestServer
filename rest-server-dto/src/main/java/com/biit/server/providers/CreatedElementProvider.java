@@ -70,7 +70,7 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
         return getRepository().countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
     }
 
-    private void populateHash(ENTITY entity) {
+    protected void populateHash(ENTITY entity) {
         entity.setCreatedByHash(entity.getCreatedBy());
     }
 }
