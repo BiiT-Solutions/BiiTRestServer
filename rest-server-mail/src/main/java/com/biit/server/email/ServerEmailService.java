@@ -76,7 +76,8 @@ public class ServerEmailService {
         if (!mailEnabled) {
             return;
         }
-        if (mailAccessAccountEnabled && email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))))) {
+        if (mailAccessAccountEnabled && email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null
+                || !Objects.equals(ip, emailSendPool.getElement(email))))) {
             if (smtpServer != null && emailUser != null) {
                 final String emailTemplate = populateUserAccessMailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
                         new String[]{email, applicationName, ip, serverDomain}, locale);
