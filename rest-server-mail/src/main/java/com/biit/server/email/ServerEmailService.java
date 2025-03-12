@@ -48,6 +48,9 @@ public class ServerEmailService {
     @Value("${mail.copy.address:#{null}}")
     private String mailCopy;
 
+    @Value("${mail.hidden.copy.address:#{null}}")
+    private String mailHiddenCopy;
+
     @Value("${mail.access.account.enabled:false}")
     private boolean mailAccessAccountEnabled;
 
@@ -73,8 +76,8 @@ public class ServerEmailService {
         if (!mailEnabled) {
             return;
         }
-        if (email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))))) {
-            if (smtpServer != null && emailUser != null && mailAccessAccountEnabled) {
+        if (mailAccessAccountEnabled && email != null && (emailSendPool == null || (emailSendPool.getElement(email) == null || !Objects.equals(ip, emailSendPool.getElement(email))))) {
+            if (smtpServer != null && emailUser != null) {
                 final String emailTemplate = populateUserAccessMailFields(FileReader.getResource(USER_ACCESS_EMAIL_TEMPLATE, StandardCharsets.UTF_8),
                         new String[]{email, applicationName, ip, serverDomain}, locale);
                 sendTemplate(email, getMessage("user.access.mail.subject", null, locale),
@@ -107,8 +110,9 @@ public class ServerEmailService {
             EmailServiceLogger.debug(this.getClass(), "Email forced to be sent, settings ignored!");
         }
         if (smtpServer != null && emailUser != null) {
-            SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email), null,
-                    mailCopy != null ? Collections.singletonList(mailCopy) : null, mailSubject,
+            SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email),
+                    mailCopy != null ? Collections.singletonList(mailCopy) : null,
+                    mailHiddenCopy != null ? Collections.singletonList(mailHiddenCopy) : null, mailSubject,
                     emailTemplate, plainText);
         } else {
             EmailServiceLogger.warning(this.getClass(), "Email settings not set. Emails will be ignored.");
