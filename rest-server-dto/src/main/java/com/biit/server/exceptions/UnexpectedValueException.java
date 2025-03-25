@@ -5,7 +5,12 @@ import com.biit.logger.ExceptionType;
 import com.biit.server.logger.LoggedException;
 import org.springframework.http.HttpStatus;
 
+import java.io.Serial;
+
 public class UnexpectedValueException extends LoggedException {
+
+    @Serial
+    private static final long serialVersionUID = -8736448070884620862L;
 
     public UnexpectedValueException(Class<?> clazz, String message, ExceptionType type) {
         super(clazz, message, type, HttpStatus.NOT_FOUND);

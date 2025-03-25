@@ -11,7 +11,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -50,9 +49,6 @@ public abstract class CreatedElementServices<
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends CreatedElementController<ENTITY, KEY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER>
         > extends SimpleServices<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER, CONTROLLER> {
-
-    @Autowired
-    private SecurityService securityService;
 
     protected CreatedElementServices(CONTROLLER controller) {
         super(controller);
