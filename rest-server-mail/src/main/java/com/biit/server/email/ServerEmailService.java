@@ -105,9 +105,9 @@ public class ServerEmailService {
     protected void sendTemplate(String email, String mailSubject, String emailTemplate, String plainText, boolean forceSent)
             throws EmailNotSentException, InvalidEmailAddressException {
         if (!mailEnabled && !forceSent) {
-            return;
+            throw new EmailNotSentException("Emails are disabled. Emails will be ignored.");
         }
-        if (!mailEnabled && forceSent) {
+        if (!mailEnabled) {
             EmailServiceLogger.debug(this.getClass(), "Email forced to be sent, settings ignored!");
         }
         if (smtpServer != null && emailUser != null) {
