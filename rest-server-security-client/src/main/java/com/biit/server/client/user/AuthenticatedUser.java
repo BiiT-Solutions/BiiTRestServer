@@ -131,11 +131,11 @@ public class AuthenticatedUser implements IAuthenticatedUser {
     }
 
     public String getUserName() {
-        return userName;
+        return getUsername();
     }
 
     public void setUserName(String userName) {
-        this.userName = userName;
+        setUsername(userName);
     }
 
     @Override

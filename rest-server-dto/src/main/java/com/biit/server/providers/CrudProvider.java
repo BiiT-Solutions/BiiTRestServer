@@ -11,7 +11,7 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
 
     private final REPOSITORY repository;
 
-    public CrudProvider(REPOSITORY repository) {
+    protected CrudProvider(REPOSITORY repository) {
         this.repository = repository;
     }
 

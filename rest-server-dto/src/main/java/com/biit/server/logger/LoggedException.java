@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 
 public abstract class LoggedException extends RuntimeException {
     private static final long serialVersionUID = -2118048384077287599L;
-    private HttpStatus status;
+    private final HttpStatus status;
 
     public LoggedException(Class<?> clazz, String message, ExceptionType type) {
         this(clazz, message, type, null);
@@ -38,7 +38,6 @@ public abstract class LoggedException extends RuntimeException {
 
     public LoggedException(Class<?> clazz, Throwable e, HttpStatus status) {
         this(clazz, e);
-        this.status = status;
     }
 
     public LoggedException(Class<?> clazz, String message, Throwable e, HttpStatus status) {
@@ -49,11 +48,13 @@ public abstract class LoggedException extends RuntimeException {
 
     public LoggedException(Class<?> clazz, Throwable e) {
         super(e);
+        this.status = null;
         ExceptionLogger.errorMessage(clazz, e);
     }
 
     public LoggedException(Class<?> clazz, String message, Throwable e) {
         super(message, e);
+        this.status = null;
         ExceptionLogger.errorMessage(clazz, e);
     }
 

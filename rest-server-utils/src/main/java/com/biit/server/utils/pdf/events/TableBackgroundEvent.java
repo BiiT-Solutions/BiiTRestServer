@@ -32,18 +32,16 @@ public class TableBackgroundEvent implements PdfPTableEvent {
 
     private Image getBackgroundImage() {
         if (backgroundImage == null) {
-            if (defaultBackgroundImage == null) {
-                if (imageResource != null) {
-                    try (InputStream inputStream = TableBackgroundEvent.class.getResourceAsStream(imageResource)) {
-                        if (inputStream != null) {
-                            defaultBackgroundImage = Image.getInstance(inputStream.readAllBytes());
-                            defaultBackgroundImage.setAlignment(Image.UNDERLYING);
-                            defaultBackgroundImage.scaleToFit(document.getPageSize().getWidth(), document.getPageSize().getHeight());
-                            defaultBackgroundImage.setAbsolutePosition(0, 0);
-                        }
-                    } catch (NullPointerException | BadElementException | IOException ex) {
-                        throw new InvalidPdfException(this.getClass(), ex);
+            if (defaultBackgroundImage == null && imageResource != null) {
+                try (InputStream inputStream = TableBackgroundEvent.class.getResourceAsStream(imageResource)) {
+                    if (inputStream != null) {
+                        defaultBackgroundImage = Image.getInstance(inputStream.readAllBytes());
+                        defaultBackgroundImage.setAlignment(Image.UNDERLYING);
+                        defaultBackgroundImage.scaleToFit(document.getPageSize().getWidth(), document.getPageSize().getHeight());
+                        defaultBackgroundImage.setAbsolutePosition(0, 0);
                     }
+                } catch (NullPointerException | BadElementException | IOException ex) {
+                    throw new InvalidPdfException(this.getClass(), ex);
                 }
             }
             backgroundImage = defaultBackgroundImage;

@@ -47,12 +47,11 @@ public class UserDetailsServiceProvider implements UserDetailsService {
         for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
             try {
                 password = authenticatedUserProvider.getPasswordByUid(authenticatedUser.getUID());
+                if (password != null) {
+                    break;
+                }
             } catch (Exception ignored) {
                 //Try next provider...
-                continue;
-            }
-            if (password != null) {
-                break;
             }
         }
 

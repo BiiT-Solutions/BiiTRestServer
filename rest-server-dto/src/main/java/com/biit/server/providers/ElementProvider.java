@@ -7,7 +7,7 @@ import com.biit.server.persistence.repositories.ElementRepository;
 public abstract class ElementProvider<ENTITY extends Element<KEY>, KEY, REPOSITORY extends ElementRepository<ENTITY, KEY>>
         extends CreatedElementProvider<ENTITY, KEY, REPOSITORY> {
 
-    public ElementProvider(REPOSITORY repository) {
+    protected ElementProvider(REPOSITORY repository) {
         super(repository);
     }
 }

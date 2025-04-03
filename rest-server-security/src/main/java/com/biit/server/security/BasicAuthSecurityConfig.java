@@ -29,7 +29,7 @@ import java.util.List;
 @Order(2)
 public class BasicAuthSecurityConfig implements WebMvcConfigurer {
 
-    private static final String PASSWORD_PROTECTED_ENDPOINTS = "/*/basic-auth/**";
+    private static final String PROTECTED_ENDPOINTS = "/*/basic-auth/**";
     private static final String DEFAULT_USER = "guest";
     private static final String DEFAULT_PASSWORD = "password";
 
@@ -37,10 +37,10 @@ public class BasicAuthSecurityConfig implements WebMvcConfigurer {
     private List<String> serverCorsDomains;
 
     @Value("${spring.api.basic-auth.username:#{null}}")
-    private String username;
+    private String propertyUsername;
 
     @Value("${spring.api.basic-auth.password:#{null}}")
-    private String password;
+    private String propertyPassword;
 
     @Value("#{'${spring.api.basic-auth.roles:VIEWER}'.split(',')}")
     private List<String> authorities;
@@ -53,7 +53,7 @@ public class BasicAuthSecurityConfig implements WebMvcConfigurer {
                 .cors(cors -> cors.configurationSource(generateCorsConfigurationSource()))
                 //Disable csrf protection
                 .csrf(AbstractHttpConfigurer::disable)
-                .securityMatcher(PASSWORD_PROTECTED_ENDPOINTS)
+                .securityMatcher(PROTECTED_ENDPOINTS)
                 .authenticationManager(adminAuthenticationProvider())
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults());
@@ -85,8 +85,8 @@ public class BasicAuthSecurityConfig implements WebMvcConfigurer {
 
 
     private InMemoryUserDetailsManager adminUsers() {
-        final String username = this.username != null ? this.username : DEFAULT_USER;
-        final String password = this.password != null ? this.password : DEFAULT_PASSWORD;
+        final String username = this.propertyUsername != null ? this.propertyUsername : DEFAULT_USER;
+        final String password = this.propertyPassword != null ? this.propertyPassword : DEFAULT_PASSWORD;
 
         final UserDetails user = User.withDefaultPasswordEncoder()
                 .username(username)

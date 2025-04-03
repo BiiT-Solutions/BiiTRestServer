@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @SpringBootTest(webEnvironment = RANDOM_PORT, classes = RestServer.class)
 @ExtendWith(MockitoExtension.class)
 @Test(groups = "authApi")
-public class AuthUserGeneration extends AbstractTestNGSpringContextTests {
+public class AuthUserGenerationTest extends AbstractTestNGSpringContextTests {
 
     private final static String USER_NAME = "createdUser";
 

@@ -18,8 +18,6 @@ public class CreatedElementDTO implements Serializable {
 
     private String updatedBy;
 
-    private Integer version;
-
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }

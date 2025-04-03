@@ -24,7 +24,6 @@ public class TrimInputBodyAdvice implements RequestBodyAdvice {
     public boolean supports(MethodParameter methodParameter, Type targetType, Class<? extends HttpMessageConverter<?>> converterType) {
         return methodParameter.getContainingClass().getPackage().getName().startsWith(BIIT_PACKAGES)
                 && methodParameter.hasParameterAnnotation(RequestBody.class);
-        //return true;
     }
 
 
@@ -40,21 +39,17 @@ public class TrimInputBodyAdvice implements RequestBodyAdvice {
                                 Class<? extends HttpMessageConverter<?>> converterType) {
         final Field[] declaredFields = body.getClass().getDeclaredFields();
         for (Field field : declaredFields) {
-            if (Objects.nonNull(field)) {
-                if (field.getType().equals(String.class)) {
-                    try {
-                        field.setAccessible(true);
-                        if (field.get(body) != null) {
-                            if (!Objects.equals((field.get(body)), ((String) field.get(body)).trim())) {
-                                RestLogger.warning(this.getClass(), "Removing undesired whitespaces on '{}' from '{}' in '{}'.",
-                                        (field.get(body)), field.getName(), body.getClass());
+            if (Objects.nonNull(field) && field.getType().equals(String.class)) {
+                try {
+                    field.setAccessible(true);
+                    if (field.get(body) != null && !Objects.equals((field.get(body)), ((String) field.get(body)).trim())) {
+                        RestLogger.warning(this.getClass(), "Removing undesired whitespaces on '{}' from '{}' in '{}'.",
+                                (field.get(body)), field.getName(), body.getClass());
 
-                                field.set(body, ((String) field.get(body)).trim());
-                            }
-                        }
-                    } catch (IllegalAccessException e) {
-                        throw new RuntimeException(e);
+                        field.set(body, ((String) field.get(body)).trim());
                     }
+                } catch (IllegalAccessException e) {
+                    throw new RuntimeException(e);
                 }
             }
         }

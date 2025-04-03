@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
@@ -40,7 +41,7 @@ public class PrivateInfo {
         final Properties props = new Properties();
         final MutablePropertySources propertySources = ((AbstractEnvironment) environment).getPropertySources();
         StreamSupport.stream(propertySources.spliterator(), false)
-                .filter(ps -> ps instanceof EnumerablePropertySource)
+                .filter(EnumerablePropertySource.class::isInstance)
                 .map(ps -> ((EnumerablePropertySource<?>) ps).getPropertyNames())
                 .flatMap(Arrays::stream)
                 .forEach(propName -> props.setProperty(propName, environment.getProperty(propName)));
@@ -54,7 +55,7 @@ public class PrivateInfo {
         } catch (Exception e) {
             RestServerLogger.errorMessage(this.getClass(), e);
         }
-        return null;
+        return Collections.emptyMap();
     }
 }
 

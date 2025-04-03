@@ -125,7 +125,7 @@ public class AuthApiTests extends AbstractTestNGSpringContextTests {
                 .andReturn();
 
         AuthenticatedUser authUserView = fromJson(createResult.getResponse().getContentAsString(), AuthenticatedUser.class);
-        Assert.assertEquals(USER_UNIQUE_ID, authUserView.getUID());
+        Assert.assertEquals(authUserView.getUID(), USER_UNIQUE_ID);
     }
 
     @Test

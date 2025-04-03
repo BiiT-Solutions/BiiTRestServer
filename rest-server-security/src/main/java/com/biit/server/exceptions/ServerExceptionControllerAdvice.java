@@ -22,8 +22,6 @@ import org.springframework.web.server.MethodNotAllowedException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import javax.naming.AuthenticationException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.security.InvalidParameterException;
 
 public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHandler {
@@ -179,17 +177,6 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     public ResponseEntity<Object> usernameNotFoundException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
         return new ResponseEntity<>(new ErrorResponse("User account has expired!", "not_found", ex), HttpStatus.NOT_FOUND);
-    }
-
-
-    private String getStacktrace(Throwable e) {
-        try {
-            final StringWriter sw = new StringWriter();
-            e.printStackTrace(new PrintWriter(sw));
-            return sw.toString();
-        } catch (Exception ex) {
-            return "";
-        }
     }
 
     @ExceptionHandler(TemporalTokenDoesNotExistsException.class)

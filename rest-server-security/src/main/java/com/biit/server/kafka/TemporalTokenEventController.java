@@ -39,7 +39,7 @@ public class TemporalTokenEventController {
                             event, topic, groupId, key, partition, LocalDateTime.ofInstant(Instant.ofEpochMilli(timeStamp),
                                     TimeZone.getDefault().toZoneId()));
 
-                    eventHandler(event, key, partition, topic, timeStamp);
+                    eventHandler(event, topic);
                 } else {
                     EventsLogger.debug(this.getClass(), "Ignoring event with my own token.");
                 }
@@ -47,7 +47,7 @@ public class TemporalTokenEventController {
         }
     }
 
-    public void eventHandler(Event event, String key, int partition, String topic, long timeStamp) {
+    public void eventHandler(Event event, String topic) {
         //Is it a token?
         if (EventSubject.CREATED.name().equalsIgnoreCase(event.getSubject())
                 && Objects.equals(event.getTag(), TEMPORAL_TOKEN_GENERATION)) {

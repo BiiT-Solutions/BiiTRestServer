@@ -1,6 +1,5 @@
 package com.biit.server.security.providers;
 
-import com.biit.messagebird.exceptions.SmsAlreadySentException;
 import com.biit.server.logger.UserGuardLogger;
 import com.biit.server.security.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
@@ -9,12 +8,12 @@ import com.biit.utils.pool.BasePool;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.security.SecureRandom;
 import java.util.List;
-import java.util.Random;
 
 @Component
 public class UserGuardProvider extends BasePool<String, UserGuardCode> {
-    private static final Random RANDOM = new Random();
+    private static final SecureRandom RANDOM = new SecureRandom();
     private static final int NUMBER_OF_CHARS = 6;
     private static final String ALLOWED_CHARACTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -26,7 +25,7 @@ public class UserGuardProvider extends BasePool<String, UserGuardCode> {
     private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
 
     @Value("${userguard.expiration:" + TEMPORARY_TOKEN_DURATION_MILLIS + "}")
-    private long expirationTime;
+    private long userGuardExpirationTime;
 
 
     public UserGuardProvider(List<IAuthenticatedUserProvider> authenticatedUserProviders) {
@@ -80,7 +79,7 @@ public class UserGuardProvider extends BasePool<String, UserGuardCode> {
                 code = generateGuardCode();
                 // Check that does not exist.
             } while (getUserGuard(code) != null);
-            userGuard = new UserGuardCode(authenticatedUser.getUID(), code, expirationTime);
+            userGuard = new UserGuardCode(authenticatedUser.getUID(), code, userGuardExpirationTime);
             addElement(userGuard, authenticatedUser.getUID());
         }
         return userGuard;
@@ -94,13 +93,6 @@ public class UserGuardProvider extends BasePool<String, UserGuardCode> {
             }
         }
         return null;
-    }
-
-
-    private void verifyAlreadySent(UserGuardCode guardCode) throws SmsAlreadySentException {
-        if (getUserGuard(guardCode.getUserCode()) != null) {
-            throw new SmsAlreadySentException("2FA code already sent.");
-        }
     }
 
 

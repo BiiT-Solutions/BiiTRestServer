@@ -33,12 +33,12 @@ public class UserEventController {
                         event, topic, groupId, key, partition, LocalDateTime.ofInstant(Instant.ofEpochMilli(timeStamp),
                                 TimeZone.getDefault().toZoneId()));
 
-                eventHandler(event, key, partition, topic, timeStamp);
+                eventHandler(event);
             });
         }
     }
 
-    public void eventHandler(Event event, String key, int partition, String topic, long timeStamp) {
+    public void eventHandler(Event event) {
         if (EventSubject.DELETED.name().equalsIgnoreCase(event.getSubject())
                 || (EventSubject.UPDATED.name().equalsIgnoreCase(event.getSubject()) && Objects.equals(event.getTag(), REVOCATION_EVENT_TAG))) {
             EventsLogger.info(this.getClass(), "Update on roles has been received!");

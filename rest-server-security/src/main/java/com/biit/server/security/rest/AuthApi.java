@@ -48,12 +48,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Set;
 
 @RestController
@@ -73,7 +73,7 @@ public class AuthApi {
 
     private final NetworkController networkController;
 
-    private final Random random = new Random();
+    private final SecureRandom random = new SecureRandom();
 
     @Value("${bcrypt.salt:}")
     private String bcryptSalt;
@@ -243,6 +243,7 @@ public class AuthApi {
                     final HttpHeaders headers = new HttpHeaders();
                     headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
                             + bruteForceService.getExpirationTime()));
+                    Thread.currentThread().interrupt();
                     return new ResponseEntity<>(headers, HttpStatus.LOCKED);
                 }
             }

@@ -12,6 +12,11 @@ import java.util.Optional;
 public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY, REPOSITORY extends CreatedElementRepository<ENTITY, KEY>>
         extends StorableObjectProvider<ENTITY, KEY, REPOSITORY> {
 
+    protected CreatedElementProvider(REPOSITORY repository) {
+        super(repository);
+    }
+
+    @Override
     public ENTITY save(ENTITY entity) {
         populateHash(entity);
         final ENTITY entityStored = super.save(entity);
@@ -19,6 +24,7 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
         return entityStored;
     }
 
+    @Override
     public List<ENTITY> saveAll(Collection<ENTITY> entities) {
         entities.forEach(this::populateHash);
         final List<ENTITY> storedEntities = super.saveAll(entities);
@@ -32,10 +38,6 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
 
     public List<ENTITY> findByIdIn(Collection<KEY> ids) {
         return getRepository().findAllById(ids);
-    }
-
-    public CreatedElementProvider(REPOSITORY repository) {
-        super(repository);
     }
 
     public List<ENTITY> findByCreatedBy(String createdBy) {

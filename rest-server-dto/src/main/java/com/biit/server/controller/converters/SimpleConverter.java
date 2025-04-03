@@ -6,7 +6,6 @@ import com.biit.server.converters.models.ConverterRequest;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public abstract class SimpleConverter<ENTITY, DTO, REQUEST extends ConverterRequest<ENTITY>>
         implements IElementConverter<ENTITY, DTO, REQUEST> {
@@ -26,7 +25,7 @@ public abstract class SimpleConverter<ENTITY, DTO, REQUEST extends ConverterRequ
         if (from == null) {
             return new ArrayList<>();
         }
-        return from.stream().map(this::convert).collect(Collectors.toList());
+        return from.stream().map(this::convert).toList();
     }
 
 
@@ -35,6 +34,6 @@ public abstract class SimpleConverter<ENTITY, DTO, REQUEST extends ConverterRequ
         if (to == null) {
             return new ArrayList<>();
         }
-        return to.stream().map(this::reverse).collect(Collectors.toList());
+        return to.stream().map(this::reverse).toList();
     }
 }

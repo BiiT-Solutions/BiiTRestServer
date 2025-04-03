@@ -8,7 +8,6 @@ import com.biit.server.exceptions.ValidateBadRequestException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 
 /**
@@ -56,7 +55,7 @@ public abstract class SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST
     }
 
     protected List<DTO> convertAll(Collection<ENTITY> entities) {
-        return getConverter().convertAll(entities.stream().map(this::createConverterRequest).collect(Collectors.toList()));
+        return getConverter().convertAll(entities.stream().map(this::createConverterRequest).toList());
     }
 
     protected List<ENTITY> reverseAll(Collection<DTO> dtos) {

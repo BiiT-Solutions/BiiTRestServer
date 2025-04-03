@@ -1,5 +1,7 @@
 package com.biit.server.utils;
 
+import com.biit.server.rest.logger.RestLogger;
+
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -23,7 +25,7 @@ public class ArtGenerator {
             final ArtGenerator artGenerator = new ArtGenerator();
             artGenerator.printTextArt(text.toUpperCase(), height);
         } catch (Exception e) {
-            System.err.println(text);
+            RestLogger.errorMessage(this.getClass(), e);
         }
     }
 
@@ -114,7 +116,6 @@ public class ArtGenerator {
      */
     private int getBaselinePosition(Graphics g, Font font) {
         final FontMetrics metrics = g.getFontMetrics(font);
-        final int y = metrics.getAscent() - metrics.getDescent();
-        return y;
+        return metrics.getAscent() - metrics.getDescent();
     }
 }
