@@ -125,11 +125,15 @@ public class AuthApi {
                             + bruteForceService.getExpirationTime()));
                     return new ResponseEntity<>(headers, HttpStatus.LOCKED);
                 } catch (InterruptedException e) {
-                    RestServerLogger.warning(this.getClass(), "Too many attempts from IP '" + ip + "'.");
-                    final HttpHeaders headers = new HttpHeaders();
-                    headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
-                            + bruteForceService.getExpirationTime()));
-                    return new ResponseEntity<>(headers, HttpStatus.LOCKED);
+                    try {
+                        RestServerLogger.warning(this.getClass(), "Too many attempts from IP '" + ip + "'.");
+                        final HttpHeaders headers = new HttpHeaders();
+                        headers.add(HttpHeaders.RETRY_AFTER, String.valueOf(bruteForceService.getElementsTime().get(ip)
+                                + bruteForceService.getExpirationTime()));
+                        return new ResponseEntity<>(headers, HttpStatus.LOCKED);
+                    } finally {
+                        Thread.currentThread().interrupt();
+                    }
                 }
             }
 
