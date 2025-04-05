@@ -1,6 +1,7 @@
 package com.biit.server.providers;
 
 
+import com.biit.server.logger.DtoProviderLogger;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
@@ -20,10 +21,12 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
     }
 
     public ENTITY save(ENTITY entity) {
+        DtoProviderLogger.info(this.getClass(), "Saving entity: " + entity.toString());
         return repository.save(entity);
     }
 
     public List<ENTITY> saveAll(Collection<ENTITY> entity) {
+        DtoProviderLogger.info(this.getClass(), "Saving entities: " + entity.toString());
         return repository.saveAll(entity);
     }
 
@@ -40,18 +43,22 @@ public abstract class CrudProvider<ENTITY, KEY, REPOSITORY extends JpaRepository
     }
 
     public ENTITY update(ENTITY entity) {
+        DtoProviderLogger.info(this.getClass(), "Updating entities: " + entity.toString());
         return repository.save(entity);
     }
 
     public void delete(ENTITY entity) {
+        DtoProviderLogger.info(this.getClass(), "Deleting entities: " + entity.toString());
         repository.delete(entity);
     }
 
     public void deleteById(KEY id) {
+        DtoProviderLogger.info(this.getClass(), "Deleting entity with id: " + id);
         repository.deleteById(id);
     }
 
     public void deleteAll() {
+        DtoProviderLogger.warning(this.getClass(), "Deleting all entities");
         repository.deleteAll();
     }
 
