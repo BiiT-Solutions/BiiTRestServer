@@ -1,7 +1,9 @@
 package com.biit.server.exceptions;
 
+import com.biit.rest.exceptions.NotFoundException;
 import com.biit.server.logger.RestServerExceptionLogger;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
+import com.biit.server.security.exceptions.InvalidUserException;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
 import com.biit.server.security.rest.exceptions.TemporalTokenDoesNotExistsException;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -26,6 +28,12 @@ import java.security.InvalidParameterException;
 
 public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHandler {
     private static final String REVOCATION_HEADER = "REFRESH_TOKEN_NEEDED";
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<Object> notFoundGenericException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse("NOT_FOUND", "element_not_found", ex), HttpStatus.NOT_FOUND);
+    }
 
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
@@ -183,5 +191,17 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     public ResponseEntity<Object> temporalTokenDoesNotExistsException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
         return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "temporal_token_does_not_exists", ex), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidApplicationException.class)
+    public ResponseEntity<Object> invalidApplicationException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "invalid_jwt", ex), HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(InvalidUserException.class)
+    public ResponseEntity<Object> invalidUserException(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "user_cannot_created", ex), HttpStatus.BAD_REQUEST);
     }
 }
