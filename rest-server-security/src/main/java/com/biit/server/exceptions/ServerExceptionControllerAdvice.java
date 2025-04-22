@@ -132,7 +132,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(InvalidRequestException.class)
     public ResponseEntity<Object> invalidRequestException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
-        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "invalid_request", ex), HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "invalid_request", ex), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(InvalidJwtException.class)
@@ -184,7 +184,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(UsernameNotFoundException.class)
     public ResponseEntity<Object> usernameNotFoundException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
-        return new ResponseEntity<>(new ErrorResponse("User account has expired!", "not_found", ex), HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>(new ErrorResponse("User does not exists!", "not_found", ex), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(TemporalTokenDoesNotExistsException.class)
@@ -202,6 +202,6 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     @ExceptionHandler(InvalidUserException.class)
     public ResponseEntity<Object> invalidUserException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
-        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "user_cannot_created", ex), HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "user_cannot_be_created", ex), HttpStatus.BAD_REQUEST);
     }
 }
