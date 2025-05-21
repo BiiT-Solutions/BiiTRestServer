@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.server.MethodNotAllowedException;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -26,6 +27,16 @@ public class SecurityService {
 
     public String getTokenPrivilege() {
         return "TOKEN";
+    }
+
+    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication) {
+        if (userNames != null && !userNames.isEmpty() && (userNames.size() > 1 || !Objects.equals(userNames.iterator().next(), authentication.getName()))) {
+            final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+            if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())) {
+                RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}'.", authentication.getName(), userNames.iterator().next());
+                throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
+            }
+        }
     }
 
     public void canBeDoneByDifferentUsers(String userName, Authentication authentication) {
