@@ -5,8 +5,11 @@ import com.biit.logger.ExceptionType;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
+import java.io.Serial;
+
 @ResponseStatus(value = HttpStatus.UNAUTHORIZED)
 public class InvalidApplicationException extends InvalidJwtException {
+    @Serial
     private static final long serialVersionUID = 7155994921678894370L;
 
     public InvalidApplicationException(Class<?> clazz, String message) {

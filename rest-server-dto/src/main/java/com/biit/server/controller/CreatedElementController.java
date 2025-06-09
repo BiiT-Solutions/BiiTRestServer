@@ -4,6 +4,7 @@ import com.biit.logger.ExceptionType;
 import com.biit.server.controller.converters.ElementConverter;
 import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.exceptions.InvalidPageSizeException;
 import com.biit.server.exceptions.NotFoundException;
 import com.biit.server.logger.DtoControllerLogger;
 import com.biit.server.persistence.entities.CreatedElement;
@@ -22,6 +23,9 @@ public abstract class CreatedElementController<
         CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
+
+    private static final int DEFAULT_PAGE_SIZE = 1000;
+    private static final int MAX_PAGE_SIZE = 10000;
 
     protected CreatedElementController(PROVIDER provider, CONVERTER converter) {
         super(provider, converter);
@@ -92,7 +96,14 @@ public abstract class CreatedElementController<
     }
 
     public List<DTO> get() {
-        final List<ENTITY> entities = getProvider().findAll();
+        return get(0, DEFAULT_PAGE_SIZE);
+    }
+
+    public List<DTO> get(int page, int size) {
+        if (size > MAX_PAGE_SIZE) {
+            throw new InvalidPageSizeException(this.getClass(), "Page size is too large. Máx allowed page size is '" + MAX_PAGE_SIZE + "'.");
+        }
+        final List<ENTITY> entities = getProvider().findAll(page, size);
         DtoControllerLogger.debug(this.getClass(), "'{}' entities retrieved.", entities.size());
         return convertAll(entities);
     }

@@ -2,6 +2,8 @@ package com.biit.server.providers;
 
 import com.biit.server.persistence.entities.StorableObject;
 import com.biit.server.persistence.repositories.StorableObjectRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Collection;
 import java.util.List;
@@ -35,8 +37,9 @@ public class StorableObjectProvider<ENTITY extends StorableObject, KEY, REPOSITO
         return repository.findAll();
     }
 
-    public List<ENTITY> findAll() {
-        return repository.findAll();
+    public List<ENTITY> findAll(int page, int size) {
+        final Pageable pageable = PageRequest.of(page, size);
+        return repository.findAll(pageable).getContent();
     }
 
     public ENTITY update(ENTITY entity) {
