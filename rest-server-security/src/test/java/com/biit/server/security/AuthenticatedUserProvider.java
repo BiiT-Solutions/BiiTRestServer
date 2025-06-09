@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -31,7 +32,7 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
             new SimpleGrantedAuthority("ADMIN")
     );
 
-    private final Collection<IAuthenticatedUser> usersOnMemory = new ArrayList<>();
+    private final List<IAuthenticatedUser> usersOnMemory = new ArrayList<>();
 
 
     @Override
@@ -133,6 +134,11 @@ public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
     @Override
     public Collection<IAuthenticatedUser> findAll() {
         return usersOnMemory;
+    }
+
+    @Override
+    public Collection<IAuthenticatedUser> findAll(int page, int size) {
+        return usersOnMemory.subList(page * size, (page * size) + size);
     }
 
     @Override

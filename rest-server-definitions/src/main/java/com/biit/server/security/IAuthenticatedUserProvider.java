@@ -56,6 +56,8 @@ public interface IAuthenticatedUserProvider {
 
     Collection<IAuthenticatedUser> findAll();
 
+    Collection<IAuthenticatedUser> findAll(int page, int size);
+
     boolean deleteUser(String currentUser, String username);
 
     boolean delete(IAuthenticatedUser authenticatedUser);
