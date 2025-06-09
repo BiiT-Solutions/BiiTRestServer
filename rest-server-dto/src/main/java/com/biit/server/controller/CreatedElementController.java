@@ -25,7 +25,7 @@ public abstract class CreatedElementController<
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
     private static final int DEFAULT_PAGE_SIZE = 1000;
-    private static final int MAX_PAGE_SIZE = 10000;
+    public static final int MAX_PAGE_SIZE = 10000;
 
     protected CreatedElementController(PROVIDER provider, CONVERTER converter) {
         super(provider, converter);

@@ -30,6 +30,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Very basic REST endpoints with a database access.
@@ -94,10 +95,10 @@ public abstract class CreatedElementServices<
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege)")
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public List<DTO> getAll(@RequestParam(name = "page", defaultValue = "0") Integer page,
-                            @RequestParam(name = "size", defaultValue = "0") Integer size,
+    public List<DTO> getAll(@RequestParam(name = "page", defaultValue = "0") Optional<Integer> page,
+                            @RequestParam(name = "size", defaultValue = CreatedElementController.MAX_PAGE_SIZE + "") Optional<Integer> size,
                             HttpServletRequest request) {
-        return getController().get();
+        return getController().get(page.orElse(0), size.orElse(CreatedElementController.MAX_PAGE_SIZE));
     }
 
 
