@@ -99,6 +99,9 @@ public abstract class CreatedElementServices<
     public List<DTO> getAll(@RequestParam(name = "page", defaultValue = "0") Optional<Integer> page,
                             @RequestParam(name = "size", defaultValue = StorableObjectProvider.MAX_PAGE_SIZE + "") Optional<Integer> size,
                             HttpServletRequest request) {
+        if (size.isPresent()) {
+            return getController().get(page.orElse(0), size.get());
+        }
         return getController().get(page.orElse(0), size.orElse(StorableObjectProvider.MAX_PAGE_SIZE));
     }
 
