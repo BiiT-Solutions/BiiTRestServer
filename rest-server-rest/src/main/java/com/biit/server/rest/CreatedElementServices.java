@@ -7,6 +7,7 @@ import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 import com.biit.server.providers.CreatedElementProvider;
+import com.biit.server.providers.StorableObjectProvider;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -96,9 +97,9 @@ public abstract class CreatedElementServices<
     @Operation(summary = "Gets all", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAll(@RequestParam(name = "page", defaultValue = "0") Optional<Integer> page,
-                            @RequestParam(name = "size", defaultValue = CreatedElementController.MAX_PAGE_SIZE + "") Optional<Integer> size,
+                            @RequestParam(name = "size", defaultValue = StorableObjectProvider.MAX_PAGE_SIZE + "") Optional<Integer> size,
                             HttpServletRequest request) {
-        return getController().get(page.orElse(0), size.orElse(CreatedElementController.MAX_PAGE_SIZE));
+        return getController().get(page.orElse(0), size.orElse(StorableObjectProvider.MAX_PAGE_SIZE));
     }
 
 
