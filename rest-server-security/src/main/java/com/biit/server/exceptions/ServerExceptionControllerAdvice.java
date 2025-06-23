@@ -6,6 +6,7 @@ import com.biit.server.security.exceptions.ActionNotAllowedException;
 import com.biit.server.security.exceptions.InvalidUserException;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
 import com.biit.server.security.rest.exceptions.TemporalTokenDoesNotExistsException;
+import jakarta.validation.constraints.NotNull;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -18,6 +19,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.server.MethodNotAllowedException;
@@ -25,6 +27,8 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import javax.naming.AuthenticationException;
 import java.security.InvalidParameterException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHandler {
     private static final String REVOCATION_HEADER = "REFRESH_TOKEN_NEEDED";
@@ -158,7 +162,7 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<Object> constraintViolationException(Exception ex) {
+    public ResponseEntity<Object> dataIntegrityViolationException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass(), ex);
         if (ExceptionUtils.indexOfThrowable(ex, ConstraintViolationException.class) != -1) {
             // exception is or has a cause of type ConstraintViolationException.class
@@ -203,5 +207,23 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
     public ResponseEntity<Object> invalidUserException(Exception ex) {
         RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
         return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "user_cannot_be_created", ex), HttpStatus.BAD_REQUEST);
+    }
+
+
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            final MethodArgumentNotValidException ex, @NotNull final HttpHeaders headers, @NotNull final HttpStatusCode status,
+            @NotNull final WebRequest request) {
+        final Map<String, String> errors = new HashMap<>();
+
+        ex.getBindingResult().getFieldErrors().forEach(error -> {
+            final String fieldName = error.getField();
+            final String errorMessage = error.getDefaultMessage();
+            if (errorMessage != null) {
+                errors.put(fieldName, errorMessage);
+            }
+        });
+
+        return new ResponseEntity<>(new ErrorResponse(errors.toString(), "data_is_invalid"), HttpStatus.BAD_REQUEST);
     }
 }

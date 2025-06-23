@@ -6,6 +6,7 @@ import com.biit.server.converters.models.ConverterRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -33,6 +34,8 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
         CONVERTER extends SimpleConverter<ENTITY, DTO, CONVERTER_REQUEST>,
         CONTROLLER extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
 
+    public static final int MAX_FIELD_LENGTH = 255;
+
     private final CONTROLLER controller;
 
     @Autowired
@@ -51,7 +54,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     @Operation(summary = "Creates an entity.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "", produces = MediaType.APPLICATION_JSON_VALUE)
-    public DTO add(@RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
+    public DTO add(@Valid @RequestBody DTO dto, Authentication authentication, HttpServletRequest request) {
         return getController().create(dto, authentication.getName());
     }
 
@@ -60,7 +63,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     @Operation(summary = "Creates a set of entities.", security = @SecurityRequirement(name = "bearerAuth"))
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(value = "/list", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Collection<DTO> add(@RequestBody Collection<DTO> dtos, Authentication authentication, HttpServletRequest request) {
+    public Collection<DTO> add(@Valid @RequestBody Collection<DTO> dtos, Authentication authentication, HttpServletRequest request) {
         if (dtos == null || dtos.isEmpty()) {
             return new ArrayList<>();
         }
