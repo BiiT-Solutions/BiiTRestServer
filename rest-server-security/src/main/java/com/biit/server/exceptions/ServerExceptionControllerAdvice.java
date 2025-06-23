@@ -224,6 +224,6 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
             }
         });
 
-        return new ResponseEntity<>(new ErrorResponse(errors.toString(), "data_is_invalid"), HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(new ErrorResponse(errors.toString(), "input_data_is_invalid"), HttpStatus.BAD_REQUEST);
     }
 }
