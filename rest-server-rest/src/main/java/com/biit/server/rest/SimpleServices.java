@@ -35,6 +35,8 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
         CONTROLLER extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER>> {
 
     public static final int MAX_FIELD_LENGTH = 255;
+    public static final int MAX_NORMAL_FIELD_LENGTH = 50;
+    public static final int MAX_SMALL_FIELD_LENGTH = 20;
 
     private final CONTROLLER controller;
 
