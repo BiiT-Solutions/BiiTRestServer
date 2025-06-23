@@ -37,6 +37,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     public static final int MAX_FIELD_LENGTH = 255;
     public static final int MAX_NORMAL_FIELD_LENGTH = 50;
     public static final int MAX_SMALL_FIELD_LENGTH = 20;
+    public static final int MIN_FIELD_LENGTH = 3;
 
     private final CONTROLLER controller;
 
