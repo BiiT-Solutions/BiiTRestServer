@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.io.FileNotFoundException;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
@@ -46,10 +47,10 @@ public class ServerEmailService {
     private String emailSender;
 
     @Value("${mail.copy.address:#{null}}")
-    private String mailCopy;
+    private List<String> mailCopy;
 
     @Value("${mail.hidden.copy.address:#{null}}")
-    private String mailHiddenCopy;
+    private List<String> mailHiddenCopy;
 
     @Value("${mail.access.account.enabled:false}")
     private boolean mailAccessAccountEnabled;
@@ -112,8 +113,8 @@ public class ServerEmailService {
         }
         if (smtpServer != null && emailUser != null) {
             SendEmail.sendEmail(smtpServer, smtpPort, emailUser, emailPassword, emailSender, Collections.singletonList(email),
-                    mailCopy != null ? Collections.singletonList(mailCopy) : null,
-                    mailHiddenCopy != null ? Collections.singletonList(mailHiddenCopy) : null, mailSubject,
+                    mailCopy != null && !mailCopy.isEmpty() ? mailCopy : null,
+                    mailHiddenCopy != null && !mailHiddenCopy.isEmpty() ? mailHiddenCopy : null, mailSubject,
                     emailTemplate, plainText);
         } else {
             EmailServiceLogger.warning(this.getClass(), "Email settings not set. Emails will be ignored.");
