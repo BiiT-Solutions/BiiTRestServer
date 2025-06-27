@@ -3,10 +3,12 @@ package com.biit.server.security.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public class AuthRequest {
+    @NotBlank
     private String username;
     //Currently disabled. Waiting for confirmation.
     @JsonIgnore
     private String externalReference;
+    @NotBlank
     private String password;
 
     public AuthRequest() {
