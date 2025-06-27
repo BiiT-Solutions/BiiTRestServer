@@ -1,6 +1,7 @@
 package com.biit.server.security.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.validation.constraints.NotBlank;
 
 public class AuthRequest {
     @NotBlank
