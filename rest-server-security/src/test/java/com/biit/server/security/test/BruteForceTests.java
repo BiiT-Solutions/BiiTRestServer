@@ -3,7 +3,7 @@ package com.biit.server.security.test;
 import com.biit.server.RestServer;
 import com.biit.server.security.AuthenticatedUser;
 import com.biit.server.security.AuthenticatedUserProvider;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.model.AuthRequest;
 import com.biit.server.security.rest.BruteForceService;
 import com.fasterxml.jackson.core.JsonProcessingException;

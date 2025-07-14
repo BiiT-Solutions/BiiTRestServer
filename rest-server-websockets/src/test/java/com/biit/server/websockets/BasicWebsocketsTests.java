@@ -1,8 +1,7 @@
 package com.biit.server.websockets;
 
 
-import com.biit.server.security.IAuthenticatedUser;
-import com.biit.server.security.IAuthenticatedUserProvider;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.usermanager.client.providers.AuthenticatedUserProvider;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -3,7 +3,7 @@ package com.biit.server.token;
 
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.kafka.TemporalTokenEventSender;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.rest.exceptions.InvalidTemporalTokenException;
 import com.biit.server.security.rest.exceptions.TemporalTokenDoesNotExistsException;

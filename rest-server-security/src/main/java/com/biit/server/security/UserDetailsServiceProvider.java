@@ -2,6 +2,7 @@ package com.biit.server.security;
 
 
 import com.biit.server.logger.JwtFilterLogger;
+import com.biit.server.security.model.IAuthenticatedUser;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

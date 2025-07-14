@@ -1,6 +1,6 @@
 package com.biit.server.security.rest;
 
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.token.TemporalToken;
 import com.biit.server.token.TemporalTokenController;
 import io.swagger.v3.oas.annotations.Operation;

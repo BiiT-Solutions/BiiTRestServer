@@ -1,7 +1,7 @@
 package com.biit.server.security.userguard;
 
 import com.biit.server.security.AuthenticatedUserProvider;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.providers.UserGuardProvider;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;

@@ -2,7 +2,7 @@ package com.biit.server.rest;
 
 
 import com.biit.usermanager.client.providers.AuthenticatedUserProvider;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.model.AuthRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

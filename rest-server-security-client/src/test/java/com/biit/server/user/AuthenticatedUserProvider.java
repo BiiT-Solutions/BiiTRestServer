@@ -4,7 +4,7 @@ import com.biit.server.client.user.AuthenticatedUser;
 import com.biit.server.exceptions.BadRequestException;
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.security.CreateUserRequest;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
 import org.springframework.beans.factory.annotation.Value;

@@ -2,6 +2,7 @@ package com.biit.server.security;
 
 import com.biit.server.exceptions.BadRequestException;
 import com.biit.server.exceptions.UserNotFoundException;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;

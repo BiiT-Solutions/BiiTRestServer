@@ -1,7 +1,7 @@
 package com.biit.server.security.providers;
 
 import com.biit.server.logger.UserGuardLogger;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.userguard.UserGuardCode;
 import com.biit.utils.pool.BasePool;

@@ -4,7 +4,7 @@ import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.logger.RestServerLogger;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.providers.UserGuardProvider;

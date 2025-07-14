@@ -1,7 +1,7 @@
 package com.biit.server.token;
 
 import com.biit.server.exceptions.UserExpiredException;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.utils.pool.BasePool;
 import org.springframework.stereotype.Service;
 

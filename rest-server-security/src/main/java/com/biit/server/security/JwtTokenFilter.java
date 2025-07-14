@@ -7,6 +7,7 @@ import com.biit.server.exceptions.InvalidJwtException;
 import com.biit.server.exceptions.InvalidMacException;
 import com.biit.server.exceptions.RevokedJwtException;
 import com.biit.server.logger.JwtFilterLogger;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.rest.NetworkController;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,6 +1,7 @@
 package com.biit.server.security;
 
 import com.biit.server.logger.JwtFilterLogger;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.rest.NetworkController;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;

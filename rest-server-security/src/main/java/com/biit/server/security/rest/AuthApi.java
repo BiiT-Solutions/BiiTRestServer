@@ -11,7 +11,7 @@ import com.biit.server.exceptions.UserExpiredException;
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
-import com.biit.server.security.IAuthenticatedUser;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.model.AuthRequest;

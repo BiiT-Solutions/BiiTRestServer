@@ -1,10 +1,12 @@
 package com.biit.server.security;
 
+import com.biit.server.security.model.IAuthenticatedUser;
+
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;
 
-public interface IAuthenticatedUserProvider {
+public interface IAuthenticatedUserProvider<U extends IAuthenticatedUser> {
 
     /**
      * Return a user with all granted authorities
@@ -12,7 +14,7 @@ public interface IAuthenticatedUserProvider {
      * @param username the user to find.
      * @return a user.
      */
-    Optional<IAuthenticatedUser> findByUsername(String username);
+    Optional<U> findByUsername(String username);
 
     /**
      * Return a user with all granted authorities
@@ -20,7 +22,7 @@ public interface IAuthenticatedUserProvider {
      * @param email the user's email.
      * @return a user.
      */
-    Optional<IAuthenticatedUser> findByEmailAddress(String email);
+    Optional<U> findByEmailAddress(String email);
 
     /**
      * Return a user where the granted authorities are referring to a specific application.
@@ -29,7 +31,7 @@ public interface IAuthenticatedUserProvider {
      * @param applicationName the application that hosts the group.
      * @return a user.
      */
-    Optional<IAuthenticatedUser> findByUsername(String username, String applicationName);
+    Optional<U> findByUsername(String username, String applicationName);
 
     /**
      * Return a user where the granted authorities are referring to a specific application.
@@ -38,31 +40,31 @@ public interface IAuthenticatedUserProvider {
      * @param applicationName the application that hosts the group.
      * @return a user.
      */
-    Optional<IAuthenticatedUser> findByEmailAddress(String email, String applicationName);
+    Optional<U> findByEmailAddress(String email, String applicationName);
 
-    Optional<IAuthenticatedUser> findByUID(String uniqueId);
+    Optional<U> findByUID(String uniqueId);
 
-    IAuthenticatedUser create(CreateUserRequest createUserRequest, String createdBy);
+    U create(CreateUserRequest createUserRequest, String createdBy);
 
-    IAuthenticatedUser updatePassword(String username, String oldPassword, String newPassword, String updatedBy);
+    U updatePassword(String username, String oldPassword, String newPassword, String updatedBy);
 
     String getPassword(String username);
 
     String getPasswordByUid(String uid);
 
-    IAuthenticatedUser updateUser(CreateUserRequest request, String updatedBy);
+    U updateUser(CreateUserRequest request, String updatedBy);
 
     long count();
 
-    Collection<IAuthenticatedUser> findAll();
+    Collection<U> findAll();
 
-    Collection<IAuthenticatedUser> findAll(int page, int size);
+    Collection<U> findAll(int page, int size);
 
     boolean deleteUser(String currentUser, String username);
 
-    boolean delete(IAuthenticatedUser authenticatedUser);
+    boolean delete(U authenticatedUser);
 
     Set<String> getRoles(String username, String applicationName);
 
-    Optional<IAuthenticatedUser> findByExternalReference(String externalReference);
+    Optional<U> findByExternalReference(String externalReference);
 }

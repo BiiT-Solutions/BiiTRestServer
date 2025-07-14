@@ -17,6 +17,10 @@ public class SecurityService {
         return "EDITOR";
     }
 
+    public String getOrganizationAdminPrivilege() {
+        return "ORGANIZATION_ADMIN";
+    }
+
     public String getTokenPrivilege() {
         return "TOKEN";
     }
