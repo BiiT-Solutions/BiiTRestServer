@@ -48,7 +48,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             "REMOTE_ADDR"};
 
     private final JwtTokenUtil jwtTokenUtil;
-    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
+    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders;
 
     private final boolean checkClientIp;
 
@@ -60,7 +60,9 @@ public class JwtTokenFilter extends OncePerRequestFilter {
 
     @Autowired
     public JwtTokenFilter(@Value("${jwt.ip.check:false}") String checkClientIp, @Value("${spring.application.name:null}") String jwtApplication,
-                          JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> authenticatedUserProviders, NetworkController networkController,
+                          JwtTokenUtil jwtTokenUtil,
+                          List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders,
+                          NetworkController networkController,
                           RevokedTokensController revokedTokensController) {
         this.jwtTokenUtil = jwtTokenUtil;
         this.jwtApplication = jwtApplication;
@@ -126,7 +128,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         // Get user identity and set it on the spring security context
         IAuthenticatedUser userDetails = null;
 
-        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+        for (IAuthenticatedUserProvider<IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
             userDetails = authenticatedUserProvider.findByUsername(jwtTokenUtil.getUsername(token), jwtApplication).orElse(null);
             if (userDetails != null) {
                 break;

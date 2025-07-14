@@ -4,9 +4,9 @@ import com.biit.logger.mail.exceptions.EmailNotSentException;
 import com.biit.server.email.ServerEmailService;
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.logger.RestServerLogger;
-import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.userguard.UserGuardCode;
 import io.swagger.v3.oas.annotations.Operation;
@@ -30,7 +30,7 @@ import java.util.List;
 @RequestMapping(value = "/auth/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class UserGuardApi {
     private final UserGuardProvider userGuardProvider;
-    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
+    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders;
     private final JwtTokenUtil jwtTokenUtil;
 
     private final NetworkController networkController;
@@ -38,7 +38,8 @@ public class UserGuardApi {
     private final ServerEmailService serverEmailService;
 
     @Autowired
-    public UserGuardApi(@Autowired(required = false) UserGuardProvider userGuardProvider, List<IAuthenticatedUserProvider> authenticatedUserProviders,
+    public UserGuardApi(@Autowired(required = false) UserGuardProvider userGuardProvider,
+                        List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders,
                         JwtTokenUtil jwtTokenUtil, NetworkController networkController, ServerEmailService serverEmailService) {
         this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProviders = authenticatedUserProviders;
@@ -58,7 +59,7 @@ public class UserGuardApi {
             // Get user identity and set it on the spring security context
             IAuthenticatedUser authenticatedUser = null;
 
-            for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+            for (IAuthenticatedUserProvider<IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
                 authenticatedUser = authenticatedUserProvider.findByUID(guardCode.getUserId()).orElse(null);
                 if (authenticatedUser != null) {
                     break;

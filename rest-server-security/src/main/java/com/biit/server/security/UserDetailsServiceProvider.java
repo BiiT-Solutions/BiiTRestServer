@@ -19,9 +19,9 @@ import java.util.List;
 @Component
 public class UserDetailsServiceProvider implements UserDetailsService {
 
-    private final List<IAuthenticatedUserProvider> authenticatedUserProviders;
+    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders;
 
-    public UserDetailsServiceProvider(List<IAuthenticatedUserProvider> authenticatedUserProviders) {
+    public UserDetailsServiceProvider(List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders) {
         this.authenticatedUserProviders = authenticatedUserProviders;
     }
 
@@ -30,7 +30,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
         // Get user identity and set it on the spring security context
         IAuthenticatedUser authenticatedUser = null;
 
-        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+        for (IAuthenticatedUserProvider<IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
             authenticatedUser = authenticatedUserProvider.findByUsername(username).orElse(null);
             if (authenticatedUser != null) {
                 break;
@@ -45,7 +45,7 @@ public class UserDetailsServiceProvider implements UserDetailsService {
 
         //Get the password.
         String password = null;
-        for (IAuthenticatedUserProvider authenticatedUserProvider : authenticatedUserProviders) {
+        for (IAuthenticatedUserProvider<IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
             try {
                 password = authenticatedUserProvider.getPasswordByUid(authenticatedUser.getUID());
                 if (password != null) {

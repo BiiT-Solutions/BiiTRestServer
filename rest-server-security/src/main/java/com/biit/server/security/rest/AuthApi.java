@@ -11,10 +11,10 @@ import com.biit.server.exceptions.UserExpiredException;
 import com.biit.server.exceptions.UserNotFoundException;
 import com.biit.server.logger.RestServerLogger;
 import com.biit.server.security.CreateUserRequest;
-import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.IAuthenticatedUserProvider;
 import com.biit.server.security.JwtTokenUtil;
 import com.biit.server.security.model.AuthRequest;
+import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.model.UpdatePasswordRequest;
 import com.biit.server.security.providers.UserGuardProvider;
 import com.biit.server.security.rest.exceptions.InvalidTemporalTokenException;
@@ -64,7 +64,7 @@ public class AuthApi {
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
-    private final List<IAuthenticatedUserProvider> userServices;
+    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> userServices;
     private final UserGuardProvider userGuardProvider;
     private final MessageBirdClient messageBirdClient;
     private final boolean userGuardEnabled;
@@ -83,7 +83,8 @@ public class AuthApi {
     private final TemporalTokenController temporalTokenController;
 
     @Autowired
-    public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil, List<IAuthenticatedUserProvider> userServices,
+    public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil,
+                   List<IAuthenticatedUserProvider<IAuthenticatedUser>> userServices,
                    @Autowired(required = false) UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled:false}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
