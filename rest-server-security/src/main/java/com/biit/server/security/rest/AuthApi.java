@@ -64,7 +64,7 @@ public class AuthApi {
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenUtil jwtTokenUtil;
-    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> userServices;
+    private final List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> userServices;
     private final UserGuardProvider userGuardProvider;
     private final MessageBirdClient messageBirdClient;
     private final boolean userGuardEnabled;
@@ -84,7 +84,7 @@ public class AuthApi {
 
     @Autowired
     public AuthApi(AuthenticationManager authenticationManager, JwtTokenUtil jwtTokenUtil,
-                   List<IAuthenticatedUserProvider<IAuthenticatedUser>> userServices,
+                   List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> userServices,
                    @Autowired(required = false) UserGuardProvider userGuardProvider, MessageBirdClient messageBirdClient,
                    @Value("${userguard.enabled:false}") String userGuardEnabledProperty,
                    @Value("${userguard.message:}") String userGuardMessage, BruteForceService bruteForceService,
@@ -293,7 +293,7 @@ public class AuthApi {
     @PreAuthorize("hasAuthority(@securityService.viewerPrivilege)")
     @Operation(summary = "Gets all users.", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping(path = "/register", produces = MediaType.APPLICATION_JSON_VALUE)
-    public Collection<IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
+    public Collection<? extends IAuthenticatedUser> getAll(HttpServletRequest httpRequest) {
         return userServices.get(0).findAll();
     }
 
@@ -316,7 +316,7 @@ public class AuthApi {
     public void deleteByExternalReference(@Parameter(description = "Reference from a 3rd party application", required = true)
                                           @PathVariable("externalReference") String externalReference, Authentication authentication,
                                           HttpServletRequest httpRequest) {
-        final Optional<IAuthenticatedUser> user = userServices.get(0).findByExternalReference(externalReference);
+        final Optional<? extends IAuthenticatedUser> user = userServices.get(0).findByExternalReference(externalReference);
         if (user.isEmpty()) {
             throw new UserNotFoundException(this.getClass(), "User not found with reference '" + externalReference + "'!");
         }

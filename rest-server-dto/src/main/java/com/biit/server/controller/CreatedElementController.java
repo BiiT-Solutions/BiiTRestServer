@@ -13,7 +13,6 @@ import com.biit.server.providers.StorableObjectProvider;
 import com.biit.server.security.IUserOrganizationProvider;
 import com.biit.server.security.model.IUserOrganization;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -30,9 +29,11 @@ public abstract class CreatedElementController<
     private IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider;
 
     protected CreatedElementController(PROVIDER provider, CONVERTER converter,
-                                       @Autowired(required = false) IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+                                       List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProviders) {
         super(provider, converter);
-        this.userOrganizationProvider = userOrganizationProvider;
+        if (!userOrganizationProviders.isEmpty()) {
+            this.userOrganizationProvider = userOrganizationProviders.get(0);
+        }
     }
 
     //OrganizationController on UseManager cannot set itself on the constructor. So a setter is required.

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * Very basic REST endpoints that not required a database access.
@@ -47,7 +48,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     private SecurityService securityService;
 
     @Autowired
-    private IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider;
+    private List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProvider;
 
     protected SimpleServices(CONTROLLER controller) {
         this.controller = controller;
@@ -86,7 +87,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication) {
-        this.securityService.canBeDoneByDifferentUsers(userNames, authentication, userOrganizationProvider);
+        this.securityService.canBeDoneByDifferentUsers(userNames, authentication, userOrganizationProvider.get(0));
     }
 
 
@@ -97,7 +98,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByDifferentUsers(String userName, Authentication authentication) {
-        this.securityService.canBeDoneByDifferentUsers(userName, authentication, userOrganizationProvider);
+        this.securityService.canBeDoneByDifferentUsers(userName, authentication, userOrganizationProvider.get(0));
     }
 
 

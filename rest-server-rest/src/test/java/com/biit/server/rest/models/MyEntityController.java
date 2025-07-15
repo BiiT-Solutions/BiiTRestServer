@@ -5,13 +5,15 @@ import com.biit.server.security.IUserOrganizationProvider;
 import com.biit.server.security.model.IUserOrganization;
 import org.springframework.stereotype.Controller;
 
+import java.util.List;
+
 @Controller
 public class MyEntityController extends ElementController<MyEntity, Long, MyEntityDTO, MyEntityRepository,
         MyEntityProvider, MyEntityConverterRequest, MyEntityConverter> {
 
 
     protected MyEntityController(MyEntityProvider provider, MyEntityConverter converter,
-                                 IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+                                 List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProvider) {
         super(provider, converter, userOrganizationProvider);
     }
 

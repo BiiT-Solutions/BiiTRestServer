@@ -22,13 +22,13 @@ public class UserGuardProvider extends BasePool<String, UserGuardCode> {
     private static final int TEMPORARY_TOKEN_DURATION_MILLIS = TEMPORARY_TOKEN_DURATION * 60 * 1000;
 
 
-    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders;
+    private final List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> authenticatedUserProviders;
 
     @Value("${userguard.expiration:" + TEMPORARY_TOKEN_DURATION_MILLIS + "}")
     private long userGuardExpirationTime;
 
 
-    public UserGuardProvider(List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders) {
+    public UserGuardProvider(List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> authenticatedUserProviders) {
         this.authenticatedUserProviders = authenticatedUserProviders;
     }
 
@@ -50,7 +50,7 @@ public class UserGuardProvider extends BasePool<String, UserGuardCode> {
         // Get user identity and set it on the spring security context
         IAuthenticatedUser authenticatedUser = null;
 
-        for (IAuthenticatedUserProvider<IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
+        for (IAuthenticatedUserProvider<? extends IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
             authenticatedUser = authenticatedUserProvider.findByUID(userId).orElse(null);
             if (authenticatedUser != null) {
                 break;

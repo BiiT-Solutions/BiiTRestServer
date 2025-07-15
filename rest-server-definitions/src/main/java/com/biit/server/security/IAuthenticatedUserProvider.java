@@ -62,7 +62,7 @@ public interface IAuthenticatedUserProvider<U extends IAuthenticatedUser> {
 
     boolean deleteUser(String currentUser, String username);
 
-    boolean delete(U authenticatedUser);
+    boolean delete(IAuthenticatedUser authenticatedUser);
 
     Set<String> getRoles(String username, String applicationName);
 

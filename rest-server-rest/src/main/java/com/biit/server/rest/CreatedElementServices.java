@@ -60,7 +60,7 @@ public abstract class CreatedElementServices<
     private SecurityService securityService;
 
     @Autowired
-    private IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider;
+    private List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProvider;
 
     protected CreatedElementServices(CONTROLLER controller) {
         super(controller);
@@ -253,6 +253,6 @@ public abstract class CreatedElementServices<
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByOrganizationAdmin(DTO dto, Authentication authentication) {
-        this.securityService.canBeDoneByOrganizationAdmin(dto, authentication, userOrganizationProvider);
+        this.securityService.canBeDoneByOrganizationAdmin(dto, authentication, userOrganizationProvider.get(0));
     }
 }

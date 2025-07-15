@@ -23,7 +23,7 @@ import java.util.Optional;
 import java.util.Set;
 
 @Repository
-public class AuthenticatedUserProvider implements IAuthenticatedUserProvider {
+public class AuthenticatedUserProvider implements IAuthenticatedUserProvider<IAuthenticatedUser> {
 
     @Value("${bcrypt.salt:}")
     private String bcryptSalt;

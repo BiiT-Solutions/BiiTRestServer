@@ -30,7 +30,7 @@ import java.util.List;
 @RequestMapping(value = "/auth/public", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 public class UserGuardApi {
     private final UserGuardProvider userGuardProvider;
-    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders;
+    private final List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> authenticatedUserProviders;
     private final JwtTokenUtil jwtTokenUtil;
 
     private final NetworkController networkController;
@@ -39,7 +39,7 @@ public class UserGuardApi {
 
     @Autowired
     public UserGuardApi(@Autowired(required = false) UserGuardProvider userGuardProvider,
-                        List<IAuthenticatedUserProvider<IAuthenticatedUser>> authenticatedUserProviders,
+                        List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> authenticatedUserProviders,
                         JwtTokenUtil jwtTokenUtil, NetworkController networkController, ServerEmailService serverEmailService) {
         this.userGuardProvider = userGuardProvider;
         this.authenticatedUserProviders = authenticatedUserProviders;
@@ -59,7 +59,7 @@ public class UserGuardApi {
             // Get user identity and set it on the spring security context
             IAuthenticatedUser authenticatedUser = null;
 
-            for (IAuthenticatedUserProvider<IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
+            for (IAuthenticatedUserProvider<? extends IAuthenticatedUser> authenticatedUserProvider : authenticatedUserProviders) {
                 authenticatedUser = authenticatedUserProvider.findByUID(guardCode.getUserId()).orElse(null);
                 if (authenticatedUser != null) {
                     break;

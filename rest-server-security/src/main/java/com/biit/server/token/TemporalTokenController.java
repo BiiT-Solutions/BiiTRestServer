@@ -18,13 +18,13 @@ import java.util.UUID;
 public class TemporalTokenController {
 
     private final TemporalTokenProvider temporalTokenProvider;
-    private final List<IAuthenticatedUserProvider<IAuthenticatedUser>> userServices;
+    private final List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> userServices;
 
     private final TemporalTokenEventSender temporalTokenEventSender;
 
 
     protected TemporalTokenController(TemporalTokenProvider temporalTokenProvider,
-                                      List<IAuthenticatedUserProvider<IAuthenticatedUser>> userServices,
+                                      List<IAuthenticatedUserProvider<? extends IAuthenticatedUser>> userServices,
                                       @Autowired(required = false) TemporalTokenEventSender temporalTokenEventSender) {
         this.temporalTokenProvider = temporalTokenProvider;
         this.userServices = userServices;
