@@ -18,6 +18,8 @@ public class CreatedElementDTO implements Serializable {
 
     private String updatedBy;
 
+    private String createdOn;
+
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
@@ -58,5 +60,11 @@ public class CreatedElementDTO implements Serializable {
         this.updatedBy = updatedBy;
     }
 
+    public String getCreatedOn() {
+        return createdOn;
+    }
 
+    public void setCreatedOn(String createdOn) {
+        this.createdOn = createdOn;
+    }
 }

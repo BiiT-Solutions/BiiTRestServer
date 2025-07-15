@@ -6,7 +6,10 @@ import com.biit.server.converters.models.ConverterRequest;
 import com.biit.server.persistence.entities.Element;
 import com.biit.server.persistence.repositories.ElementRepository;
 import com.biit.server.providers.ElementProvider;
+import com.biit.server.security.IUserOrganizationProvider;
+import com.biit.server.security.model.IUserOrganization;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Objects;
 
@@ -25,8 +28,9 @@ public abstract class ElementController<ENTITY extends Element<KEY>, KEY, DTO ex
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends CreatedElementController<ENTITY, KEY, DTO, REPOSITORY, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
-    protected ElementController(PROVIDER provider, CONVERTER converter) {
-        super(provider, converter);
+    protected ElementController(PROVIDER provider, CONVERTER converter,
+                                @Autowired(required = false) IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+        super(provider, converter, userOrganizationProvider);
     }
 
 

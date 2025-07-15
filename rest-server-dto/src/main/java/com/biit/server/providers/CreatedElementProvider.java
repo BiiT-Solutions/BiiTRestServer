@@ -1,8 +1,11 @@
 package com.biit.server.providers;
 
 
+import com.biit.server.exceptions.InvalidPageSizeException;
 import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -40,12 +43,29 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
         return getRepository().findAllById(ids);
     }
 
+
+    public List<ENTITY> findByIdIn(Collection<KEY> ids, Collection<String> createdOn) {
+        return getRepository().findByIdInAndCreatedOnHashIn(ids, createdOn);
+    }
+
     public List<ENTITY> findByCreatedBy(String createdBy) {
         return getRepository().findByCreatedByHash(createdBy);
     }
 
+    public List<ENTITY> findByCreatedBy(String createdBy, Collection<String> createdOn) {
+        return getRepository().findByCreatedByHashAndCreatedOnHashIn(createdBy, createdOn);
+    }
+
     public long countByCreatedBy(String createdBy) {
         return getRepository().countByCreatedByHash(createdBy);
+    }
+
+    public long countByCreatedBy(String createdBy, Collection<String> createdOn) {
+        return getRepository().countByCreatedByHashAndCreatedOnHashIn(createdBy, createdOn);
+    }
+
+    public long count(Collection<String> createdOn) {
+        return getRepository().countByCreatedOnHashIn(createdOn);
     }
 
     public List<ENTITY> findByUpdatedBy(String updatedBy) {
@@ -75,4 +95,25 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
     protected void populateHash(ENTITY entity) {
         entity.setCreatedByHash(entity.getCreatedBy());
     }
+
+    public List<ENTITY> findAll(int page, int size, String createdOn) {
+        if (size > MAX_PAGE_SIZE) {
+            throw new InvalidPageSizeException(this.getClass(), "Page size is too large. Máx allowed page size is '"
+                    + MAX_PAGE_SIZE + "'.");
+        }
+        final Pageable pageable = PageRequest.of(page, size);
+        return getRepository().findByCreatedOnHash(createdOn, pageable).getContent();
+    }
+
+
+    public List<ENTITY> findAll(int page, int size, Collection<String> createdOn) {
+        if (size > MAX_PAGE_SIZE) {
+            throw new InvalidPageSizeException(this.getClass(), "Page size is too large. Máx allowed page size is '"
+                    + MAX_PAGE_SIZE + "'.");
+        }
+        final Pageable pageable = PageRequest.of(page, size);
+        return getRepository().findByCreatedOnHashIn(createdOn, pageable).getContent();
+    }
+
+
 }

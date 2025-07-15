@@ -48,6 +48,11 @@ public abstract class CreatedElement extends StorableObject {
     @Convert(converter = SHA512HashGenerator.class)
     private String updatedByHash;
 
+    //Created on an organization.
+    @Column(name = "created_on_hash", length = SHA512HashGenerator.ALGORITHM_LENGTH)
+    @Convert(converter = SHA512HashGenerator.class)
+    private String createdOnHash;
+
     @Version
     private Integer version;
 
@@ -99,6 +104,14 @@ public abstract class CreatedElement extends StorableObject {
 
     public void setUpdatedByHash(String updatedByHash) {
         this.updatedByHash = updatedByHash;
+    }
+
+    public String getCreatedOnHash() {
+        return createdOnHash;
+    }
+
+    public void setCreatedOnHash(String createdOn) {
+        this.createdOnHash = createdOn;
     }
 
     public Integer getVersion() {

@@ -1,12 +1,19 @@
 package com.biit.server.rest;
 
 
+import com.biit.database.encryption.SHA512HashGenerator;
+import com.biit.server.controllers.models.CreatedElementDTO;
+import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.rest.logger.RestLogger;
+import com.biit.server.security.IUserOrganizationProvider;
+import com.biit.server.security.model.IUserOrganization;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.server.MethodNotAllowedException;
 
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -33,25 +40,127 @@ public class SecurityService {
         return "ORGANIZATION_ADMIN";
     }
 
-    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication) {
+    public void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
+                                             IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+        final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+            for (IUserOrganization organization : editorOrganizations) {
+                if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), dto.getCreatedOn())) {
+                    return;
+                }
+            }
+        }
+        RestLogger.warning(this.getClass(), "User '{}' cannot get information from dto.", authentication.getName());
+        throw new MethodNotAllowedException("You are not allowed to search information from this element.", null);
+    }
+
+
+    public void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
+                                             IUserOrganizationProvider<IUserOrganization> userOrganizationProvider) {
+        final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            final Collection<IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+            for (IUserOrganization organization : editorOrganizations) {
+                if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), entity.getCreatedOnHash())) {
+                    return;
+                }
+            }
+        }
+        RestLogger.warning(this.getClass(), "User '{}' cannot get information from this entity.", authentication.getName());
+        throw new MethodNotAllowedException("You are not allowed to search information from this element.", null);
+    }
+
+
+    /***
+     * Admin, Editors, and Organization Admins (if the user is from its own organization) can edit other users.
+     * @param userNames  All the users to check. All must be allowed to succeed.
+     * @param authentication Credentials of the user that wants to change the user.
+     * @param userOrganizationProvider The provider for getting the user.
+     */
+    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication,
+                                          IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         if (userNames != null && !userNames.isEmpty() && (userNames.size() > 1 || !Objects.equals(userNames.iterator().next(), authentication.getName()))) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())
                     && !grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+                //Must be an org admin if is nothing else.
+                if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())) {
+                    final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+                    for (String userName : userNames) {
+                        final Collection<? extends IUserOrganization> userOrganizations = userOrganizationProvider.findByUsername(userName);
+                        userOrganizations.retainAll(editorOrganizations);
+                        if (userOrganizations.isEmpty()) {
+                            RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}' on a different organization.",
+                                    authentication.getName(), userName);
+                            throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
+                        }
+                    }
+                }
                 RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}'.", authentication.getName(), userNames.iterator().next());
                 throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
             }
         }
     }
 
-    public void canBeDoneByDifferentUsers(String userName, Authentication authentication) {
+
+    /***
+     * Admin, Editors, and Organization Admins (if the user is from its own organization) can edit other users.
+     * @param userName  User to change by username.
+     * @param authentication Credentials of the user that wants to change the user.
+     * @param userOrganizationProvider The provider for getting the user.
+     */
+    public void canBeDoneByDifferentUsers(String userName, Authentication authentication,
+                                          IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         if (userName != null && !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())
                     && !grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+                //Must be an org admin if is nothing else.
+                if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())) {
+                    final Collection<? extends IUserOrganization> userOrganizations = userOrganizationProvider.findByUsername(userName);
+                    final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+                    userOrganizations.retainAll(editorOrganizations);
+                    if (userOrganizations.isEmpty()) {
+                        RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}' on a different organization.",
+                                authentication.getName(), userName);
+                        throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
+                    }
+                }
                 RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}'.", authentication.getName(), userName);
                 throw new MethodNotAllowedException("You are not allowed to search information from other users.", null);
             }
+        }
+    }
+
+    /**
+     * Checks if a user can perform operations in an organization.
+     * A user can perform any operation if he has a role that allows it (admin) or is the organization admin from this organization.
+     *
+     * @param organizationName         the organization to check.
+     * @param authentication           Credentials from the user that has consumed the endpoint.
+     * @param userOrganizationProvider for checking the organization of the user.
+     * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
+     */
+    public void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
+                                                IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
+                                                String... otherAuthoritiesAllowed) {
+        final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        //If it has any other allowed authority, skip.
+        if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
+            return;
+        }
+
+        //No organization admin.
+        if (!grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            throw new MethodNotAllowedException("You are not allowed to search information from organization '" + organizationName + "'.", null);
+        }
+
+
+        //Is organization admin from the correct organization.
+        final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+        if (!adminOrganizations.stream().map(IUserOrganization::getName).toList().contains(organizationName)) {
+            throw new MethodNotAllowedException("You are not allowed to search information from organization '" + organizationName + "'.", null);
         }
     }
 }

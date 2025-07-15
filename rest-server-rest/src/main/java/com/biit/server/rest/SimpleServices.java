@@ -3,6 +3,8 @@ package com.biit.server.rest;
 import com.biit.server.controller.SimpleController;
 import com.biit.server.controller.converters.SimpleConverter;
 import com.biit.server.converters.models.ConverterRequest;
+import com.biit.server.security.IUserOrganizationProvider;
+import com.biit.server.security.model.IUserOrganization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
@@ -44,6 +46,9 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     @Autowired
     private SecurityService securityService;
 
+    @Autowired
+    private IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider;
+
     protected SimpleServices(CONTROLLER controller) {
         this.controller = controller;
     }
@@ -77,10 +82,37 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
     /**
      * Checks if the user has the roles to perform an action for a different user that himself.
      *
+     * @param userNames      A list of users involved on the action. All must be allowed to allow the action.
+     * @param authentication the Authentication obtained from the JWT token.
+     */
+    protected void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication) {
+        this.securityService.canBeDoneByDifferentUsers(userNames, authentication, userOrganizationProvider);
+    }
+
+
+    /**
+     * Checks if the user has the roles to perform an action for a different user that himself.
+     *
      * @param userName       The user to check. Null for no user selection.
      * @param authentication the Authentication obtained from the JWT token.
      */
-    protected void canBeDoneForDifferentUsers(String userName, Authentication authentication) {
-        this.securityService.canBeDoneByDifferentUsers(userName, authentication);
+    protected void canBeDoneByDifferentUsers(String userName, Authentication authentication) {
+        this.securityService.canBeDoneByDifferentUsers(userName, authentication, userOrganizationProvider);
+    }
+
+
+    /**
+     * Checks if a user can perform operations in an organization.
+     * A user can perform any operation if he has a role that allows it (admin) or is the organization admin from this organization.
+     *
+     * @param organizationName         the organization to check.
+     * @param authentication           Credentials from the user that has consumed the endpoint.
+     * @param userOrganizationProvider for checking the organization of the user.
+     * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
+     */
+    public void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
+                                                IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
+                                                String... otherAuthoritiesAllowed) {
+        this.securityService.checkHasOrganizationAdminAccess(organizationName, authentication, userOrganizationProvider, otherAuthoritiesAllowed);
     }
 }

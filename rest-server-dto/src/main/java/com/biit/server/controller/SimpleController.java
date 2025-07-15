@@ -19,8 +19,8 @@ import java.util.List;
  * @param <CONVERTER_REQUEST>
  * @param <CONVERTER>
  */
-public abstract class SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST
-        extends ConverterRequest<ENTITY>,
+public abstract class SimpleController<ENTITY, DTO, PROVIDER,
+        CONVERTER_REQUEST extends ConverterRequest<ENTITY>,
         CONVERTER extends SimpleConverter<ENTITY, DTO, CONVERTER_REQUEST>> implements Validates<DTO> {
     private final PROVIDER provider;
     private final CONVERTER converter;

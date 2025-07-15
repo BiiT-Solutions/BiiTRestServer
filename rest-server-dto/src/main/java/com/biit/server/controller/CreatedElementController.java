@@ -10,7 +10,10 @@ import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 import com.biit.server.providers.CreatedElementProvider;
 import com.biit.server.providers.StorableObjectProvider;
+import com.biit.server.security.IUserOrganizationProvider;
+import com.biit.server.security.model.IUserOrganization;
 import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -24,8 +27,17 @@ public abstract class CreatedElementController<
         CONVERTER extends ElementConverter<ENTITY, DTO, CONVERTER_REQUEST>>
         extends SimpleController<ENTITY, DTO, PROVIDER, CONVERTER_REQUEST, CONVERTER> {
 
-    protected CreatedElementController(PROVIDER provider, CONVERTER converter) {
+    private IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider;
+
+    protected CreatedElementController(PROVIDER provider, CONVERTER converter,
+                                       @Autowired(required = false) IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         super(provider, converter);
+        this.userOrganizationProvider = userOrganizationProvider;
+    }
+
+    //OrganizationController on UseManager cannot set itself on the constructor. So a setter is required.
+    public void setUserOrganizationProvider(IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+        this.userOrganizationProvider = userOrganizationProvider;
     }
 
     @Transactional
@@ -81,6 +93,11 @@ public abstract class CreatedElementController<
         return getProvider().count();
     }
 
+    public long countByUserOrganizations(String requester) {
+        final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(requester);
+        return getProvider().count(organizations.stream().map(IUserOrganization::getName).toList());
+    }
+
     public DTO get(KEY id) {
         final ENTITY entity = getProvider().get(id).orElseThrow(() -> new NotFoundException(getClass(), "Entity with id '" + id + "' not found.",
                 ExceptionType.INFO));
@@ -88,13 +105,16 @@ public abstract class CreatedElementController<
         return convert(entity);
     }
 
+
     public List<DTO> get(Collection<KEY> ids) {
         return convertAll(getProvider().findByIdIn(ids));
     }
 
+
     public List<DTO> get() {
         return get(0, StorableObjectProvider.DEFAULT_PAGE_SIZE);
     }
+
 
     public List<DTO> get(int page, int size) {
         final List<ENTITY> entities = getProvider().findAll(page, size);
@@ -102,14 +122,40 @@ public abstract class CreatedElementController<
         return convertAll(entities);
     }
 
+
+    public List<DTO> getByUserOrganization(int page, int size, String requester) {
+        final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(requester);
+        final List<ENTITY> entities = getProvider().findAll(page, size, organizations.stream().map(IUserOrganization::getName).toList());
+        DtoControllerLogger.debug(this.getClass(), "'{}' entities retrieved.", entities.size());
+        return convertAll(entities);
+    }
+
+    public List<DTO> getByIdsAndOrganization(Collection<KEY> ids, String requester) {
+        final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(requester);
+        return convertAll(getProvider().findByIdIn(ids, organizations.stream().map(IUserOrganization::getName).toList()));
+    }
+
+
     public List<DTO> getByCreatedBy(String createdBy) {
         final List<ENTITY> entities = getProvider().findByCreatedBy(createdBy);
         DtoControllerLogger.debug(this.getClass(), "'{}' entities from '{}' retrieved.", entities.size(), createdBy);
         return convertAll(entities);
     }
 
+    public List<DTO> getByCreatedByInUserOrganizations(String createdBy, String requester) {
+        final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(requester);
+        final List<ENTITY> entities = getProvider().findByCreatedBy(createdBy, organizations.stream().map(IUserOrganization::getName).toList());
+        DtoControllerLogger.debug(this.getClass(), "'{}' entities retrieved.", entities.size());
+        return convertAll(entities);
+    }
+
     public long countByCreatedBy(String createdBy) {
         return getProvider().countByCreatedBy(createdBy);
+    }
+
+    public long countByCreatedByInUserOrganizations(String createdBy, String requester) {
+        final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(requester);
+        return getProvider().countByCreatedBy(createdBy, organizations.stream().map(IUserOrganization::getName).toList());
     }
 
     public List<DTO> getByUpdatedBy(String updatedBy) {
