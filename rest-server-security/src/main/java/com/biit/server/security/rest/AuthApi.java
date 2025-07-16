@@ -25,6 +25,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.InternalServerErrorException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -145,6 +146,9 @@ public class AuthApi {
             try {
                 try {
                     final IAuthenticatedUser user;
+                    if (userServices.isEmpty()) {
+                        throw new InternalServerErrorException("User connector is not ready!");
+                    }
                     if (request.getUsername() != null) {
                         user = userServices.get(0).findByUsername(request.getUsername()).orElseThrow(() ->
                                 new UsernameNotFoundException(String.format("User '%s' not found!", request.getUsername())));
