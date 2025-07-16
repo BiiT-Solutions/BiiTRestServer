@@ -42,6 +42,9 @@ public abstract class CrudController<ENTITY extends CreatedElement, DTO extends 
 
     @Transactional
     public DTO create(DTO dto, String creatorName) {
+        if (dto.getCreatedBy() == null && creatorName != null) {
+            dto.setCreatedBy(creatorName);
+        }
         validate(dto);
         final DTO dtoStored = convert(super.getProvider().save(getConverter().reverse(dto)));
         DtoControllerLogger.info(this.getClass(), "Entity '{}' created by '{}'.", dtoStored, creatorName);

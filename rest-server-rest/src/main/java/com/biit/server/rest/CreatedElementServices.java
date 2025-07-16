@@ -239,7 +239,7 @@ public abstract class CreatedElementServices<
      */
     protected boolean isOrganizationAdminAction(Authentication authentication) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-        if (!grantedAuthorities.contains(securityService.getAdminPrivilege()) && !grantedAuthorities.contains(securityService.getEditorPrivilege())) {
+        if (grantedAuthorities.contains(securityService.getAdminPrivilege()) || grantedAuthorities.contains(securityService.getEditorPrivilege())) {
             return false;
         }
         return grantedAuthorities.contains(securityService.getOrganizationAdminPrivilege());

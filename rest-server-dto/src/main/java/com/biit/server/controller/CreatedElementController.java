@@ -54,9 +54,9 @@ public abstract class CreatedElementController<
         if (dto.getCreatedBy() == null && creatorName != null) {
             dto.setCreatedBy(creatorName);
         }
-        if (dto.getCreatedOn() == null) {
+        if (dto.getCreatedOn() == null && creatorName != null) {
             final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(creatorName);
-            if (!organizations.isEmpty()) {
+            if (organizations.size() == 1) {
                 dto.setCreatedOn(organizations.iterator().next().getName());
             }
         }
@@ -72,6 +72,12 @@ public abstract class CreatedElementController<
         dtos.forEach(dto -> {
             if (dto.getCreatedBy() == null && creatorName != null) {
                 dto.setCreatedBy(creatorName);
+            }
+            if (dto.getCreatedOn() == null && creatorName != null) {
+                final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(creatorName);
+                if (organizations.size() == 1) {
+                    dto.setCreatedOn(organizations.iterator().next().getName());
+                }
             }
         });
         validate(dtos);
@@ -129,7 +135,14 @@ public abstract class CreatedElementController<
         return convertAll(entities);
     }
 
-
+    /**
+     * Gets all elements that has an organization where the requested pertains to, on the createdOn field.
+     *
+     * @param page      for pagination.
+     * @param size      for pagination.
+     * @param requester who is requesting for the elements.
+     * @return
+     */
     public List<DTO> getByUserOrganization(int page, int size, String requester) {
         final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(requester);
         final List<ENTITY> entities = getProvider().findAll(page, size, organizations.stream().map(IUserOrganization::getName).toList());
