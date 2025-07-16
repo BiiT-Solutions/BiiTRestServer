@@ -6,6 +6,7 @@ import com.biit.server.controllers.models.CreatedElementDTO;
 import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.rest.logger.RestLogger;
 import com.biit.server.security.IUserOrganizationProvider;
+import com.biit.server.security.exceptions.ActionNotAllowedException;
 import com.biit.server.security.model.IUserOrganization;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -52,7 +53,7 @@ public class SecurityService {
             }
         }
         RestLogger.warning(this.getClass(), "User '{}' cannot get information from dto.", authentication.getName());
-        throw new MethodNotAllowedException("You are not allowed to search information from this element.", null);
+        throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
     }
 
 
@@ -68,7 +69,7 @@ public class SecurityService {
             }
         }
         RestLogger.warning(this.getClass(), "User '{}' cannot get information from this entity.", authentication.getName());
-        throw new MethodNotAllowedException("You are not allowed to search information from this element.", null);
+        throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
     }
 
 

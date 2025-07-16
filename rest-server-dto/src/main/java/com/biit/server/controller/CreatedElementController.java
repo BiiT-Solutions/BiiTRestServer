@@ -54,6 +54,12 @@ public abstract class CreatedElementController<
         if (dto.getCreatedBy() == null && creatorName != null) {
             dto.setCreatedBy(creatorName);
         }
+        if (dto.getCreatedOn() == null) {
+            final Collection<? extends IUserOrganization> organizations = userOrganizationProvider.findByUsername(creatorName);
+            if (!organizations.isEmpty()) {
+                dto.setCreatedOn(organizations.iterator().next().getName());
+            }
+        }
         validate(dto);
         final DTO dtoStored = convert(super.getProvider().save(getConverter().reverse(dto)));
         DtoControllerLogger.info(this.getClass(), "Entity '{}' created by '{}'.", dtoStored, creatorName);
