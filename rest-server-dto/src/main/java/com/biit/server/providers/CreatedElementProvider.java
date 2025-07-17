@@ -93,9 +93,7 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
     }
 
     protected void populateHash(ENTITY entity) {
-        entity.setCreatedByHash(entity.getCreatedBy());
-        entity.setCreatedOnHash(entity.getCreatedOn());
-        entity.setUpdatedByHash(entity.getUpdatedBy());
+        entity.populateHash();
     }
 
     public List<ENTITY> findAll(int page, int size, String createdOn) {

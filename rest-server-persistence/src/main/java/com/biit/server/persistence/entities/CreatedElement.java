@@ -135,4 +135,10 @@ public abstract class CreatedElement extends StorableObject {
     public void setVersion(Integer version) {
         this.version = version;
     }
+
+    public void populateHash() {
+        setCreatedByHash(getCreatedBy());
+        setCreatedOnHash(getCreatedOn());
+        setUpdatedByHash(getUpdatedBy());
+    }
 }
