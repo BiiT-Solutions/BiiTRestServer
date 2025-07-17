@@ -44,13 +44,19 @@ public class SecurityService {
     public void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
                                              IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        if (grantedAuthorities.contains(getAdminPrivilege())) {
+            return;
+        }
         if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
             final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
             for (IUserOrganization organization : editorOrganizations) {
                 if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), dto.getCreatedOn())) {
+                    RestLogger.debug(this.getClass(), "Item '{}' has createdOn '{}'.", dto, dto.getCreatedOn());
                     return;
                 }
             }
+            RestLogger.debug(this.getClass(), "Item '{}' on '{}' does not belong to any organization '{}'.", dto, dto.getCreatedOn(), editorOrganizations);
         }
         RestLogger.warning(this.getClass(), "User '{}' cannot get information from dto.", authentication.getName());
         throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
@@ -60,13 +66,21 @@ public class SecurityService {
     public void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
                                              IUserOrganizationProvider<IUserOrganization> userOrganizationProvider) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        if (grantedAuthorities.contains(getAdminPrivilege())) {
+            return;
+        }
         if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
             final Collection<IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
             for (IUserOrganization organization : editorOrganizations) {
                 if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), entity.getCreatedOnHash())) {
+                    RestLogger.debug(this.getClass(), "Item '{}' has createdOn '{}'.", entity, entity.getCreatedOn());
                     return;
                 }
             }
+            RestLogger.debug(this.getClass(), "Item '{}' on '{}' does not belong to any organization '{}'.",
+                    entity, entity.getCreatedOn(), editorOrganizations);
+
         }
         RestLogger.warning(this.getClass(), "User '{}' cannot get information from this entity.", authentication.getName());
         throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
@@ -85,7 +99,7 @@ public class SecurityService {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())
                     && !grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
-                //Must be an org admin if is nothing else.
+                //Must be an org admin if it is nothing else.
                 if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())) {
                     final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
                     for (String userName : userNames) {
