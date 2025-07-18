@@ -2,6 +2,7 @@ package com.biit.server.exceptions;
 
 import com.biit.rest.exceptions.NotFoundException;
 import com.biit.server.logger.RestServerExceptionLogger;
+import com.biit.server.security.exceptions.ActionForbiddenByConflictingData;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
 import com.biit.server.security.exceptions.InvalidUserException;
 import com.biit.server.security.rest.exceptions.InvalidPasswordException;
@@ -225,5 +226,11 @@ public class ServerExceptionControllerAdvice extends ResponseEntityExceptionHand
         });
 
         return new ResponseEntity<>(new ErrorResponse(errors.toString(), "input_data_is_invalid"), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(ActionForbiddenByConflictingData.class)
+    public ResponseEntity<Object> actionForbiddenByConflictingData(Exception ex) {
+        RestServerExceptionLogger.errorMessage(this.getClass().getName(), ex);
+        return new ResponseEntity<>(new ErrorResponse(ex.getMessage(), "conflicting_data", ex), HttpStatus.CONFLICT);
     }
 }
