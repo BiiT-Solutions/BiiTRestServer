@@ -12,6 +12,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.server.MethodNotAllowedException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -168,14 +169,30 @@ public class SecurityService {
 
         //No organization admin.
         if (!grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
-            throw new MethodNotAllowedException("You are not allowed to search information from organization '" + organizationName + "'.", null);
+            throw new MethodNotAllowedException("You are not allowed to interact with organization '" + organizationName + "'.", null);
         }
 
 
         //Is organization admin from the correct organization.
         final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
-        if (!adminOrganizations.stream().map(IUserOrganization::getName).toList().contains(organizationName)) {
-            throw new MethodNotAllowedException("You are not allowed to search information from organization '" + organizationName + "'.", null);
+        if (organizationName != null && !adminOrganizations.stream().map(IUserOrganization::getName).toList().contains(organizationName)) {
+            throw new MethodNotAllowedException("You are not allowed to interact with organization '" + organizationName + "'.", null);
+        }
+    }
+
+
+    public void checkCreatedOn(CreatedElementDTO elementDTO, Authentication authentication,
+                               IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
+                               String... otherAuthoritiesAllowed) {
+        checkHasOrganizationAdminAccess(elementDTO.getCreatedOn(), authentication, userOrganizationProvider, otherAuthoritiesAllowed);
+
+        if (userOrganizationProvider != null && elementDTO.getCreatedOn() == null) {
+            final List<? extends IUserOrganization> organizations = new ArrayList<>(userOrganizationProvider.findByUsername(authentication.getName()));
+            if (!organizations.isEmpty()) {
+                RestLogger.warning(this.getClass(), "Correcting createdOn from '{}' to '{}'.",
+                        elementDTO.getCreatedOn(), organizations.get(0).getName());
+                elementDTO.setCreatedOn(organizations.get(0).getName());
+            }
         }
     }
 }
