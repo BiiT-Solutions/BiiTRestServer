@@ -42,7 +42,7 @@ public class SecurityService {
         return "ORGANIZATION_ADMIN";
     }
 
-    public void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
+    protected void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
                                              IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         if (grantedAuthorities.contains(getAdminPrivilege())) {
@@ -64,15 +64,15 @@ public class SecurityService {
     }
 
 
-    public void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
-                                             IUserOrganizationProvider<IUserOrganization> userOrganizationProvider) {
+    protected void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
+                                             IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         if (grantedAuthorities.contains(getAdminPrivilege())) {
             return;
         }
         if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
             RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
-            final Collection<IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
             for (IUserOrganization organization : editorOrganizations) {
                 if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), entity.getCreatedOnHash())) {
                     RestLogger.debug(this.getClass(), "Item '{}' has createdOn '{}'.", entity, entity.getCreatedOn());
@@ -94,7 +94,7 @@ public class SecurityService {
      * @param authentication Credentials of the user that wants to change the user.
      * @param userOrganizationProvider The provider for getting the user.
      */
-    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication,
+    protected void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication,
                                           IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         if (userNames != null && !userNames.isEmpty() && (userNames.size() > 1 || !Objects.equals(userNames.iterator().next(), authentication.getName()))) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -126,7 +126,7 @@ public class SecurityService {
      * @param authentication Credentials of the user that wants to change the user.
      * @param userOrganizationProvider The provider for getting the user.
      */
-    public void canBeDoneByDifferentUsers(String userName, Authentication authentication,
+    protected void canBeDoneByDifferentUsers(String userName, Authentication authentication,
                                           IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         if (userName != null && !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -158,7 +158,7 @@ public class SecurityService {
      * @param userOrganizationProvider for checking the organization of the user.
      * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
      */
-    public void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
+    protected void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
                                                 IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                                 String... otherAuthoritiesAllowed) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -181,7 +181,35 @@ public class SecurityService {
     }
 
 
-    public void checkCreatedOn(CreatedElementDTO elementDTO, Authentication authentication,
+    /**
+     * Gets an organization if a user must operate only on this organization.
+     *
+     * @param authentication           Credentials from the user that has consumed the endpoint.
+     * @param userOrganizationProvider for checking the organization of the user.
+     * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
+     * @return null if a specific organization is not required. The organization otherwise.
+     */
+    protected IUserOrganization getRequiredUserOrganization(Authentication authentication,
+                                                         IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
+                                                         String... otherAuthoritiesAllowed) {
+        final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        //If it has any other allowed authority, skip.
+        if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
+            return null;
+        }
+
+        //No organization admin.
+        if (!grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            return null;
+        }
+
+        //Is organization admin from the correct organization.
+        final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+        return adminOrganizations.iterator().next();
+    }
+
+
+    protected void checkCreatedOn(CreatedElementDTO elementDTO, Authentication authentication,
                                IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                String... otherAuthoritiesAllowed) {
         checkHasOrganizationAdminAccess(elementDTO.getCreatedOn(), authentication, userOrganizationProvider, otherAuthoritiesAllowed);
