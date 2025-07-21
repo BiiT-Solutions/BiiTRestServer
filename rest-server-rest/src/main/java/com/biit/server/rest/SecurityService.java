@@ -42,7 +42,7 @@ public class SecurityService {
         return "ORGANIZATION_ADMIN";
     }
 
-    protected void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
+    public void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
                                              IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         if (grantedAuthorities.contains(getAdminPrivilege())) {
@@ -64,7 +64,7 @@ public class SecurityService {
     }
 
 
-    protected void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
+    public void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
                                              IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         if (grantedAuthorities.contains(getAdminPrivilege())) {
@@ -94,7 +94,7 @@ public class SecurityService {
      * @param authentication Credentials of the user that wants to change the user.
      * @param userOrganizationProvider The provider for getting the user.
      */
-    protected void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication,
+    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication,
                                           IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         if (userNames != null && !userNames.isEmpty() && (userNames.size() > 1 || !Objects.equals(userNames.iterator().next(), authentication.getName()))) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -126,7 +126,7 @@ public class SecurityService {
      * @param authentication Credentials of the user that wants to change the user.
      * @param userOrganizationProvider The provider for getting the user.
      */
-    protected void canBeDoneByDifferentUsers(String userName, Authentication authentication,
+    public void canBeDoneByDifferentUsers(String userName, Authentication authentication,
                                           IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
         if (userName != null && !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -158,7 +158,7 @@ public class SecurityService {
      * @param userOrganizationProvider for checking the organization of the user.
      * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
      */
-    protected void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
+    public void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
                                                 IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                                 String... otherAuthoritiesAllowed) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -189,7 +189,7 @@ public class SecurityService {
      * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
      * @return null if a specific organization is not required. The organization otherwise.
      */
-    protected IUserOrganization getRequiredUserOrganization(Authentication authentication,
+    public IUserOrganization getRequiredUserOrganization(Authentication authentication,
                                                          IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                                          String... otherAuthoritiesAllowed) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
@@ -204,7 +204,7 @@ public class SecurityService {
     }
 
 
-    protected void checkCreatedOn(CreatedElementDTO elementDTO, Authentication authentication,
+    public void checkCreatedOn(CreatedElementDTO elementDTO, Authentication authentication,
                                IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                String... otherAuthoritiesAllowed) {
         checkHasOrganizationAdminAccess(elementDTO.getCreatedOn(), authentication, userOrganizationProvider, otherAuthoritiesAllowed);
