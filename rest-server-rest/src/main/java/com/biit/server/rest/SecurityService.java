@@ -198,11 +198,6 @@ public class SecurityService {
             return null;
         }
 
-        //No organization admin.
-        if (!grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
-            return null;
-        }
-
         //Is organization admin from the correct organization.
         final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
         return adminOrganizations.iterator().next();
