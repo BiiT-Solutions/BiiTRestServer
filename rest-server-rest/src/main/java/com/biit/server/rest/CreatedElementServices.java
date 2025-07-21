@@ -277,7 +277,9 @@ public abstract class CreatedElementServices<
             if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
                 final IUserOrganization userOrganization = securityService.getRequiredUserOrganization(authentication, userOrganizationProvider.get(0),
                         securityService.getAdminPrivilege(), securityService.getEditorPrivilege());
-                return userOrganization.getName();
+                if (userOrganization != null) {
+                    return userOrganization.getName();
+                }
             }
         }
         return organization;
