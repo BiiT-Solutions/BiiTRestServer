@@ -175,7 +175,7 @@ public class SecurityService {
 
         //Is organization admin from the correct organization.
         final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
-        if (organizationName != null && !adminOrganizations.stream().map(IUserOrganization::getName).toList().contains(organizationName)) {
+        if (organizationName == null || !adminOrganizations.stream().map(IUserOrganization::getName).toList().contains(organizationName)) {
             throw new MethodNotAllowedException("You are not allowed to interact with organization '" + organizationName + "'.", null);
         }
     }
