@@ -218,4 +218,35 @@ public class SecurityService {
             }
         }
     }
+
+
+    /**
+     * Checks if the organization is allowed for the user and return a suggested organization name if not.
+     *
+     * @param organization
+     * @param authentication
+     * @param otherAuthoritiesAllowed
+     * @return
+     */
+    public String isAllowedOrganization(String organization, Authentication authentication,
+                                        IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
+                                        String... otherAuthoritiesAllowed) {
+        if (userOrganizationProvider != null) {
+            if (organization != null) {
+                checkHasOrganizationAdminAccess(organization, authentication, userOrganizationProvider,
+                        otherAuthoritiesAllowed);
+            } else {
+                //Get the recommended organization if the user does not have permissions to see other organizations.
+                final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+                if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
+                    final IUserOrganization userOrganization = getRequiredUserOrganization(authentication, userOrganizationProvider,
+                            otherAuthoritiesAllowed);
+                    if (userOrganization != null) {
+                        return userOrganization.getName();
+                    }
+                }
+            }
+        }
+        return organization;
+    }
 }

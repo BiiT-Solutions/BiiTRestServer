@@ -33,9 +33,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -268,19 +266,8 @@ public abstract class CreatedElementServices<
      * @return
      */
     public String isAllowedOrganization(String organization, Authentication authentication, String... otherAuthoritiesAllowed) {
-        if (organization != null) {
-            securityService.checkHasOrganizationAdminAccess(organization, authentication, userOrganizationProvider.get(0),
-                    securityService.getAdminPrivilege(), securityService.getEditorPrivilege());
-        } else {
-            //Get the recommended organization if the user does not have permissions to see other organizations.
-            final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-            if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
-                final IUserOrganization userOrganization = securityService.getRequiredUserOrganization(authentication, userOrganizationProvider.get(0),
-                        securityService.getAdminPrivilege(), securityService.getEditorPrivilege());
-                if (userOrganization != null) {
-                    return userOrganization.getName();
-                }
-            }
+        if (userOrganizationProvider != null && !userOrganizationProvider.isEmpty()) {
+            return securityService.isAllowedOrganization(organization, authentication, userOrganizationProvider.get(0), otherAuthoritiesAllowed);
         }
         return organization;
     }
