@@ -238,7 +238,7 @@ public class SecurityService {
             } else {
                 //Get the recommended organization if the user does not have permissions to see other organizations.
                 final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-                if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
+                if (Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
                     final IUserOrganization userOrganization = getRequiredUserOrganization(authentication, userOrganizationProvider,
                             otherAuthoritiesAllowed);
                     if (userOrganization != null) {
