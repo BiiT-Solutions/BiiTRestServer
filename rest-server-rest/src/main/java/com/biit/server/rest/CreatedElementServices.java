@@ -8,8 +8,6 @@ import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 import com.biit.server.providers.CreatedElementProvider;
 import com.biit.server.providers.StorableObjectProvider;
-import com.biit.server.security.IUserOrganizationProvider;
-import com.biit.server.security.model.IUserOrganization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -58,9 +56,6 @@ public abstract class CreatedElementServices<
 
     @Autowired
     private SecurityService securityService;
-
-    @Autowired
-    private List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProvider;
 
     protected CreatedElementServices(CONTROLLER controller) {
         super(controller);
@@ -253,7 +248,7 @@ public abstract class CreatedElementServices<
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByOrganizationAdmin(DTO dto, Authentication authentication) {
-        this.securityService.canBeDoneByOrganizationAdmin(dto, authentication, userOrganizationProvider.get(0));
+        this.securityService.canBeDoneByOrganizationAdmin(dto, authentication);
     }
 
 
@@ -266,9 +261,6 @@ public abstract class CreatedElementServices<
      * @return
      */
     public String isAllowedOrganization(String organization, Authentication authentication, String... otherAuthoritiesAllowed) {
-        if (userOrganizationProvider != null && !userOrganizationProvider.isEmpty()) {
-            return securityService.isAllowedOrganization(organization, authentication, userOrganizationProvider.get(0), otherAuthoritiesAllowed);
-        }
-        return organization;
+        return securityService.isAllowedOrganization(organization, authentication, otherAuthoritiesAllowed);
     }
 }

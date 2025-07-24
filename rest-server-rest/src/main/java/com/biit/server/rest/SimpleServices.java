@@ -87,7 +87,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication) {
-        this.securityService.canBeDoneByDifferentUsers(userNames, authentication, userOrganizationProvider.get(0));
+        this.securityService.canBeDoneByDifferentUsers(userNames, authentication);
     }
 
 
@@ -98,7 +98,7 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByDifferentUsers(String userName, Authentication authentication) {
-        this.securityService.canBeDoneByDifferentUsers(userName, authentication, userOrganizationProvider.get(0));
+        this.securityService.canBeDoneByDifferentUsers(userName, authentication);
     }
 
 
@@ -108,12 +108,10 @@ public abstract class SimpleServices<ENTITY, DTO, PROVIDER,
      *
      * @param organizationName         the organization to check.
      * @param authentication           Credentials from the user that has consumed the endpoint.
-     * @param userOrganizationProvider for checking the organization of the user.
      * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
      */
     public void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
-                                                IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                                 String... otherAuthoritiesAllowed) {
-        this.securityService.checkHasOrganizationAdminAccess(organizationName, authentication, userOrganizationProvider, otherAuthoritiesAllowed);
+        this.securityService.checkHasOrganizationAdminAccess(organizationName, authentication, otherAuthoritiesAllowed);
     }
 }
