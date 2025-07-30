@@ -4,6 +4,7 @@ package com.biit.server.providers;
 import com.biit.server.exceptions.InvalidPageSizeException;
 import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
@@ -66,6 +67,18 @@ public abstract class CreatedElementProvider<ENTITY extends CreatedElement, KEY,
 
     public long count(Collection<String> createdOn) {
         return getRepository().countByCreatedOnHashIn(createdOn);
+    }
+
+    public Page<ENTITY> findByCreatedOn(String createdOn, Pageable pageable) {
+        return getRepository().findByCreatedOnHash(createdOn, pageable);
+    }
+
+    public List<ENTITY> findByCreatedOn(String createdOn) {
+        return getRepository().findByCreatedOnHash(createdOn);
+    }
+
+    public long countByCreatedOn(String createdOn) {
+        return getRepository().countByCreatedOnHash(createdOn);
     }
 
     public List<ENTITY> findByUpdatedBy(String updatedBy) {

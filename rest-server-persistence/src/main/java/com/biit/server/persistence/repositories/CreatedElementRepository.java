@@ -14,6 +14,8 @@ public interface CreatedElementRepository<ENTITY extends CreatedElement, KEY> ex
 
     List<ENTITY> findByUpdatedByHash(String updatedBy);
 
+    List<ENTITY> findByCreatedOnHash(String createdOn);
+
     Page<ENTITY> findByCreatedOnHash(String createdOn, Pageable pageable);
 
     Page<ENTITY> findByCreatedOnHashIn(Collection<String> createdOn, Pageable pageable);
@@ -29,6 +31,8 @@ public interface CreatedElementRepository<ENTITY extends CreatedElement, KEY> ex
     long countByCreatedOnHashIn(Collection<String> createdOn);
 
     long countByUpdatedByHash(String updatedBy);
+
+    long countByCreatedOnHash(String createdOn);
 
     List<ENTITY> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound);
 

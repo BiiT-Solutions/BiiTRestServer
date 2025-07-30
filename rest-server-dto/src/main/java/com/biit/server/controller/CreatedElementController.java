@@ -203,4 +203,14 @@ public abstract class CreatedElementController<
     public long countByUpdatedAtGreaterThanEqualAndUpdatedAtLessThanEqual(LocalDateTime lowerBound, LocalDateTime upperBound) {
         return getProvider().countByCreatedAtGreaterThanEqualAndCreatedAtLessThanEqual(lowerBound, upperBound);
     }
+
+    public List<DTO> getByCreatedOn(String createdOn) {
+        final List<ENTITY> entities = getProvider().findByCreatedOn(createdOn);
+        DtoControllerLogger.debug(this.getClass(), "'{}' entities created on '{}' retrieved.", entities.size(), createdOn);
+        return convertAll(entities);
+    }
+
+    public long countByCreatedOn(String createdOn) {
+        return getProvider().countByCreatedOn(createdOn);
+    }
 }

@@ -226,6 +226,18 @@ public abstract class CreatedElementServices<
     }
 
 
+    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege,"
+            + "@securityService.organizationAdminPrivilege)")
+    @Operation(summary = "Find all elements from 'created on' property.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ResponseStatus(HttpStatus.CREATED)
+    @GetMapping(value = "/created-on/{createdOn}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Collection<DTO> findByCreatedAt(
+            @Parameter(description = "Where this entity has been created.", required = true) @PathVariable("createdOn") String createdOn,
+            Authentication authentication, HttpServletRequest request) {
+        return getController().getByCreatedOn(createdOn);
+    }
+
+
     /**
      * Checks if this service is called by an organization administrator, so a restricted set of data must be shown.
      *
