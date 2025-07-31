@@ -3,7 +3,6 @@ package com.biit.server.rest;
 
 import com.biit.database.encryption.SHA512HashGenerator;
 import com.biit.server.controllers.models.CreatedElementDTO;
-import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.rest.logger.RestLogger;
 import com.biit.server.security.IUserOrganizationProvider;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
@@ -68,32 +67,6 @@ public class SecurityService {
             RestLogger.debug(this.getClass(), "Item '{}' on '{}' does not belong to any organization '{}'.", dto, dto.getCreatedOn(), editorOrganizations);
         }
         RestLogger.warning(this.getClass(), "User '{}' cannot get information from dto.", authentication.getName());
-        throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
-    }
-
-
-    public void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication) {
-        final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-        if (grantedAuthorities.contains(getAdminPrivilege())) {
-            return;
-        }
-        if (userOrganizationProviders.isEmpty()) {
-            throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
-        }
-        if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
-            RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
-            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProviders.get(0).findByUsername(authentication.getName());
-            for (IUserOrganization organization : editorOrganizations) {
-                if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), entity.getCreatedOnHash())) {
-                    RestLogger.debug(this.getClass(), "Item '{}' has createdOn '{}'.", entity, entity.getCreatedOn());
-                    return;
-                }
-            }
-            RestLogger.debug(this.getClass(), "Item '{}' on '{}' does not belong to any organization '{}'.",
-                    entity, entity.getCreatedOn(), editorOrganizations);
-
-        }
-        RestLogger.warning(this.getClass(), "User '{}' cannot get information from this entity.", authentication.getName());
         throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
     }
 
