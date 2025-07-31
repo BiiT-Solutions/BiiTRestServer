@@ -71,6 +71,32 @@ public class SecurityService {
     }
 
 
+    public void canBeDoneByOrganizationAdmin(String createdOn, Authentication authentication) {
+        final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        if (grantedAuthorities.contains(getAdminPrivilege())) {
+            return;
+        }
+        if (userOrganizationProviders.isEmpty()) {
+            throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+        }
+        if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+            RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
+            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProviders.get(0).findByUsername(authentication.getName());
+            for (IUserOrganization organization : editorOrganizations) {
+                if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), createdOn)) {
+                    RestLogger.debug(this.getClass(), "Item has createdOn '{}'.", createdOn);
+                    return;
+                }
+            }
+            RestLogger.debug(this.getClass(), "Item on '{}' does not belong to any organization '{}'.",
+                    createdOn, editorOrganizations);
+
+        }
+        RestLogger.warning(this.getClass(), "User '{}' cannot get information from this entity.", authentication.getName());
+        throw new ActionNotAllowedException(this.getClass(), "You are not allowed interact with this element.");
+    }
+
+
     /***
      * Admin, Editors, and Organization Admins (if the user is from its own organization) can edit other users.
      * @param userNames  All the users to check. All must be allowed to succeed.
