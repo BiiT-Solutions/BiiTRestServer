@@ -3,7 +3,6 @@ package com.biit.server.rest;
 
 import com.biit.database.encryption.SHA512HashGenerator;
 import com.biit.server.controllers.models.CreatedElementDTO;
-import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.rest.logger.RestLogger;
 import com.biit.server.security.IUserOrganizationProvider;
 import com.biit.server.security.exceptions.ActionNotAllowedException;
@@ -21,6 +20,12 @@ import java.util.Objects;
 
 //@Service
 public class SecurityService {
+
+    private final List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProviders;
+
+    public SecurityService(List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProviders) {
+        this.userOrganizationProviders = userOrganizationProviders;
+    }
 
     public String getViewerPrivilege() {
         return "VIEWER";
@@ -42,15 +47,17 @@ public class SecurityService {
         return "ORGANIZATION_ADMIN";
     }
 
-    public void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication,
-                                             IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+    public void canBeDoneByOrganizationAdmin(CreatedElementDTO dto, Authentication authentication) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         if (grantedAuthorities.contains(getAdminPrivilege())) {
             return;
         }
+        if (userOrganizationProviders.isEmpty()) {
+            throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+        }
         if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
             RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
-            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProviders.get(0).findByUsername(authentication.getName());
             for (IUserOrganization organization : editorOrganizations) {
                 if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), dto.getCreatedOn())) {
                     RestLogger.debug(this.getClass(), "Item '{}' has createdOn '{}'.", dto, dto.getCreatedOn());
@@ -64,23 +71,25 @@ public class SecurityService {
     }
 
 
-    public void canBeDoneByOrganizationAdmin(CreatedElement entity, Authentication authentication,
-                                             IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+    public void canBeDoneByOrganizationAdmin(String createdOn, Authentication authentication) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         if (grantedAuthorities.contains(getAdminPrivilege())) {
             return;
         }
+        if (userOrganizationProviders.isEmpty()) {
+            throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+        }
         if (grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
             RestLogger.debug(this.getClass(), "Checking organization admin user privileges '{}'.", grantedAuthorities);
-            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+            final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProviders.get(0).findByUsername(authentication.getName());
             for (IUserOrganization organization : editorOrganizations) {
-                if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), entity.getCreatedOnHash())) {
-                    RestLogger.debug(this.getClass(), "Item '{}' has createdOn '{}'.", entity, entity.getCreatedOn());
+                if (Objects.equals(SHA512HashGenerator.createHash(organization.getName()), createdOn)) {
+                    RestLogger.debug(this.getClass(), "Item has createdOn '{}'.", createdOn);
                     return;
                 }
             }
-            RestLogger.debug(this.getClass(), "Item '{}' on '{}' does not belong to any organization '{}'.",
-                    entity, entity.getCreatedOn(), editorOrganizations);
+            RestLogger.debug(this.getClass(), "Item on '{}' does not belong to any organization '{}'.",
+                    createdOn, editorOrganizations);
 
         }
         RestLogger.warning(this.getClass(), "User '{}' cannot get information from this entity.", authentication.getName());
@@ -92,19 +101,21 @@ public class SecurityService {
      * Admin, Editors, and Organization Admins (if the user is from its own organization) can edit other users.
      * @param userNames  All the users to check. All must be allowed to succeed.
      * @param authentication Credentials of the user that wants to change the user.
-     * @param userOrganizationProvider The provider for getting the user.
      */
-    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication,
-                                          IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+    public void canBeDoneByDifferentUsers(Collection<String> userNames, Authentication authentication) {
         if (userNames != null && !userNames.isEmpty() && (userNames.size() > 1 || !Objects.equals(userNames.iterator().next(), authentication.getName()))) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())
                     && !grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+                if (userOrganizationProviders.isEmpty()) {
+                    throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+                }
                 //Must be an org admin if it is nothing else.
                 if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())) {
-                    final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+                    final Collection<? extends IUserOrganization> editorOrganizations =
+                            userOrganizationProviders.get(0).findByUsername(authentication.getName());
                     for (String userName : userNames) {
-                        final Collection<? extends IUserOrganization> userOrganizations = userOrganizationProvider.findByUsername(userName);
+                        final Collection<? extends IUserOrganization> userOrganizations = userOrganizationProviders.get(0).findByUsername(userName);
                         userOrganizations.retainAll(editorOrganizations);
                         if (userOrganizations.isEmpty()) {
                             RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}' on a different organization.",
@@ -124,18 +135,20 @@ public class SecurityService {
      * Admin, Editors, and Organization Admins (if the user is from its own organization) can edit other users.
      * @param userName  User to change by username.
      * @param authentication Credentials of the user that wants to change the user.
-     * @param userOrganizationProvider The provider for getting the user.
      */
-    public void canBeDoneByDifferentUsers(String userName, Authentication authentication,
-                                          IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider) {
+    public void canBeDoneByDifferentUsers(String userName, Authentication authentication) {
         if (userName != null && !Objects.equals(userName, authentication.getName())) {
             final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
             if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())
                     && !grantedAuthorities.contains(getOrganizationAdminPrivilege())) {
+                if (userOrganizationProviders.isEmpty()) {
+                    throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+                }
                 //Must be an org admin if is nothing else.
                 if (!grantedAuthorities.contains(getAdminPrivilege()) && !grantedAuthorities.contains(getEditorPrivilege())) {
-                    final Collection<? extends IUserOrganization> userOrganizations = userOrganizationProvider.findByUsername(userName);
-                    final Collection<? extends IUserOrganization> editorOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+                    final Collection<? extends IUserOrganization> userOrganizations = userOrganizationProviders.get(0).findByUsername(userName);
+                    final Collection<? extends IUserOrganization> editorOrganizations =
+                            userOrganizationProviders.get(0).findByUsername(authentication.getName());
                     userOrganizations.retainAll(editorOrganizations);
                     if (userOrganizations.isEmpty()) {
                         RestLogger.warning(this.getClass(), "User '{}' cannot get information from '{}' on a different organization.",
@@ -153,13 +166,11 @@ public class SecurityService {
      * Checks if a user can perform operations in an organization.
      * A user can perform any operation if he has a role that allows it (admin) or is the organization admin from this organization.
      *
-     * @param organizationName         the organization to check.
-     * @param authentication           Credentials from the user that has consumed the endpoint.
-     * @param userOrganizationProvider for checking the organization of the user.
-     * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
+     * @param organizationName        the organization to check.
+     * @param authentication          Credentials from the user that has consumed the endpoint.
+     * @param otherAuthoritiesAllowed authorities that skips the check as have admin permissions.
      */
     public void checkHasOrganizationAdminAccess(String organizationName, Authentication authentication,
-                                                IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                                 String... otherAuthoritiesAllowed) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         //If it has any other allowed authority, skip.
@@ -172,9 +183,13 @@ public class SecurityService {
             throw new MethodNotAllowedException("You are not allowed to interact with organization '" + organizationName + "'.", null);
         }
 
+        if (userOrganizationProviders.isEmpty()) {
+            throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+        }
+
 
         //Is organization admin from the correct organization.
-        final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+        final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProviders.get(0).findByUsername(authentication.getName());
         if (organizationName == null || !adminOrganizations.stream().map(IUserOrganization::getName).toList().contains(organizationName)) {
             throw new MethodNotAllowedException("You are not allowed to interact with organization '" + organizationName + "'.", null);
         }
@@ -184,13 +199,11 @@ public class SecurityService {
     /**
      * Gets an organization if a user must operate only on this organization.
      *
-     * @param authentication           Credentials from the user that has consumed the endpoint.
-     * @param userOrganizationProvider for checking the organization of the user.
-     * @param otherAuthoritiesAllowed  authorities that skips the check as have admin permissions.
+     * @param authentication          Credentials from the user that has consumed the endpoint.
+     * @param otherAuthoritiesAllowed authorities that skips the check as have admin permissions.
      * @return null if a specific organization is not required. The organization otherwise.
      */
     public IUserOrganization getRequiredUserOrganization(Authentication authentication,
-                                                         IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                                          String... otherAuthoritiesAllowed) {
         final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         //If it has any other allowed authority, skip.
@@ -198,19 +211,22 @@ public class SecurityService {
             return null;
         }
 
+        if (userOrganizationProviders.isEmpty()) {
+            throw new ActionNotAllowedException(this.getClass(), "System cannot retrieve organizations from users.");
+        }
+
         //Is organization admin from the correct organization.
-        final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProvider.findByUsername(authentication.getName());
+        final Collection<? extends IUserOrganization> adminOrganizations = userOrganizationProviders.get(0).findByUsername(authentication.getName());
         return adminOrganizations.iterator().next();
     }
 
 
     public void checkCreatedOn(CreatedElementDTO elementDTO, Authentication authentication,
-                               IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                String... otherAuthoritiesAllowed) {
-        checkHasOrganizationAdminAccess(elementDTO.getCreatedOn(), authentication, userOrganizationProvider, otherAuthoritiesAllowed);
+        checkHasOrganizationAdminAccess(elementDTO.getCreatedOn(), authentication, otherAuthoritiesAllowed);
 
-        if (userOrganizationProvider != null && elementDTO.getCreatedOn() == null) {
-            final List<? extends IUserOrganization> organizations = new ArrayList<>(userOrganizationProvider.findByUsername(authentication.getName()));
+        if (!userOrganizationProviders.isEmpty() && elementDTO.getCreatedOn() == null) {
+            final List<? extends IUserOrganization> organizations = new ArrayList<>(userOrganizationProviders.get(0).findByUsername(authentication.getName()));
             if (!organizations.isEmpty()) {
                 RestLogger.warning(this.getClass(), "Correcting createdOn from '{}' to '{}'.",
                         elementDTO.getCreatedOn(), organizations.get(0).getName());
@@ -229,18 +245,15 @@ public class SecurityService {
      * @return
      */
     public String isAllowedOrganization(String organization, Authentication authentication,
-                                        IUserOrganizationProvider<? extends IUserOrganization> userOrganizationProvider,
                                         String... otherAuthoritiesAllowed) {
-        if (userOrganizationProvider != null) {
+        if (userOrganizationProviders != null && !userOrganizationProviders.isEmpty()) {
             if (organization != null) {
-                checkHasOrganizationAdminAccess(organization, authentication, userOrganizationProvider,
-                        otherAuthoritiesAllowed);
+                checkHasOrganizationAdminAccess(organization, authentication, otherAuthoritiesAllowed);
             } else {
                 //Get the recommended organization if the user does not have permissions to see other organizations.
                 final List<String> grantedAuthorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
-                if (!Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
-                    final IUserOrganization userOrganization = getRequiredUserOrganization(authentication, userOrganizationProvider,
-                            otherAuthoritiesAllowed);
+                if (Collections.disjoint(Arrays.asList(otherAuthoritiesAllowed), grantedAuthorities)) {
+                    final IUserOrganization userOrganization = getRequiredUserOrganization(authentication, otherAuthoritiesAllowed);
                     if (userOrganization != null) {
                         return userOrganization.getName();
                     }

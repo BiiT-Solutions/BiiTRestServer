@@ -8,8 +8,6 @@ import com.biit.server.persistence.entities.CreatedElement;
 import com.biit.server.persistence.repositories.CreatedElementRepository;
 import com.biit.server.providers.CreatedElementProvider;
 import com.biit.server.providers.StorableObjectProvider;
-import com.biit.server.security.IUserOrganizationProvider;
-import com.biit.server.security.model.IUserOrganization;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -58,9 +56,6 @@ public abstract class CreatedElementServices<
 
     @Autowired
     private SecurityService securityService;
-
-    @Autowired
-    private List<IUserOrganizationProvider<? extends IUserOrganization>> userOrganizationProvider;
 
     protected CreatedElementServices(CONTROLLER controller) {
         super(controller);
@@ -135,7 +130,7 @@ public abstract class CreatedElementServices<
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege,"
             + "@securityService.organizationAdminPrivilege)")
     @Operation(summary = "Gets all created by the currently authenticated user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/createdBy/me", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/created-by/me", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAllCreatedByYourself(Authentication authentication, HttpServletRequest request) {
         return getController().getByCreatedBy(authentication.getName());
     }
@@ -144,7 +139,7 @@ public abstract class CreatedElementServices<
     @PreAuthorize("hasAnyAuthority(@securityService.viewerPrivilege, @securityService.editorPrivilege, @securityService.adminPrivilege,"
             + "@securityService.organizationAdminPrivilege)")
     @Operation(summary = "Counts all created by the currently authenticated user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/createdBy/me/count", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/created-by/me/count", produces = MediaType.APPLICATION_JSON_VALUE)
     public long countAllByYourself(Authentication authentication, HttpServletRequest request) {
         return getController().countByCreatedBy(authentication.getName());
     }
@@ -153,7 +148,7 @@ public abstract class CreatedElementServices<
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege,"
             + "@securityService.organizationAdminPrivilege)")
     @Operation(summary = "Gets all created by the selected user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/createdBy/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/created-by/{username}", produces = MediaType.APPLICATION_JSON_VALUE)
     public List<DTO> getAllCreatedBy(
             @Parameter(description = "The elements created by this user ", required = true) @PathVariable("username") String username,
             Authentication authentication, HttpServletRequest request) {
@@ -168,7 +163,7 @@ public abstract class CreatedElementServices<
     @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege,"
             + "@securityService.organizationAdminPrivilege)")
     @Operation(summary = "Counts all created by the selected user.", security = @SecurityRequirement(name = "bearerAuth"))
-    @GetMapping(value = "/createdBy/{username}/count", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/created-by/{username}/count", produces = MediaType.APPLICATION_JSON_VALUE)
     public long countAllByCreatedBy(@Parameter(description = "The elements created by this user ", required = true) @PathVariable("username") String username,
                                     Authentication authentication, HttpServletRequest request) {
         canBeDoneByDifferentUsers(username, authentication);
@@ -231,6 +226,18 @@ public abstract class CreatedElementServices<
     }
 
 
+    @PreAuthorize("hasAnyAuthority(@securityService.editorPrivilege, @securityService.adminPrivilege,"
+            + "@securityService.organizationAdminPrivilege)")
+    @Operation(summary = "Find all elements from 'created on' property.", security = @SecurityRequirement(name = "bearerAuth"))
+    @ResponseStatus(HttpStatus.CREATED)
+    @GetMapping(value = "/created-on/{createdOn}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public Collection<DTO> findByCreatedAt(
+            @Parameter(description = "Where this entity has been created.", required = true) @PathVariable("createdOn") String createdOn,
+            Authentication authentication, HttpServletRequest request) {
+        return getController().getByCreatedOn(createdOn);
+    }
+
+
     /**
      * Checks if this service is called by an organization administrator, so a restricted set of data must be shown.
      *
@@ -253,7 +260,7 @@ public abstract class CreatedElementServices<
      * @param authentication the Authentication obtained from the JWT token.
      */
     protected void canBeDoneByOrganizationAdmin(DTO dto, Authentication authentication) {
-        this.securityService.canBeDoneByOrganizationAdmin(dto, authentication, userOrganizationProvider.get(0));
+        this.securityService.canBeDoneByOrganizationAdmin(dto, authentication);
     }
 
 
@@ -266,9 +273,6 @@ public abstract class CreatedElementServices<
      * @return
      */
     public String isAllowedOrganization(String organization, Authentication authentication, String... otherAuthoritiesAllowed) {
-        if (userOrganizationProvider != null && !userOrganizationProvider.isEmpty()) {
-            return securityService.isAllowedOrganization(organization, authentication, userOrganizationProvider.get(0), otherAuthoritiesAllowed);
-        }
-        return organization;
+        return securityService.isAllowedOrganization(organization, authentication, otherAuthoritiesAllowed);
     }
 }
