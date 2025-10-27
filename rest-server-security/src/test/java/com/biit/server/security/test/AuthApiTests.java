@@ -1,5 +1,26 @@
 package com.biit.server.security.test;
 
+/*-
+ * #%L
+ * Rest Server Security
+ * %%
+ * Copyright (C) 2021 - 2025 BiiT Sourcing Solutions S.L.
+ * %%
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * #L%
+ */
+
 import com.biit.server.RestServer;
 import com.biit.server.security.AuthenticatedUser;
 import com.biit.server.security.AuthenticatedUserProvider;
@@ -44,16 +65,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ExtendWith(MockitoExtension.class)
 @Test(groups = "authApi")
 public class AuthApiTests extends AbstractTestNGSpringContextTests {
-    private final static String USER_NAME = "user";
-    private final static String USER_UNIQUE_ID = UUID.randomUUID().toString();
-    private final static String USER_FIRST_NAME = "Test";
-    private final static String USER_LAST_NAME = "User";
-    private final static String USER_PASSWORD = "password";
-    private final static String USER_NEW_FIRST_NAME = "New Test";
-    private final static String USER_NEW_LAST_NAME = "New User";
+    private static final String USER_NAME = "user";
+    private static final String USER_UNIQUE_ID = UUID.randomUUID().toString();
+    private static final String USER_FIRST_NAME = "Test";
+    private static final String USER_LAST_NAME = "User";
+    private static final String USER_PASSWORD = "password";
+    private static final String USER_NEW_FIRST_NAME = "New Test";
+    private static final String USER_NEW_LAST_NAME = "New User";
 
-    private final static String BASIC_AUTH_USER_NAME = "admin";
-    private final static String BASIC_AUTH_PASSWORD = "asd123";
+    private static final String BASIC_AUTH_USER_NAME = "admin";
+    private static final String BASIC_AUTH_PASSWORD = "my-password";
 
     @Autowired
     private WebApplicationContext context;

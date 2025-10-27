@@ -6,7 +6,7 @@ Add the dependency on the maven pom.xml
 
 ```
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>rest-server-security</artifactId>
             <version>${rest-server.version}</version>
         </dependency>
@@ -198,7 +198,7 @@ project:
 
 ```
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>rest-server-security</artifactId>
             <version>${rest-server-security-client}</version>
         </dependency>
@@ -253,7 +253,7 @@ For using websockets, include the module:
 
 ```
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>rest-server-websockets</artifactId>
             <version>${rest-server-websockets}</version>
         </dependency>

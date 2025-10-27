@@ -1,5 +1,26 @@
 package com.biit.server.security.userguard;
 
+/*-
+ * #%L
+ * Rest Server Security
+ * %%
+ * Copyright (C) 2021 - 2025 BiiT Sourcing Solutions S.L.
+ * %%
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * #L%
+ */
+
 import com.biit.server.security.AuthenticatedUserProvider;
 import com.biit.server.security.model.IAuthenticatedUser;
 import com.biit.server.security.providers.UserGuardProvider;
@@ -20,15 +41,15 @@ import static org.springframework.boot.test.context.SpringBootTest.WebEnvironmen
 public class UserGuardTests extends AbstractTestNGSpringContextTests {
 
     public static final String USER_NAME = "Saitama";
-    private final static String USER_UNIQUE_ID = "00000000AA";
-    private final static String USER_FIRST_NAME = "Saitama";
-    private final static String USER_LAST_NAME = "Garou";
+    private static final String USER_UNIQUE_ID = "00000000AA";
+    private static final String USER_FIRST_NAME = "Saitama";
+    private static final String USER_LAST_NAME = "Garou";
 
     public static final String USER_NAME_2 = "Goku";
     public static final String USER_UNIQUE_ID_2 = "Goku";
     public static final String USER_FIRST_NAME_2 = "Goku";
     public static final String USER_LAST_NAME_2 = "Son";
-    public static final String PATIENT_PASSWORD = "asd123";
+    public static final String PATIENT_PASSWORD = "my-password";
 
 
     @Autowired

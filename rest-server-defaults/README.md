@@ -7,7 +7,7 @@ Add the dependency on the maven pom.xml
 
 ```
         <dependency>
-            <groupId>com.biit</groupId>
+            <groupId>com.biit-solutions</groupId>
             <artifactId>rest-server-defaults</artifactId>
             <version>${rest-server.version}</version>
         </dependency>

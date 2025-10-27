@@ -1,5 +1,26 @@
 package com.biit.server.rest;
 
+/*-
+ * #%L
+ * Rest Server Defaults
+ * %%
+ * Copyright (C) 2021 - 2025 BiiT Sourcing Solutions S.L.
+ * %%
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ * #L%
+ */
+
 
 import com.biit.usermanager.client.providers.AuthenticatedUserProvider;
 import com.biit.server.security.model.IAuthenticatedUser;
@@ -37,9 +58,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ExtendWith(MockitoExtension.class)
 @Test(groups = "privateInfoApi")
 public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
-    private final static String USER_NAME = "user";
-    private final static String USER_FULL_NAME = "Test User";
-    private final static String USER_PASSWORD = "password";
+    private static final String USER_NAME = "user";
+    private static final String USER_FULL_NAME = "Test User";
+    private static final String USER_PASSWORD = "password";
 
     @Autowired
     private WebApplicationContext context;
@@ -121,7 +142,7 @@ public class TestPrivateInfoApi extends AbstractTestNGSpringContextTests {
         Map<Object, Object> properties = fromJson(jwtResult.getResponse().getContentAsString(), Map.class);
         Assert.assertTrue(properties.containsKey("jwt.secret"));
         Assert.assertTrue(properties.containsKey("jwt.expiration"));
-        Assert.assertEquals(properties.get("jwt.secret"), "asd123");
+        Assert.assertEquals(properties.get("jwt.secret"), "my-password");
         Assert.assertEquals(properties.get("jwt.expiration"), "604800000");
     }
 }

@@ -6,7 +6,7 @@
     <description>Rest Server based on Spring Boot</description>
 
     <parent>
-        <groupId>com.biit</groupId>
+        <groupId>com.biit-solutions</groupId>
         <artifactId>rest-server</artifactId>
          <version>0.5.30-SNAPSHOT</version>
     </parent>
