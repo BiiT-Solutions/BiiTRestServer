@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>rest-server</artifactId>
     <packaging>pom</packaging>
-    <version>0.5.31</version>
+    <version>0.5.32-SNAPSHOT</version>
     <name>Rest Server</name>
     <description>Rest Server based on Spring Boot</description>
 
@@ -56,7 +56,7 @@
         <connection>scm:git:ssh://git@github.com/BiiT-Solutions/BiiTRestServer.git</connection>
         <developerConnection>scm:git:ssh://git@github.com/BiiT-Solutions/BiiTRestServer.git</developerConnection>
         <url>https://github.com/BiiT-Solutions/BiiTRestServer.git</url>
-        <tag>rest-server-0.5.31</tag>
+        <tag>rest-server</tag>
     </scm>
 
     <build>
